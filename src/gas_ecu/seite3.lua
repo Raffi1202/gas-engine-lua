@@ -118,7 +118,7 @@ function S.detail(w, L, Z)
   S.Z = Z
   local C, s, W, H, kl = Z.C, L.s, L.W, L.H, L.klein
   local d = w.detail == "sl" and w.sl or w.schlepps[w.detail]
-  lcd.color(lcd.RGB(0, 0, 0, 0.6))
+  lcd.color(C.abdunkeln)
   lcd.drawFilledRectangle(0, 0, W, H)
   local b, h = W - 40 * s, H - L.top - 10 * s
   local x, y = (W - b) / 2, L.top

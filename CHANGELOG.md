@@ -2,6 +2,14 @@
 
 Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 
+## Gas Engine ECU 1.15.0 / Gas Engine Carb 0.15.0 – 29.11.2026 (pre-release)
+- **Light and dark theme:** the widgets follow the radio's light or dark theme (read with `lcd.darkMode`, at most once per second). After switching the radio the widget changes within about one second.
+- New setting **«Theme»** (DE «Design») under «Display», directly below «Sprache / Language»: like radio (default) / light / dark. Lua-Studio key `design` (0 like radio, 1 light, 2 dark).
+- Dark theme unchanged: simulator pictures are pixel-identical to 1.14.0 / 0.14.0 (full screen and Lua-Studio layout). The light theme uses one light colour table shared by all our widgets. Colours by role: peak marks on the cylinder bars and the RPM arc turn dark, empty bar areas light, text on green, red and blue pills and buttons white, on orange and light grey dark; the dimming behind questions is part of the table. Two widgets with different «Theme» settings each draw in their own theme.
+- Lua-Studio colours in the light theme: near-white or grey becomes the text colour, light colours are darkened in the same hue, dark colours stay. A tile with its own background colour keeps all its colours; on a dark own background (luminance below 0.5) the tile is drawn like in the dark theme. Colours are converted in steps in wakeup (at most 4 colours per step), paint only looks them up and no longer calls `lcd.RGB` for Studio colours.
+- Stored by name in the settings file; no new source, storage FORMAT unchanged (ECU 8, Carb 7). Updating from 1.14.0 / 0.14.0 keeps every setting; «Theme» is «like radio» afterwards.
+- Command counts (Mac, 3 seeds × 20,000 calls, page 1 fixed to 4 resp. 5 cylinders, light and dark): ECU paint at most 8,801 (4) / 9,405 (5), Carb at most 9,610 (4) / 9,105 (5); the same in both themes and between 1 less and 3 more than 1.14.0 / 0.14.0 on the same random path. Wakeup at most 4,541; converting the Studio colours costs at most 420 commands per step.
+
 ## Gas Engine ECU 1.14.0 / Gas Engine Carb 0.14.0 – 27.11.2026 (pre-release)
 - **Up to 5 cylinders:** «Number of cylinders» 1 to 5, new sensor field **«Cylinder 5 temp.»** (DE «Zylinder 5 Temp.») directly below «Cylinder 4 temp.». Cylinder 5 works like the others: warning and alarm with voice announcements (`zyl5_heiss`, `zyl5_alarm`, German and English), «Diff | max», cylinder difference, choke warning, cold display, trend arrow, overview and flight list, sensor search, Lua-Studio value `cht5`.
 - Page 1 draws 5 bars as before (narrower). Temperature and trend arrow get a font that fits the column; on very narrow columns (e.g. 480×272) the «°» is left out so the numbers do not touch.

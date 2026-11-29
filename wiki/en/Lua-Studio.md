@@ -16,6 +16,10 @@ What each widget offers to Lua-Studio is described in [`studio/gas_ecu/beschreib
 ---
 [← Home](../Home.md) | [Previous](Alarms.md) | [Next →](FAQ.md)
 
+## Colours in the light theme (from ECU 1.15.0 / Carb 0.15.0)
+
+In the dark theme the colours from Lua-Studio are used as chosen. In the light theme the widget adjusts them so nothing disappears on the white tile: near-white or grey becomes the text colour, light colours are darkened in the same hue, dark colours stay. A background colour you set for a tile stays as it is. After the Studio file is loaded or the theme changes, all colours are converted within about 1 to 2 seconds.
+
 ## Cylinders and tank in your own layout (from ECU 1.11.0 / Carb 0.11.0)
 
 Two display types draw a whole group of page 1 inside one box of your layout:

@@ -5,14 +5,46 @@ local floor, max, min = math.floor, math.max, math.min
 Z.C = nil       -- Farben
 local SCHRIFT   -- vorhandene Schriften mit gemessener Höhe, klein nach gross
 
-local function farben()
+-- Farben nach Rolle. Dunkel = bisherige Tabelle (unverändert), Hell = gemeinsame helle Tabelle aller Luas.
+-- mark: Markierung auf Balken und Drehzahlbogen; leer: leere Balkenfläche; weiss: Schrift auf blauer Fläche;
+-- auf[Farbe]: Schrift auf einer so gefüllten Fläche (Pillen, Knöpfe, Meldung); abdunkeln: hinter Rückfragen;
+-- sWarn, sAlarm: Ersatzfarben der Lua-Studio-Plätze. Z.CD ist immer die dunkle Tabelle (Studio-Plätze mit eigenem
+-- dunklem Hintergrund). Aufgerufen beim Wechsel des Designs (kern.lua, wakeup).
+local function tabelle(hell)
   local R = lcd.RGB
-  Z.C = {
-    bg = R(14, 17, 22), panel = R(22, 27, 34), rand = R(48, 54, 61), text = R(230, 237, 243), dim = R(139, 148, 158),
-    grau = R(75, 85, 99), blau = R(59, 130, 246), gruen = R(34, 197, 94), orange = R(245, 158, 11), rot = R(239, 68, 68),
-    dunkel = R(11, 13, 16), dgruen = R(31, 61, 42), drot = R(74, 29, 29), dorange = R(84, 58, 16), hblau = R(96, 165, 250), weiss = R(255, 255, 255),
-    neutral = R(100, 116, 139),
-  }
+  local C
+  if hell then
+    C = {
+      bg = R(236, 240, 244), panel = R(255, 255, 255), rand = R(203, 210, 218), text = R(24, 29, 36), dim = R(84, 94, 108),
+      grau = R(150, 160, 172), blau = R(29, 98, 216), gruen = R(22, 150, 70), orange = R(214, 118, 0), rot = R(212, 36, 36),
+      dunkel = R(24, 29, 36), dgruen = R(214, 245, 224), drot = R(252, 224, 224), dorange = R(253, 238, 205), hblau = R(29, 98, 216), weiss = R(255, 255, 255),
+      neutral = R(100, 116, 139), mark = R(24, 29, 36), leer = R(228, 233, 239), abdunkeln = R(24, 29, 36, 0.35),
+      sWarn = R(214, 118, 0), sAlarm = R(212, 36, 36),
+    }
+  else
+    C = {
+      bg = R(14, 17, 22), panel = R(22, 27, 34), rand = R(48, 54, 61), text = R(230, 237, 243), dim = R(139, 148, 158),
+      grau = R(75, 85, 99), blau = R(59, 130, 246), gruen = R(34, 197, 94), orange = R(245, 158, 11), rot = R(239, 68, 68),
+      dunkel = R(11, 13, 16), dgruen = R(31, 61, 42), drot = R(74, 29, 29), dorange = R(84, 58, 16), hblau = R(96, 165, 250), weiss = R(255, 255, 255),
+      neutral = R(100, 116, 139), mark = R(255, 255, 255), leer = R(11, 13, 16), abdunkeln = R(0, 0, 0, 0.6),
+      sWarn = R(255, 160, 0), sAlarm = R(230, 40, 40),
+    }
+  end
+  -- Schrift auf gefüllter Fläche: dunkel wie bisher dunkel; hell weiss, auf Orange dunkel
+  local w, d = hell and C.weiss or C.dunkel, C.dunkel
+  C.auf = { [C.gruen] = w, [C.rot] = w, [C.blau] = w, [C.hblau] = w, [C.grau] = w, [C.neutral] = w, [C.dim] = w,
+    [C.orange] = d, [C.text] = hell and C.weiss or d }
+  if hell then C.auf[C.grau] = C.text end   -- helles Grau (z. B. KEINE DATEN): dunkle Schrift
+  return C
+end
+local T = {}
+function Z.farben(hell)
+  hell = hell == true
+  local C = T[hell]
+  if not C then C = tabelle(hell); T[hell] = C end
+  Z.C, Z.hell = C, hell
+  Z.CD = T[false] or tabelle(false)
+  T[false] = Z.CD
 end
 
 local function schriften()
@@ -31,7 +63,7 @@ end
 
 -- Aufteilung für eine Fenstergrösse. Alle Masse gehen vom Entwurf 800 x 480 aus und werden mit s verkleinert.
 function Z.layout(W, H)
-  if not Z.C then farben() end
+  if not Z.C then Z.farben(false) end
   if not SCHRIFT then schriften() end
   -- Kompaktansicht: Ethos-Layout mit Kopf- und Fussleiste (X18RS gemessen 784 x 316). Erkannt am Seitenverhältnis:
   -- Vollbild hat bei allen Sendern mindestens 0,56 (480 x 272), mit Leisten ist das Fenster flacher als 0,5.
@@ -128,7 +160,7 @@ function Z.pille(L, x, y, b, h, t, farbe, voll, gr)
   else
     Z.feld(x, y, b, h, h / 2, farbe, C.panel, max(1, floor(2 * L.s)))
   end
-  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and C.dunkel or farbe, CENTERED, b - h * 0.3)
+  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (C.auf[farbe] or C.dunkel) or farbe, CENTERED, b - h * 0.3)
 end
 
 -- Kreisbogen; Winkel in Grad, 0 = oben, im Uhrzeigersinn. Geht auch über 360 hinaus.
@@ -315,7 +347,7 @@ function Z.kopf(w, L)
   if w.hinweis then
     mt, mf, tf = w.hinweis, C.blau, C.weiss
   elseif w.nAktiv > 0 then
-    mt, mf, tf = w.meldText, w.stufe == 2 and C.rot or C.orange, C.dunkel
+    mt, mf = w.meldText, w.stufe == 2 and C.rot or C.orange; tf = C.auf[mf]
   end
   if mt then
     local mh = floor(26 * s)
@@ -341,7 +373,7 @@ function Z.knopf(w, L, id, x, y, b, h, t, farbe, voll, gr)
   else
     Z.feld(x, y, b, h, 8 * L.s, farbe, C.panel, max(1, floor(2 * L.s)))
   end
-  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and C.dunkel or farbe, CENTERED, b - 12 * L.s)
+  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (C.auf[farbe] or C.dunkel) or farbe, CENTERED, b - 12 * L.s)
   Z.ziel(w, id, x, y, b, h)
 end
 
@@ -360,7 +392,7 @@ function Z.dialog(w, L)
   if d == nil then return end
   local C, s, W, H = Z.C, L.s, L.W, L.H
   -- Seite abdunkeln
-  lcd.color(lcd.RGB(0, 0, 0, 0.6))
+  lcd.color(C.abdunkeln)
   lcd.drawFilledRectangle(0, 0, W, H)
   local b, h = min(W - 40 * s, 460 * s), 200 * s
   local x, y = (W - b) / 2, (H - h) / 2
@@ -393,8 +425,8 @@ function Z.fehlerZeichen(L)
   local x, y = L.W - 3 * g, L.sb + floor(3 * s)
   lcd.color(Z.C.rot)
   lcd.drawFilledTriangle(x, y + 2 * g, x + 2 * g, y + 2 * g, x + g, y)
-  Z.rechteck(x + g - 1, y + floor(0.7 * g), 2, floor(0.8 * g), Z.C.dunkel)
-  Z.rechteck(x + g - 1, y + floor(1.65 * g), 2, 2, Z.C.dunkel)
+  Z.rechteck(x + g - 1, y + floor(0.7 * g), 2, floor(0.8 * g), Z.C.auf[Z.C.rot])
+  Z.rechteck(x + g - 1, y + floor(1.65 * g), 2, 2, Z.C.auf[Z.C.rot])
 end
 
 return Z

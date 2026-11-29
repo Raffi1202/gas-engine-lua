@@ -16,6 +16,10 @@ Was jedes Widget Lua-Studio anbietet, steht in [`studio/gas_ecu/beschreibung.jso
 ---
 [← Start](../Home.md) | [Zurück](Alarme.md) | [Weiter →](FAQ.md)
 
+## Farben im hellen Design (ab ECU 1.15.0 / Carb 0.15.0)
+
+Im dunklen Design gelten die Farben aus Lua-Studio wie gewählt. Im hellen Design passt das Widget sie an, damit nichts auf der weissen Kachel verschwindet: fast Weiss oder Grau wird zur Textfarbe, helle Farben werden im gleichen Farbton abgedunkelt, dunkle Farben bleiben. Eine selbst gesetzte Hintergrundfarbe eines Platzes bleibt, wie sie ist. Nach dem Laden der Studio-Datei oder einem Designwechsel sind alle Farben nach etwa 1 bis 2 Sekunden umgerechnet.
+
 ## Zylinder und Tank im eigenen Layout (ab ECU 1.11.0 / Carb 0.11.0)
 
 Zwei Darstellungen zeichnen eine ganze Gruppe der Seite 1 in einem Platz deines Layouts:

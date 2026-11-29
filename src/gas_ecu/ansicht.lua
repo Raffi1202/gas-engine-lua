@@ -95,13 +95,78 @@ function A.stufe(w, k, x)
   return 0
 end
 
-local function rgb(f, sonst) if f then return lcd.RGB(f[1], f[2], f[3]) end return sonst end
+-- Farben aus der Studio-Datei. Dunkel: wie angegeben. Hell (gemeinsame Regel aller Luas): fast weiss oder grau wird
+-- Textfarbe, helle Farben werden im gleichen Farbton auf Helligkeit 0,45 abgedunkelt, dunkle bleiben. Hat ein Platz
+-- eine eigene Hintergrundfarbe, bleiben sie und alle Schriftfarben des Platzes, wie sie sind; ist dieser Grund dunkel
+-- (L < 0,5), zeichnet der Platz auch Titel, Nebentext und Rahmen mit der dunklen Tabelle (pl.dkh).
+-- Gerechnet in A.farben (wakeup), gemerkt an der Farbe
+-- selbst (Feld d bzw. h); im paint wird nur nachgeschlagen.
+local FK = "d"
+local function umrechnen(r, g, b, hell, roh)
+  r, g, b = r or 0, g or 0, b or 0
+  if roh or not hell then return lcd.RGB(r, g, b) end
+  local l = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+  if l >= 0.85 and max(r, g, b) - min(r, g, b) <= 24 then return lcd.RGB(24, 29, 36) end
+  if l >= 0.6 then local k = 0.45 / l; return lcd.RGB(floor(r * k + 0.5), floor(g * k + 0.5), floor(b * k + 0.5)) end
+  return lcd.RGB(r, g, b)
+end
+local function rgb(f, sonst)
+  if not f then return sonst end
+  local c = f[FK]
+  if c ~= nil then return c or sonst end
+  if FK == "d" then return lcd.RGB(f[1], f[2], f[3]) end   -- noch nicht gerechnet: dunkel wie bisher
+  return sonst
+end
+
+-- Studio-Farben für ein Design vorrechnen, höchstens 4 Farben je Aufruf (Befehlsgrenze im wakeup); ein Platz mit
+-- mehr Farben wird im nächsten Aufruf fertig gerechnet (gerechnete Farben werden übersprungen).
+-- pos = { a = 0, p = 1 } beim Start; gibt true zurück, wenn alles gerechnet ist.
+function A.farben(w, hell, pos)
+  local k, n = hell and "h" or "d", 0
+  local function setze(f, roh)
+    if n < 4 and type(f) == "table" and f[k] == nil then f[k] = umrechnen(f[1], f[2], f[3], hell, roh) or false; n = n + 1 end
+  end
+  if pos.a == 0 then
+    local WE = w.studio and w.studio.WERTE
+    if WE then
+      for _, d in pairs(WE) do
+        if type(d) == "table" and d.zustaende then
+          for _, z in pairs(d.zustaende) do
+            if z[k] == nil or z.d == nil then
+              if n >= 4 then return false end
+              z[k] = umrechnen(z[3], z[4], z[5], hell); z.d = z.d or umrechnen(z[3], z[4], z[5], false); n = n + 2
+            end
+          end
+        end
+      end
+    end
+    pos.a = 1
+    return false
+  end
+  local st = w.studio and w.studio.st
+  while true do
+    local an = st and st.ansichten and st.ansichten[pos.a]
+    if not an then return true end
+    local pl = an.plaetze[pos.p]
+    if not pl then pos.a, pos.p = pos.a + 1, 1
+    else
+      local hg = pl.hintergrund
+      local eigen = type(hg) == "table"
+      if eigen then pl.dkh = (0.299 * (hg[1] or 0) + 0.587 * (hg[2] or 0) + 0.114 * (hg[3] or 0)) / 255 < 0.5 end
+      setze(pl.farbe, eigen); setze(pl.farbeWarn, eigen); setze(pl.farbeAlarm, eigen); setze(hg, true)
+      if pl.stufen then for _, e in ipairs(pl.stufen) do setze(e.farbe, eigen) end end
+      if n >= 4 then return false end
+      pos.p = pos.p + 1
+    end
+  end
+  return false
+end
 
 -- Text in die Box einpassen (Z.text verkleinert die Schrift bis zur kleinsten Stufe)
-local function zahlText(Z, x, stellen, einh, zust, sp)
+local function zahlText(Z, x, stellen, einh, zust, sp, roh)
   if zust then
     local z = x and zust[floor(x)]
-    return z and z[(sp == 2) and 2 or 1] or "--", z and lcd.RGB(z[3], z[4], z[5])
+    return z and z[(sp == 2) and 2 or 1] or "--", z and (z[roh and "d" or FK] or (FK == "d" and lcd.RGB(z[3], z[4], z[5])) or nil)
   end
   if x == nil then return nil end
   return Z.zahl(x, stellen) .. ((einh ~= "") and (" " .. einh) or "")
@@ -152,9 +217,12 @@ local function gruppe(w, L, Z, S1, pl, x, y, b, h)
 end
 
 function A.zeichne(w, L, Z, an, dy, S1)
-  local C, s = Z.C, L.s
+  local C0, s = Z.C, L.s
+  FK = Z.hell and "h" or "d"
+  local DK = Z.CD or C0                     -- Plätze mit eigenem dunklem Grund: dunkle Tabelle
   local now = os.clock()
   for _, pl in ipairs(an.plaetze) do
+    local C = pl.dkh and DK or C0
     local x, y, b, h = pl.x, pl.y + (dy or 0), pl.b, pl.h
     if pl.w == "leer" then goto weiter end
     if GRUPPE[pl.darstellung] then
@@ -168,7 +236,7 @@ function A.zeichne(w, L, Z, an, dy, S1)
       if st == 0 and pl.stufen and v then
         for _, e in ipairs(pl.stufen) do if v >= e.ab then fb = rgb(e.farbe) end end
       end
-      if st == 1 then fb = rgb(pl.farbeWarn, lcd.RGB(255, 160, 0)) elseif st == 2 then fb = rgb(pl.farbeAlarm, lcd.RGB(230, 40, 40)) end
+      if st == 1 then fb = rgb(pl.farbeWarn, C.sWarn) elseif st == 2 then fb = rgb(pl.farbeAlarm, C.sAlarm) end
       local titel = pl.titel or name
       Z.feld(x, y, b, h, 6 * s, st == 2 and fb or C.rand, rgb(pl.hintergrund, C.panel), st == 2 and max(2, floor(3 * s)) or 1)
       local th = max(15, 16 * s)
@@ -178,7 +246,7 @@ function A.zeichne(w, L, Z, an, dy, S1)
         if d and not d.zustaende then mi, ma = d[5], d[6] end
       end
       local anteil = v and min(1, max(0, (v - mi) / (ma - mi))) or 0
-      local txt, zf = zahlText(Z, v, stellen, einh, zust, w.sp)
+      local txt, zf = zahlText(Z, v, stellen, einh, zust, w.sp, pl.hintergrund)   -- eigener Grund: Zustandsfarbe roh
       -- Tankwerte ohne «Tankinhalt»: statt einer leeren Säule sagen, was fehlt (mit Studio-Datei kommt er aus deren Einstellungen)
       if v == nil and not (w.g and w.g.tank) and (pl.w == "lua:tank_proz" or pl.w == "lua:tank_ml" or pl.w == "lua:restzeit") then
         txt = "Tankinhalt fehlt"
@@ -207,7 +275,7 @@ function A.zeichne(w, L, Z, an, dy, S1)
         Z.text(L, x + 8 * s, y + th * 0.6 + 2 * s, titel, 13, C.dim, LEFT, b * 0.5)
         Z.wert(L, x + b - 8 * s, y + th * 0.6 + 2 * s, txt, 16, wf, RIGHT, b * 0.5)
         local by, bh = y + th + 6 * s, max(6, h - th - 12 * s - (zl and 12 * s or 0))
-        Z.feld(x + 8 * s, by, b - 16 * s, bh, 3 * s, C.grau, C.dunkel)
+        Z.feld(x + 8 * s, by, b - 16 * s, bh, 3 * s, C.grau, C.leer)
         if anteil > 0 then Z.rechteck(x + 8 * s + 2, by + 2, (b - 16 * s - 4) * anteil, bh - 4, fb) end
         if zl then Z.text(L, x + b / 2, y + h - 8 * s, zl, 12, C.dim, CENTERED, b - 8 * s) end
       elseif d == "balken_s" then
@@ -215,7 +283,7 @@ function A.zeichne(w, L, Z, an, dy, S1)
         local unten = 18 * s + (zl and 12 * s or 0)
         local bw, by = min(b * 0.5, 40 * s), y + th + 6 * s
         local bh = max(6, h - th - 10 * s - unten)
-        Z.feld(x + (b - bw) / 2, by, bw, bh, 3 * s, C.grau, C.dunkel)
+        Z.feld(x + (b - bw) / 2, by, bw, bh, 3 * s, C.grau, C.leer)
         if anteil > 0 then Z.rechteck(x + (b - bw) / 2 + 2, by + 2 + (bh - 4) * (1 - anteil), bw - 4, (bh - 4) * anteil, fb) end
         Z.wert(L, x + b / 2, by + bh + 9 * s, txt, 15, wf, CENTERED, b - 6 * s)
         if zl then Z.text(L, x + b / 2, y + h - 7 * s, zl, 12, C.dim, CENTERED, b - 6 * s) end

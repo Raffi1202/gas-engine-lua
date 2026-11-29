@@ -29,6 +29,10 @@ Links die Höchst- und Tiefstwerte seit dem letzten Zurücksetzen, rechts die Fl
 
 Oben Motorlaufzeit, Zustand, Zündung, Choke und Empfang; vier Ringe (Drehzahl, heissester Zylinder, Tank mit Restzeit, erster Akku) und acht Felder. Keine Seiten; Akku-Details und Flugliste im Vollbild.
 
+## Design hell oder dunkel
+
+Ab ECU 1.15.0 / Carb 0.15.0 folgt das Widget dem Design der Funke (System › Allgemein › Design: Hell / Dunkel), nach dem Umstellen innerhalb von etwa einer Sekunde. Unter **Anzeige › Design** lässt es sich fest einstellen: **Wie Funke** (ab Werk), **Hell** oder **Dunkel**. Die Farben bedeuten in beiden Designs dasselbe: grün gut, orange Warnung, rot Alarm, blau Hinweis, grau kein Wert.
+
 ## Bedienung
 | | |
 |---|---|

@@ -12,6 +12,8 @@
 
 **Welche Sprache?** Einstellung «Sprache / Language»: wie Sender, Deutsch oder English. Anzeige, Menü und Ansagen folgen ihr.
 
+**Hell oder dunkel?** Ab ECU 1.15.0 / Carb 0.15.0 folgt das Widget dem Design der Funke (System › Allgemein › Design: Hell / Dunkel), nach dem Umstellen innerhalb von etwa einer Sekunde. Einstellung «Design» unter Anzeige: Wie Funke (ab Werk), Hell oder Dunkel.
+
 **Warum keine Restzeit bei stehendem Motor?** Ein stehender Motor verbraucht nichts. Die Prozent-Grenze des Tanks gilt immer.
 
 **Welche Sender?** Am echten Sender getestet: X18RS (Ethos 26.2.0). X20-Familie nur im Simulator (Skripte können im internen Speicher `SCRIPTS:` liegen); X14 und X10 / Twin X Lite nicht getestet.

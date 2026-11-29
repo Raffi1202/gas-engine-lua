@@ -130,6 +130,7 @@ M.gruppen = {
   } },
   { "Anzeige", {
     { "sprache", "w", "Sprache / Language", 0, { { "wie Sender", 0 }, { "Deutsch", 1 }, { "English", 2 } } },
+    { "design", "w", "Design", 0, { { "Wie Funke", 0 }, { "Hell", 1 }, { "Dunkel", 2 } } },
   } },
   { "Warnungen", {
     { "ansage", "b", "Ansagen", true },
@@ -186,6 +187,8 @@ M.folge = {
   "gasInv",
   -- ab Carb 0.14.0: Zylinder 5 (Quelle, darum FORMAT 7)
   "cht5",
+  -- ab Carb 0.15.0: «Design» (Auswahl, Datei nach Namen; keine Quelle, FORMAT bleibt)
+  "design",
 }
 
 -- Feld zu einem Namen (Verzeichnis einmal aufbauen: Ethos begrenzt die Befehle je Aufruf).

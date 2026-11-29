@@ -12,6 +12,8 @@
 
 **Which language?** Setting «Sprache / Language»: as radio, Deutsch or English. Display, menu and announcements follow it.
 
+**Light or dark?** From ECU 1.15.0 / Carb 0.15.0 the widget follows the radio's light or dark theme, within about one second after switching. Setting «Theme» under Display: like radio (default), light or dark.
+
 **Why is there no time left with the engine stopped?** A stopped engine uses no fuel. The percent limit of the tank always applies.
 
 **Which radios?** Tested on a real X18RS (Ethos 26.2.0). X20 family only in the simulator (scripts may be in the internal memory `SCRIPTS:`); X14 and X10 / Twin X Lite not tested.

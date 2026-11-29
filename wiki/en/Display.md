@@ -29,6 +29,10 @@ Left the highest and lowest values since the last reset, right the flights. Tap 
 
 Engine run time, state, ignition, choke and reception at the top; four rings (RPM, hottest cylinder, tank with time left, first battery) and eight fields. No pages; use full screen for battery details and the flight list.
 
+## Light or dark theme
+
+From ECU 1.15.0 / Carb 0.15.0 the widget follows the radio's light or dark theme, within about one second after switching. Under **Display › Theme** it can be set fixed: **Like radio** (default), **Light** or **Dark**. The colours mean the same in both themes: green good, orange warning, red alarm, blue note, grey no value.
+
 ## Operation
 | | |
 |---|---|

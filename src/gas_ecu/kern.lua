@@ -299,6 +299,23 @@ local function sprache(w)
 end
 K.sprache = sprache
 
+-- Design aus dem Menü (0 = wie Funke, 1 = hell, 2 = dunkel). «Wie Funke» fragt die Funke höchstens einmal pro Sekunde
+-- (lcd.darkMode; fehlt die Funktion: dunkel). Bei einem Wechsel baut zeichnen.lua die Farbtabelle neu.
+local function design(w, now)
+  local d, hell = w.cfg.design, false
+  if d == 1 then hell = true
+  elseif d ~= 2 then
+    if w.tDesign and now - w.tDesign < 1 and now >= w.tDesign then hell = w.hell
+    else
+      w.tDesign = now
+      local ok, dm = pcall(lcd.darkMode)
+      hell = ok and dm == false
+    end
+  end
+  w.hell = hell
+  if Z.hell ~= hell then Z.farben(hell) end
+end
+
 -- Dauerhafte Werte (Tankstand, Einstellungen) in die Datei: vormerken, wecke() schreibt gebündelt.
 local function sichern(w)
   w.dateiOffen = true
@@ -1194,6 +1211,11 @@ function K.wecke(w)
       if ok then ANSICHT = A else w.ansichtFehler = true; print("Gas Engine: ansicht.lua: " .. tostring(A)) end
     end
     sprache(w)
+    design(w, now)
+    if ANSICHT and stu and stu.st then           -- Studio-Farben je Design vorrechnen (in Schritten)
+      if w.stF ~= stu.st or w.stH ~= Z.hell then w.stF, w.stH, w.stP = stu.st, Z.hell, { a = 0, p = 1 } end
+      if w.stP and ANSICHT.farben(w, Z.hell, w.stP) then w.stP = nil end
+    end
     Z.tr, Z.punkt = w.uebers, w.sp == 2       -- Englisch: Texte übersetzen, Dezimalpunkt und Tausender-Komma
     local L = w.L
     if L and L.kompakt then                       -- Kompaktansicht: nur kompakt.lua, die Seiten freigeben
@@ -1218,6 +1240,7 @@ end
 
 function K.zeichne(w)
   if Z == nil then return end
+  if Z.hell ~= w.hell then Z.farben(w.hell) end   -- mehrere Widgets mit anderem Design: nur Zeiger umstellen
   local W, H = lcd.getWindowSize()
   local L = w.L
   if L == nil or L.W ~= W or L.H ~= H then

@@ -37,7 +37,7 @@ local function akku(w, L, Z, i, x0, y0, b, h)
     local cx = x0 + b / 2
     local z = a.mittel
     local zf = zellFarbe(C, g, i, z)
-    Z.feld(cx - bw / 2, by, bw, bh, 4 * s, C.grau, C.dunkel, max(1, floor(1.5 * s)))
+    Z.feld(cx - bw / 2, by, bw, bh, 4 * s, C.grau, C.leer, max(1, floor(1.5 * s)))
     if z then
       local lo, hi = g.zLeerA and g.zLeerA[i] or g.zLeer, g.zVollA and g.zVollA[i] or g.zVoll
       local an = min(1, max(0, (z - lo) / (hi - lo)))
@@ -65,7 +65,7 @@ local function akku(w, L, Z, i, x0, y0, b, h)
     local cx = x0 + 8 * s + sp * (col + 0.5)
     local by = yb0 + rhh * r + 2 * s
     local bh = rhh - zw - 2 * s
-    Z.feld(cx - bw / 2, by, bw, bh, 4 * s, C.grau, C.dunkel, max(1, floor(1.5 * s)))
+    Z.feld(cx - bw / 2, by, bw, bh, 4 * s, C.grau, C.leer, max(1, floor(1.5 * s)))
     if z then
       local lo, hi = g.zLeerA and g.zLeerA[i] or g.zLeer, g.zVollA and g.zVollA[i] or g.zVoll
       local an = min(1, max(0, (z - lo) / (hi - lo)))
@@ -117,7 +117,7 @@ local function kanaele(w, L, Z, x0, y0, b, h)
       local x = rb.k[k]
       local f = C.hblau
       if x and g.kAlarm and x > g.kAlarm then f = C.rot elseif x and g.kWarn and x > g.kWarn then f = C.orange end
-      Z.feld(cx - bw / 2, by, bw, bh, 4 * s, C.grau, C.dunkel)
+      Z.feld(cx - bw / 2, by, bw, bh, 4 * s, C.grau, C.leer)
       if x then
         local fh = (bh - 6) * min(1, max(0, x / skala))
         Z.rechteck(cx - bw / 2 + 3, by + 3 + (bh - 6) - fh, bw - 6, max(fh, 2), f)
@@ -157,7 +157,7 @@ local function empfang(w, L, Z, x0, y0, b, h)
         if not (g.rssiWarn or g.rssiAlarm) then f = C.hblau end
         Z.text(L, x, ym - 14 * s, band[2], 13, C.dim, LEFT)
         local bw = feld - Z.breite(L, "100", 22) - 14 * s     -- Platz für drei Stellen, sonst überlappt «100» den Balken
-        Z.feld(x, ym + 1 * s, bw, 14 * s, 3 * s, C.grau, C.dunkel)
+        Z.feld(x, ym + 1 * s, bw, 14 * s, 3 * s, C.grau, C.leer)
         if wert then Z.rechteck(x + 2, ym + 1 * s + 2, (bw - 4) * min(1, max(0, wert / 100)), 14 * s - 4, f) end
         Z.wert(L, x + feld - 8 * s, ym + 8 * s, wert and Z.zahl(wert, 0), 22, f, RIGHT)
       end

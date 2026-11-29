@@ -56,6 +56,7 @@ local SATZ = {
   ["Flug und Empfang"] = "Flight and reception", ["Akkus (Zellen- oder Spannungssensor)"] = "Batteries (cell or voltage sensor)",
   ["Stromweiche (RB, falls vorhanden)"] = "Power switch (RB, if present)", ["Schalter in der Statusleiste"] = "Switches in the status bar",
   ["Anzeige"] = "Display", ["Sprache / Language"] = "Sprache / Language", ["wie Sender"] = "as radio",
+  ["Design"] = "Theme", ["Wie Funke"] = "Like radio", ["Hell"] = "Light", ["Dunkel"] = "Dark",
   ["oben"] = "up", ["Mitte"] = "middle", ["unten"] = "down", ["keine"] = "none", ["automatisch"] = "automatic",
   -- Menü: Felder
   ["Anzahl Zylinder"] = "Number of cylinders", ["Gas (Kanal)"] = "Throttle (channel)",

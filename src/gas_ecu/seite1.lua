@@ -53,11 +53,11 @@ local function zylinder(w, L, Z, x0, b, top, h)
     if re == 0 then lcd.drawFilledRectangle(floor(cx - cw * 0.42), floor(bt - 5 * s), floor(cw * 0.84), floor(8 * s)) end   -- Deckel
     for k = 1, 8 do lcd.drawFilledRectangle(fx, floor(bt + 4 * s + bh * k / 9 - 1.5 * s), fb, fh) end   -- Kühlrippen
     if re == 1 then
-      Z.feld(cx - cw / 2, bt + 4 * s, cw, bh, 4 * s, C.grau, C.dunkel, max(1, floor(1.5 * s)))
+      Z.feld(cx - cw / 2, bt + 4 * s, cw, bh, 4 * s, C.grau, C.leer, max(1, floor(1.5 * s)))
     else                                                           -- Rohr mit Rand, eckig: direkt zwei Rechtecke
       local rd, rx, ry, rb, rh = max(1, floor(1.5 * s)), floor(cx - cw / 2), floor(bt + 4 * s), floor(cw), floor(bh)
       lcd.drawFilledRectangle(rx, ry, rb, rh)
-      lcd.color(C.dunkel)
+      lcd.color(C.leer)
       lcd.drawFilledRectangle(rx + rd, ry + rd, rb - 2 * rd, rh - 2 * rd)
     end
     if temp then
@@ -66,7 +66,7 @@ local function zylinder(w, L, Z, x0, b, top, h)
     end
     if zm then
       local ym = bt + 4 * s + bh * (1 - anteil(zm, g.chtVon, g.chtBis))
-      Z.rechteck(cx - cw / 2 - 3 * s, ym - 1, cw + 6 * s, 2, C.weiss)
+      Z.rechteck(cx - cw / 2 - 3 * s, ym - 1, cw + 6 * s, 2, C.mark)
     end
     local ty = bt + bh + 30 * s
     if temp then
@@ -121,7 +121,7 @@ local function drehzahl(w, L, Z, x0, b, top, h)
     local wi = rad(a(hoch.rpm))
     local sx, sy = sin(wi), -cos(wi)
     local ra, rb = r1 - 4 * s, r2 + 5 * s
-    lcd.color(C.weiss)
+    lcd.color(C.mark)
     for d = -1, 1 do
       lcd.drawLine(floor(cx + ra * sx + d * sy), floor(cy + ra * sy - d * sx), floor(cx + rb * sx + d * sy),
         floor(cy + rb * sy - d * sx))
@@ -139,7 +139,7 @@ local function drehzahl(w, L, Z, x0, b, top, h)
   if mitGas then
     local by, bx, bw, bh = top + h - 30 * s, x0 + 52 * s, b - 122 * s, 16 * s
     Z.text(L, x0 + 12 * s, by + bh / 2, "Gas", 15, C.dim, LEFT)
-    Z.feld(bx, by, bw, bh, 4 * s, C.grau, C.dunkel)
+    Z.feld(bx, by, bw, bh, 4 * s, C.grau, C.leer)
     if v.gas then Z.rechteck(bx + 2, by + 2, (bw - 4) * v.gas / 100, bh - 4, C.hblau) end
     Z.wert(L, x0 + b - 10 * s, by + bh / 2, v.gas and (Z.zahl(v.gas, 0) .. " %"), 16, C.text, RIGHT)
   end
@@ -154,7 +154,7 @@ local function kraftstoff(w, L, Z, x0, b, top, h, nurTank)
   if c.druck and not nurTank then
     Z.text(L, x0 + 12 * s, y + 11 * s, "Druck", 15, C.dim, LEFT)
     local dx, dw, dy, dh = x0 + 12 * s, b * 0.58, y + 24 * s, 16 * s
-    Z.feld(dx, dy, dw, dh, 4 * s, C.grau, C.dunkel)
+    Z.feld(dx, dy, dw, dh, 4 * s, C.grau, C.leer)
     local sk = g.druckSkala
     if g.druckVon then
       local a0 = min(1, g.druckVon / sk)
@@ -186,7 +186,7 @@ local function kraftstoff(w, L, Z, x0, b, top, h, nurTank)
     local m = w.meld
     tf = (m.tankLeer and m.tankLeer.an) and C.rot or ((m.tankRes and m.tankRes.an) and C.orange or C.gruen)
   end
-  Z.feld(tx, y, tw, th, 6 * s, C.grau, C.dunkel, max(1, floor(1.5 * s)))
+  Z.feld(tx, y, tw, th, 6 * s, C.grau, C.leer, max(1, floor(1.5 * s)))
   if proz then
     local fh = (th - 6) * proz / 100
     Z.rechteck(tx + 3, y + 3 + (th - 6) - fh, tw - 6, fh, tf)

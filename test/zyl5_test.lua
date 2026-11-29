@@ -85,8 +85,10 @@ for i, d in ipairs({ "gas_ecu", "gas_carb" }) do
     local g = neu.gruppen[1][2]
     for j, f in ipairs(g) do if f[1] == "cht4" then return g[j + 1][1] == "cht5" and g[j + 1][2] == "q" end end
   end)())
-  pruefe(d .. " Feld am Ende der Speicherfolge", neu.folge[#neu.folge] == "cht5")
-  pruefe(d .. " FORMAT um eins erhöht", neu.FORMAT == alt.FORMAT + 1)
+  local pos = nil
+  for j, k in ipairs(neu.folge) do if k == "cht5" then pos = j end end
+  pruefe(d .. " Feld nach den Feldern der Vorversion in der Speicherfolge", pos ~= nil and pos > #alt.folge)
+  pruefe(d .. " FORMAT erhöht", neu.FORMAT > alt.FORMAT)
 end
 print(("ERGEBNIS: %d Fälle, %s"):format(faelle, fehler == 0 and "kein Fehler" or (fehler .. " Fehler")))
 os.exit(fehler == 0 and 0 or 1)
