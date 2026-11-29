@@ -6,6 +6,7 @@ Full list: [CHANGELOG.md](../../CHANGELOG.md) (older entries in German).
 
 | Version | Date | Main points |
 |---|---|---|
+| Gas Engine ECU 1.15.1 / Carb 0.15.1 | 29.11.2026 | Cylinder 5: on alarm only «CYL 5 HOT» is shown, no longer also «CYL 5 WARM» (like cylinders 1–4). |
 | Gas Engine ECU 1.15.0 / Carb 0.15.0 | 29.11.2026 | Light and dark theme: follows the radio's theme, new setting «Theme» (like radio / light / dark); dark theme unchanged |
 | Gas Engine ECU 1.14.0 / Carb 0.14.0 | 27.11.2026 | Up to 5 cylinders (sensor field «Cylinder 5 temp.», warning, alarm, voice announcements), fewer Lua commands on page 1, German announcements for cylinders 1 and 2 pronounced like the others, fixed a crash on page 2 before the first reading. |
 | Gas Engine ECU 1.13.1 / Carb 0.13.1 | 24.11.2026 | «Reverse throttle» for throttle reverse (full throttle = stick back), off by default. |

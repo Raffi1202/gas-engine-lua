@@ -2,6 +2,10 @@
 
 Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 
+## Gas Engine ECU 1.15.1 / Gas Engine Carb 0.15.1 – 29.11.2026 (pre-release)
+- **Fix cylinder 5 banner:** when cylinder 5 was above its alarm limit, the banner showed «CYL 5 HOT | CYL 5 WARM». The warning now drops out when the alarm is on, like for cylinders 1–4 (pair added to the warning/alarm list). No other value was affected.
+- No new setting, storage FORMAT unchanged.
+
 ## Gas Engine ECU 1.15.0 / Gas Engine Carb 0.15.0 – 29.11.2026 (pre-release)
 - **Light and dark theme:** the widgets follow the radio's light or dark theme (read with `lcd.darkMode`, at most once per second). After switching the radio the widget changes within about one second.
 - New setting **«Theme»** (DE «Design») under «Display», directly below «Sprache / Language»: like radio (default) / light / dark. Lua-Studio key `design` (0 like radio, 1 light, 2 dark).

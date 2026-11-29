@@ -759,7 +759,7 @@ local function warnungen(w, now)
   end
 
   -- Ist der Alarm eines Werts an, fällt dessen Warnung weg (sonst stünde «ZYL 2 HEISS» und «ZYL 2 WARM» zugleich da)
-  local PAAR = { zW1 = "zA1", zW2 = "zA2", zW3 = "zA3", zW4 = "zA4", rpmW = "rpmA", druckW = "druckA", ecuW = "ecuA", zw1 = "za1", zw2 = "za2",
+  local PAAR = { zW1 = "zA1", zW2 = "zA2", zW3 = "zA3", zW4 = "zA4", zW5 = "zA5", rpmW = "rpmA", druckW = "druckA", ecuW = "ecuA", zw1 = "za1", zw2 = "za2",
     zw3 = "za3", kW = "kA", rxW1 = "rxA1", rxW2 = "rxA2", tankRes = "tankLeer" }
   local n = 0
   for i = 1, w.nAktiv do
