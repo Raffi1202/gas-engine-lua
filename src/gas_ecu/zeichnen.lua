@@ -113,8 +113,24 @@ end
 -- Rückgabe: Textbreite.
 -- Texte, die der User selbst eingibt (Modellname, Schalternamen), werden nie übersetzt.
 Z.roh = {}
+-- Übersetzte Texte hier merken (ein Tabellenzugriff statt Aufruf von Z.tr; Befehlsgrenze, ab 1.17.0). Neu bei anderer
+-- Übersetzung, höchstens 300 Texte (wechselnde Zahlen).
+local TRC, TRN, TRF = {}, 0, nil
+local function uebersetze(t)
+  local tr = Z.tr
+  if TRF ~= tr then TRC, TRN, TRF = {}, 0, tr end
+  local e = TRC[t]
+  if e == nil then
+    e = tr(t)
+    if TRN >= 300 then TRC, TRN = {}, 0 end
+    TRC[t], TRN = e, TRN + 1
+  end
+  return e
+end
+-- Text vorab übersetzen und merken (kern.lua beim Seitenwechsel im wakeup)
+function Z.vorab(t) if Z.tr and t ~= nil and not Z.roh[t] then uebersetze(t) end end
 function Z.text(L, x, ym, t, gr, farbe, ausr, maxB)
-  if Z.tr and not Z.roh[t] then t = Z.tr(t) end
+  if Z.tr and t ~= nil and not Z.roh[t] then t = TRC[t] or uebersetze(t) end
   local i = L.fi[gr] or stufe(L, gr)
   local sch = SCHRIFT[i]
   FONT(sch[1])
@@ -134,7 +150,7 @@ end
 
 -- Textbreite in der Schrift einer Entwurfsgrösse.
 function Z.breite(L, t, gr)
-  if Z.tr and not Z.roh[t] then t = Z.tr(t) end
+  if Z.tr and t ~= nil and not Z.roh[t] then t = TRC[t] or uebersetze(t) end
   lcd.font(SCHRIFT[stufe(L, gr)][1])
   return (lcd.getTextSize(t))
 end

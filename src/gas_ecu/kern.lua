@@ -1103,6 +1103,30 @@ function K.modellName(lang)
   return n
 end
 
+-- Feste Texte je Seite: auf Englisch beim Seitenwechsel im wakeup vorab übersetzen (Zwischenspeicher in texte.lua),
+-- damit schon das erste Bild der Seite unter der Befehlsgrenze bleibt (ab 1.17.0). Fehlt ein Text, kostet er nur im
+-- ersten Bild etwas mehr.
+local SEITENTEXTE = {
+  { "ZYLINDER", "DREHZAHL", "KRAFTSTOFF", "Z1", "Z2", "Z3", "Z4", "Z5", "U/min", "Gas", "Druck", "Tankinhalt",
+    "im Menü setzen", "Restzeit", "VOLLGETANKT", "Höhe", "Steigen", "Speed", "KEINE DATEN" },
+  { "STROMWEICHE (KANALSTRÖME)", "STROMWEICHE", "Zellenzahl im Menü wählen", "Keine Akkus gewählt",
+    "Keine Kanalströme gewählt", "Zustand FEHLER", "Zustand OK", "K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8",
+    "EMPFANG", "RX1", "RX2", "2,4 GHz", "900 MHz", "RXBATT", "ZÜNDAKKU", "AKKU 1", "AKKU 2", "AKKU 3" },
+  { "GESAMT", "Max Höhe", "Verbrauch gesamt", "Max Steigen", "Max Durchfluss", "Max Sinken", "Mittl. Durchfluss",
+    "Max Zylinder", "Min Zelle", "Max Drehzahl", "Min ECU-Spannung", "FLÜGE", "antippen = Werte", "läuft",
+    "Max- und Min-Werte und Flüge seit dem letzten Zurücksetzen", "ÜBERSICHT ZURÜCKSETZEN" },
+}
+local KOPFTEXTE = { "VFR", "RSSI", "RX", "CHOKE", "CHOKE AUS!", "ECU" }
+local function seitenTexte(w)
+  local tr, g = Z.vorab, w.g                     -- übersetzt und merkt in zeichnen.lua (Z.tr = w.uebers)
+  w.vorS, w.vorTr = w.seite, w.uebers
+  for _, t in ipairs(SEITENTEXTE[w.seite] or {}) do tr(t) end
+  for _, t in ipairs(KOPFTEXTE) do tr(t) end
+  for _, t in pairs(w.T) do tr(t) end
+  if g.aName then for i = 1, 3 do if g.aName[i] then tr(g.aName[i]) end end end
+  if w.meldText and w.meldText ~= "" then tr(w.meldText) end
+end
+
 -- Werte der Kopfleiste (Datenvertrag in kopf.lua, Bild-Takt). Die Leiste selbst rechnet nichts.
 local function kopfWerte(w)
   local v, c = w.v, w.cfg
@@ -1285,6 +1309,7 @@ function K.wecke(w)
     end
     w.blink = floor(now * 2) % 2 == 0
     kopfWerte(w)
+    if w.uebers and (w.vorS ~= w.seite or w.vorTr ~= w.uebers) and not (L and L.kompakt) then pcall(seitenTexte, w) end
     lcd.invalidate()
   end
 end

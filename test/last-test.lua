@@ -153,12 +153,16 @@ for _, fall in ipairs(KOPF_FALL) do
     c.design = hell and 1 or 2
     for s = 1, 3 do
       k.seite = s
-      for _ = 1, 12 do uhr = uhr + 0.21 K.wecke(k) end
+      -- wakeup beim Seitenwechsel: lädt die Seite und übersetzt ihre festen Texte vorab (Englisch, ab 1.17.0)
+      uhr = uhr + 0.21
+      zaehle("wakeup Seitenwechsel " .. s .. " " .. (hell and "hell " or "dunkel ") .. fall[1], 10000, K.wecke, k)
+      for _ = 1, 11 do uhr = uhr + 0.21 K.wecke(k) end
       k.v.zuend, k.v.choke, k.chokeWarn, k.v.winde, k.v.bremse, k.lauf = true, true, true, true, true, true
       k.laufSeit = k.laufSeit or uhr
       k.meld.ecuA = { an = true }
       k.nAktiv, k.meldText, k.stufe = 1, "ECU-SPANNUNG TIEF  |  ZYL 2 HEISS", 2
-      K.zeichne(k)                                 -- erstes Bild (Übersetzungen im Zwischenspeicher), wie Glider
+      -- erstes Bild: Übersetzungen und gekürzte Pillentexte noch nicht gemerkt (zählt mit, wie Glider 0.10.1)
+      zaehle("paint Seite " .. s .. " + Kopf erstes Bild " .. (hell and "hell " or "dunkel ") .. fall[1], 10000, K.zeichne, k)
       uhr = uhr + 0.21 K.wecke(k)
       k.v.zuend, k.v.choke, k.chokeWarn, k.v.winde, k.v.bremse, k.lauf = true, true, true, true, true, true
       k.laufSeit = k.laufSeit or uhr

@@ -127,19 +127,42 @@ local WORT = {
   ["über"] = "above", ["Zündung"] = "Ignition", Anlasser = "Starter", ["Empfänger"] = "Receiver",
 }
 
+-- Muster nach dem ersten Zeichen ordnen: ein Text prüft nur die Muster, die mit seinem ersten Zeichen beginnen, dazu
+-- die Muster mit beliebigem Anfang «(.*)» (stehen am Ende der Liste, Reihenfolge bleibt; Befehlsgrenze, ab 1.17.0)
+local MB, MREST = {}, {}
+for _, m in ipairs(MUSTER) do
+  local p = m[1]
+  if p:sub(2, 5) == "(.*)" then MREST[#MREST + 1] = m
+  else
+    local bs = {}
+    if p:sub(2, 4) == "(%d" then for c = 48, 57 do bs[#bs + 1] = c end else bs[1] = p:byte(2) end
+    for _, c in ipairs(bs) do MB[c] = MB[c] or {}; local l = MB[c]; l[#l + 1] = m end
+  end
+end
+
 local cache, n = {}, 0
 -- Übersetzt einen Text der Anzeige ins Englische.
 return function(t)
   if type(t) ~= "string" or t == "" then return t end
   if not t:find("%a") then return t end   -- nur Zahlen und Zeichen (z. B. «128°»): nichts zu übersetzen, Cache bleibt frei
+  -- Zahl mit kurzer Einheit («88.00 V», «62:05», «+1.2 m/s»): nichts zu übersetzen; spart beim ersten Bild und bei
+  -- wechselnden Werten Muster und Wortsuche (Befehlsgrenze, ab 1.17.0). Längere Wörter («6850 U/min») gehen weiter unten.
+  if t:find("^[%d%+%-]") and not t:find("%a%a%a") then return t end
   local r = cache[t]
   if r then return r end
   r = SATZ[t]
   if r == nil then
-    for _, m in ipairs(MUSTER) do
-      if t:find(m[1]) then r = t:gsub(m[1], m[2]); break end
+    local l = MB[t:byte(1)]
+    if l then
+      for i = 1, #l do local m = l[i]; if t:find(m[1]) then r = t:gsub(m[1], m[2]); break end end
+    end
+    if r == nil then
+      for i = 1, #MREST do local m = MREST[i]; if t:find(m[1]) then r = t:gsub(m[1], m[2]); break end end
     end
   end
+  -- Wort für Wort: ohne «Wort.» mit der Ersetzungstabelle direkt (in C, kein Lua-Aufruf je Wort; Befehlsgrenze,
+  -- ab 1.17.0), sonst mit Rückfall «Wort.» → WORT[Wort] .. «.»
+  if r == nil and not t:find("[%a\128-\255]%.") then r = t:gsub("[%a\128-\255][%a\128-\255%.%-]*", WORT) end
   if r == nil then
     r = t:gsub("[%a\128-\255][%a\128-\255%.%-]*", function(wd)
       local e = WORT[wd]
