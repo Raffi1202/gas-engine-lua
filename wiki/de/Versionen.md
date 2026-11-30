@@ -6,6 +6,7 @@ Vollständige Liste: [CHANGELOG.md](../../CHANGELOG.md) (ab ECU 1.9.0 / Vergaser
 
 | Version | Datum | Wichtigste Punkte |
 |---|---|---|
+| Gas Engine ECU 1.16.1 / Carb 0.16.1 | 30.11.2026 | Weniger Rechenlast (Flugliste in Häppchen, Menü auf Englisch vorab übersetzt, alle Aufrufe unter 10 000 Befehlen), sicheres Speichern, «HIGH» übersetzt, Lua-Studio «Min»/«Max». |
 | Gas Engine ECU 1.16.0 / Carb 0.16.0 | 30.11.2026 | Einheitliches Erscheinungsbild: Farben wie Ethos 26.2 (Akzent statt Blau), Max/Min, Einheiten mit Leerzeichen, Tausender ab 10 000, neue Menüfolge (Speicher unverändert). |
 | Gas Engine ECU 1.15.1 / Carb 0.15.1 | 29.11.2026 | Zylinder 5: bei Alarm erscheint nur noch «ZYL 5 HEISS», nicht zusätzlich «ZYL 5 WARM» (wie Zylinder 1–4). |
 | Gas Engine ECU 1.15.0 / Carb 0.15.0 | 29.11.2026 | Design hell und dunkel: folgt der Funke (System › Allgemein › Design), neue Einstellung «Design» (Wie Funke / Hell / Dunkel); dunkles Design unverändert |

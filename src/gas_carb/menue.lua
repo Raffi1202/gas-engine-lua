@@ -2,7 +2,8 @@
 -- Gruppen als aufklappbare Felder; oben der Knopf zum automatischen Zuweisen der Sensoren.
 return function(w, F, fertig, suche, zurueck, waehlen)
   local c = w.cfg
-  local T = w.uebers or function(t) return t end   -- Englisch: Menütexte übersetzen
+  local tr, MT = w.uebers, w.menueTi == "ok" and w.menueT   -- Englisch: vorab übersetzt (kern.lua menueTexte)
+  local T = (tr and MT and function(t) return MT[t] or tr(t) end) or tr or function(t) return t end
   local function leer(v)
     if v == nil then return true end
     if CATEGORY_NONE then

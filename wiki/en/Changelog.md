@@ -6,6 +6,7 @@ Full list: [CHANGELOG.md](../../CHANGELOG.md) (older entries in German).
 
 | Version | Date | Main points |
 |---|---|---|
+| Gas Engine ECU 1.16.1 / Carb 0.16.1 | 30.11.2026 | Less load (flight list in chunks, English menu translated in advance, every call below 10,000 instructions), safe saving, «HIGH» translated, Lua-Studio «Min»/«Max». |
 | Gas Engine ECU 1.16.0 / Carb 0.16.0 | 30.11.2026 | Common look: colours like Ethos 26.2 (accent instead of blue), Max/Min, value and unit with a space, thousands from 10,000, new menu order (storage unchanged). |
 | Gas Engine ECU 1.15.1 / Carb 0.15.1 | 29.11.2026 | Cylinder 5: on alarm only «CYL 5 HOT» is shown, no longer also «CYL 5 WARM» (like cylinders 1–4). |
 | Gas Engine ECU 1.15.0 / Carb 0.15.0 | 29.11.2026 | Light and dark theme: follows the radio's theme, new setting «Theme» (like radio / light / dark); dark theme unchanged |

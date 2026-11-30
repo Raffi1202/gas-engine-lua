@@ -91,6 +91,33 @@ for _, hell in ipairs({ false, true }) do
   zaehle("paint Detail Flug 50 " .. (hell and "hell" or "dunkel"), 10000, S3.detail, r, L, Z)
 end
 
+-- 7 configure (Menü bauen) mit allen Sensoren belegt: Deutsch und Englisch; Englisch mit den im wakeup vorab
+-- übersetzten Texten (kern.lua menueTexte, eine Gruppe je wakeup, hier je Gruppe gemessen)
+local feld = setmetatable({}, { __index = function() return nichts end })
+form = setmetatable({ addLine = function() return feld end, addExpansionPanel = function() return feld end },
+  { __index = function() return function() return feld end end })
+CATEGORY_TELEMETRY_SENSOR, CATEGORY_NONE = 5, 0
+local menue = assert(loadfile("menue.lua"))()
+local Q = { category = function() return 5 end, appId = function() return 0x0F30 end, physId = function() return 0x1B end }
+local m = neu()
+for _, g in ipairs(F.gruppen) do for _, f in ipairs(g[2]) do if f[2] == "q" then m.cfg[f[1]] = Q end end end
+m.studioListe = {}
+zaehle("configure Deutsch", 10000, menue, m, F, nichts, nichts, nichts, nichts)
+m.uebers = assert(loadfile("texte.lua"))()
+m.menueT = {}
+for i, g in ipairs(F.gruppen) do
+  zaehle("wakeup: Menütexte übersetzen, Gruppe " .. i, 10000, function()
+    local tr, mt = m.uebers, m.menueT
+    mt[g[1]] = tr(g[1])
+    for _, f in ipairs(g[2]) do
+      mt[f[3]] = tr(f[3])
+      if f[2] == "w" then for _, x in ipairs(f[5]) do mt[x[1]] = tr(x[1]) end end
+    end
+  end)
+end
+m.menueTi = "ok"
+zaehle("configure Englisch (vorab übersetzt)", 10000, menue, m, F, nichts, nichts, nichts, nichts)
+
 F.datei = ALT
 os.execute('rm -rf "' .. TMP .. '"')
 print(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))

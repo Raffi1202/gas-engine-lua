@@ -292,12 +292,29 @@ local function sprache(w)
   end
   if w.sp ~= sp then
     w.sp = sp
-    w.uebers = nil
+    w.uebers, w.menueT, w.menueTi = nil, nil, nil   -- Menütexte für die neue Sprache neu vorrechnen
     collectgarbage()
     if sp == 2 then w.uebers = lade("texte.lua") end
   end
 end
 K.sprache = sprache
+
+-- Menütexte auf Englisch vorab übersetzen, eine Gruppe je wakeup (Befehlsgrenze im configure: Übersetzen dort
+-- kostete bis ~18 000). w.menueT = { [deutsch] = englisch }, fertig wenn w.menueTi == "ok". menue.lua schlägt nach.
+local function menueTexte(w)
+  local tr, F = w.uebers, lade("felder.lua")
+  local mt = w.menueT or {}
+  w.menueT = mt
+  local i = (w.menueTi or 0) + 1
+  local g = F.gruppen[i]
+  if not g then w.menueTi = "ok"; return end
+  mt[g[1]] = tr(g[1])
+  for _, f in ipairs(g[2]) do
+    mt[f[3]] = tr(f[3])
+    if f[2] == "w" then for _, a in ipairs(f[5]) do mt[a[1]] = tr(a[1]) end end
+  end
+  w.menueTi = i
+end
 
 -- Design aus dem Menü (0 = wie Funke, 1 = hell, 2 = dunkel). «Wie Funke» fragt die Funke höchstens einmal pro Sekunde
 -- (lcd.darkMode; fehlt die Funktion: dunkel). Bei einem Wechsel baut zeichnen.lua die Farbtabelle neu.
@@ -1132,6 +1149,9 @@ function K.wecke(w)
       w.dateiOffen, w.dateiJetzt, w.tDatei = false, false, now
       local ok, F = pcall(lade, "felder.lua")
       if ok then pcall(F.feld, "tank"); w.dateiF = F else print("Gas Engine ECU: Datei konnte nicht geschrieben werden") end
+      return
+    elseif w.uebers and w.menueTi ~= "ok" then
+      pcall(menueTexte, w)
       return
     end
     -- Während eines Such- oder Studio-Schritts (wenige Aufrufe nach Modellwechsel bzw. Suche) ruhen Lesen und
