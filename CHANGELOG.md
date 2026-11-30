@@ -8,6 +8,7 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - **Safe saving:** the file is written to `<file>.neu` first, then the old file is removed and the new one renamed; if saving was interrupted, the widget reads the `.neu` file.
 - Own Lua-Studio limits say «… HIGH» in English (was «HOCH»); Lua-Studio extra value «Min»/«Max», value name «Max channel current».
 - No new setting, storage FORMAT unchanged; updating from 1.16.0 / 0.16.0 keeps every setting and the flight list.
+- Known: if the widget menu is opened in English within about 1.2 s after start or after switching the language, the texts are not translated in advance yet and building the menu takes the old, more expensive way once.
 
 ## Gas Engine Carb 0.16.1 – 30.11.2026 (pre-release)
 - **Less load per call** (target for all our widgets: below 10,000 Lua instructions in the worst case, measured by the new load test `test/last-test.lua`): when reading the settings file, flights are only kept as raw text and split in chunks of 10 per wakeup (read with 50 flights: about 6,400 instead of 11,000). Each finished flight keeps its text, so saving only joins lines.
@@ -15,6 +16,7 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - **Safe saving:** the file is written to `<file>.neu` first, then the old file is removed and the new one renamed; if saving was interrupted, the widget reads the `.neu` file.
 - Own Lua-Studio limits say «… HIGH» in English (was «HOCH»); Lua-Studio extra value «Min»/«Max», value name «Max channel current».
 - No new setting, storage FORMAT unchanged; updating from 1.16.0 / 0.16.0 keeps every setting and the flight list.
+- Known: if the widget menu is opened in English within about 1.2 s after start or after switching the language, the texts are not translated in advance yet and building the menu takes the old, more expensive way once.
 
 ## Gas Engine ECU 1.16.0 / Gas Engine Carb 0.16.0 – 30.11.2026 (pre-release)
 - **Common look like Ethos 26.2** (same rules in all our widgets): fixed colour tables for dark and light (page, tile, area, border, main and secondary text, inactive grey, accent, green, orange, red). No info blue any more: blue areas use the accent colour (dark amber, light orange), blue text uses the secondary text colour.
