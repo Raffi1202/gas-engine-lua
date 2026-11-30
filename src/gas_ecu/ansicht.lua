@@ -36,7 +36,7 @@ local function luaWert(w, s)
     return m
   elseif s == "kanalstrom_max" then return w.rb and w.rb.max
   elseif s == "laufzeit" then return w.sl and w.sl.t
-  elseif s == "zustand" then return ZUSTAND[w.zustand]
+  elseif s == "zustand" then return ZUSTAND[w.zustandT]
   elseif s == "zuendung" then
     if v.zuend == nil then return nil end
     if v.choke then return 2 end

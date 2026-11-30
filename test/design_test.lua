@@ -81,7 +81,8 @@ for i, d in ipairs({ "gas_ecu", "gas_carb" }) do
   end
   local f = neu.feld("design")
   pruefe(d .. " Feld Design in Gruppe Anzeige nach Sprache", f ~= nil and f[2] == "w" and f[4] == 0 and #f[5] == 3)
-  pruefe(d .. " Feld am Ende der Speicherfolge", neu.folge[#neu.folge] == "design")
+  -- direkt nach den Feldern der Vorversion (spätere Versionen hängen weitere Felder dahinter an)
+  pruefe(d .. " Feld nach den Feldern der Vorversion in der Speicherfolge", neu.folge[#alt.folge + 1] == "design")
   pruefe(d .. " FORMAT unverändert (keine Quelle)", neu.FORMAT == alt.FORMAT)
 end
 print(("design_test: %d Fälle, %d Fehler"):format(faelle, fehler))

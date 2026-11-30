@@ -13,6 +13,13 @@ local ZYL = { { "1", 1 }, { "2", 2 }, { "3", 3 }, { "4", 4 }, { "5", 5 } }
 -- Rolle eines Akkus: bestimmt Name und Ansage (Empfänger mehrfach möglich, dann mit Nummer)
 local ROLLE = { { "Empfänger", 1 }, { "Zündung", 2 }, { "Anlasser", 3 }, { "ECU", 4 }, { "Akku", 5 } }
 M.ROLLE = ROLLE
+-- Kopfleiste (ab ECU 1.17.0): Codes wie in kopf.lua, in allen Luas gleich und nie umnummeriert. Gas hat keine
+-- Flugphase (2) und keinen Turbinen-/Governor-Status (4), kein LQ-Feld (3). Eigene Pillen: 10 Choke, 11/12 Schalter
+-- 1/2 aus «Schalter in der Statusleiste», 13 ECU-Spannung.
+local KOPF_P = { { "aus", 0 }, { "Zustand", 1 }, { "Motor (Zündung)", 3 }, { "Choke", 10 }, { "Schalter 1", 11 },
+  { "Schalter 2", 12 }, { "ECU-Spannung", 13 } }
+local KOPF_F = { { "aus", 0 }, { "VFR", 1 }, { "RSSI", 2 }, { "Empfängerakku", 4 }, { "Senderakku", 5 },
+  { "Empfangsbalken", 6 }, { "Flugzeit", 7 }, { "Uhrzeit", 8 }, { "Modellname", 9 }, { "Flugnummer", 10 } }
 -- Akkuart: bestimmt die Werkgrenzen je Zelle (Warnung, Alarm) und die Skala der Zellenbalken (leer, voll), in 0,01 V.
 -- Wechselt man im Menü die Art, setzt das Menü die Grenzen dieses Akkus auf die Werte der Art.
 local ART = { { "LiPo", 1 }, { "LiFe", 2 }, { "NiMH", 3 } }
@@ -160,6 +167,13 @@ M.gruppen = {
   { "Anzeige", {
     { "sprache", "w", "Sprache / Language", 0, { { "wie Sender", 0 }, { "Deutsch", 1 }, { "English", 2 } } },
     { "design", "w", "Design", 0, { { "Wie Funke", 0 }, { "Hell", 1 }, { "Dunkel", 2 } } },
+    -- Kopfleiste: links bis 3 Pillen, rechts bis 3 Felder, Seitenzähler immer (kopf.lua)
+    { "kp1", "w", "Kopfleiste Pille 1", 1, KOPF_P },
+    { "kp2", "w", "Kopfleiste Pille 2", 3, KOPF_P },
+    { "kp3", "w", "Kopfleiste Pille 3", 0, KOPF_P },
+    { "kf1", "w", "Kopfleiste Feld 1", 1, KOPF_F },
+    { "kf2", "w", "Kopfleiste Feld 2", 7, KOPF_F },
+    { "kf3", "w", "Kopfleiste Feld 3", 0, KOPF_F },
   } },
   { "Motor: Skalen der Anzeige", {
     { "chtVon", "z", "Zylinder von", 0, 0, 600, 0, "°", 10 },
@@ -200,6 +214,8 @@ M.folge = {
   "cht5",
   -- ab ECU 1.15.0: «Design» (Auswahl, Datei nach Namen; keine Quelle, FORMAT bleibt)
   "design",
+  -- ab ECU 1.17.0: Kopfleiste (Auswahl, Datei nach Namen; keine Quelle, FORMAT bleibt)
+  "kp1", "kp2", "kp3", "kf1", "kf2", "kf3",
 }
 
 -- Feld zu einem Namen (Verzeichnis einmal aufbauen: Ethos begrenzt die Befehle je Aufruf).

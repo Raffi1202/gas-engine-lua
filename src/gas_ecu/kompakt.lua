@@ -63,7 +63,7 @@ local function leiste(w, L, Z, sb)
     Z.pille(L, x, py, b, ph, t, fb, voll, gr)
     x = x + b + ab
   end
-  pille(w.zustand or "", Z.zustandFarbe(w.zustand), not (w.stufe == 2 and w.blink), 90 * s)
+  pille(w.zustandT or "", Z.zustandFarbe(w.zustandT), not (w.stufe == 2 and w.blink), 90 * s)
   if v.zuend ~= nil then
     pille(v.zuend and "ZÜND. EIN" or "ZÜND. AUS", v.zuend and C.rot or C.grau, false)
   end

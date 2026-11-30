@@ -1,6 +1,9 @@
 -- Gas Engine ECU: Zeichen-Baukasten (Farben, Schriften, Grundformen, Statusleiste). Zeichnet nur, rechnet nichts aus.
 local Z = {}
 local floor, max, min = math.floor, math.max, math.min
+-- lcd-Aufrufe einmal merken: spart je Aufruf einen Befehl (Befehlsgrenze im paint, ab 1.17.0)
+local FARBE, RECHTECK, KREIS = lcd.color, lcd.drawFilledRectangle, lcd.drawFilledCircle
+local FONT, GROESSE, TEXT = lcd.font, lcd.getTextSize, lcd.drawText
 
 Z.C = nil       -- Farben
 local SF = {}   -- Flächenfarbe -> Schriftfarbe (Z.text)
@@ -44,6 +47,7 @@ local function tabelle(hell)
   local d = C.dunkel
   C.auf = { [C.gruen] = d, [C.orange] = d, [C.blau] = d, [C.grau] = d, [C.dim] = d,
     [C.rot] = hell and C.weiss or d, [C.text] = C.bg }
+  C.aufRot = C.auf[C.rot]                           -- Schrift auf Rot (kopf.lua)
   C.sf = { [C.gruen] = C.sGruen, [C.orange] = C.sOrange, [C.rot] = C.sRot }
   return C
 end
@@ -81,11 +85,13 @@ function Z.layout(W, H)
   local kompakt = H < W * 0.5
   local s = kompakt and min(W / 784, H / 316) or min(W / 800, H / 480)
   local L = { W = W, H = H, s = s, klein = W < 600, kompakt = kompakt }
+  L.klasse = W >= 700 and "L" or (W >= 560 and "M" or "S")   -- Displayklasse (kopf.lua)
   L.sb = floor(44 * s)             -- Statusleiste
   L.top = L.sb + floor(6 * s)      -- Oberkante der Felder
   L.fuss = floor(62 * s)           -- Fussleiste
   L.unten = H - L.fuss - floor(6 * s)
   L.gp = floor(6 * s)
+  L.mh = floor(26 * s)             -- Höhe der Meldezeile (kopf.lua)
   L.fi = {}                        -- Schriftwahl je Entwurfsgrösse
   return L
 end
@@ -109,18 +115,20 @@ end
 Z.roh = {}
 function Z.text(L, x, ym, t, gr, farbe, ausr, maxB)
   if Z.tr and not Z.roh[t] then t = Z.tr(t) end
-  local i = stufe(L, gr)
-  lcd.font(SCHRIFT[i][1])
-  local b = lcd.getTextSize(t)
-  if maxB then
+  local i = L.fi[gr] or stufe(L, gr)
+  local sch = SCHRIFT[i]
+  FONT(sch[1])
+  local b = GROESSE(t)
+  if maxB and b > maxB then
     while b > maxB and i > 1 do
       i = i - 1
-      lcd.font(SCHRIFT[i][1])
-      b = lcd.getTextSize(t)
+      sch = SCHRIFT[i]
+      FONT(sch[1])
+      b = GROESSE(t)
     end
   end
-  lcd.color(SF[farbe] or farbe)
-  lcd.drawText(floor(x), floor(ym - SCHRIFT[i][2] / 2), t, ausr or LEFT)
+  FARBE(SF[farbe] or farbe)
+  TEXT(x // 1, (ym - sch[2] / 2) // 1, t, ausr or LEFT)
   return b
 end
 
@@ -133,27 +141,29 @@ end
 
 function Z.rechteck(x, y, b, h, farbe)
   if b < 1 or h < 1 then return end
-  lcd.color(farbe)
-  lcd.drawFilledRectangle(floor(x), floor(y), floor(b + 0.5), floor(h + 0.5))
+  FARBE(farbe)
+  RECHTECK(x // 1, y // 1, (b + 0.5) // 1, (h + 0.5) // 1)
 end
 
 -- Rechteck mit runden Ecken (Ethos kennt keines: zwei Rechtecke und vier Kreise).
 function Z.rund(x, y, b, h, r, farbe)
-  x, y, b, h, r = floor(x), floor(y), floor(b), floor(h), floor(r)
+  -- // 1 statt floor(): ein Befehl statt drei, Ethos nimmt ganzzahlige Kommazahlen (Befehlsgrenze, ab 1.17.0)
+  x, y, b, h, r = x // 1, y // 1, b // 1, h // 1, r // 1
   if b < 1 or h < 1 then return end
-  lcd.color(farbe)
+  FARBE(farbe)
   if r * 2 + 1 > h then r = floor((h - 1) / 2) end
   if r * 2 + 1 > b then r = floor((b - 1) / 2) end
   if r < 2 then
-    lcd.drawFilledRectangle(x, y, b, h)
+    RECHTECK(x, y, b, h)
     return
   end
-  lcd.drawFilledRectangle(x + r, y, b - 2 * r, h)
-  lcd.drawFilledRectangle(x, y + r, b, h - 2 * r)
-  lcd.drawFilledCircle(x + r, y + r, r)
-  lcd.drawFilledCircle(x + b - r - 1, y + r, r)
-  lcd.drawFilledCircle(x + r, y + h - r - 1, r)
-  lcd.drawFilledCircle(x + b - r - 1, y + h - r - 1, r)
+  local x1, y1 = x + b - r - 1, y + h - r - 1
+  RECHTECK(x + r, y, b - 2 * r, h)
+  RECHTECK(x, y + r, b, h - 2 * r)
+  KREIS(x + r, y + r, r)
+  KREIS(x1, y + r, r)
+  KREIS(x + r, y1, r)
+  KREIS(x1, y1, r)
 end
 
 -- Gefülltes Feld mit Rand. d = Randstärke.
@@ -163,15 +173,15 @@ function Z.feld(x, y, b, h, r, rand, fuell, d)
   Z.rund(x + d, y + d, b - 2 * d, h - 2 * d, r - d, fuell)
 end
 
--- Pille mit Text; voll = gefüllt, sonst nur Rand.
-function Z.pille(L, x, y, b, h, t, farbe, voll, gr)
+-- Pille mit Text; voll = gefüllt, sonst nur Rand. tf = Schriftfarbe der ungefüllten Pille (sonst wie bisher).
+function Z.pille(L, x, y, b, h, t, farbe, voll, gr, tf)
   local C = Z.C
   if voll then
     Z.rund(x, y, b, h, h / 2, farbe)
   else
     Z.feld(x, y, b, h, h / 2, farbe, C.panel, max(1, floor(2 * L.s)))
   end
-  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (C.auf[farbe] or C.dunkel) or ((farbe == C.blau or farbe == C.rot) and C.text or farbe), CENTERED, b - h * 0.3)
+  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (C.auf[farbe] or C.dunkel) or tf or ((farbe == C.blau or farbe == C.rot) and C.text or farbe), CENTERED, b - h * 0.3)
 end
 
 -- Kreisbogen; Winkel in Grad, 0 = oben, im Uhrzeigersinn. Geht auch über 360 hinaus.
@@ -250,7 +260,7 @@ function Z.kasten(L, x, y, b, h, titel, farbe)
   if titel then Z.text(L, x + b / 2, y + 16 * L.s, titel, 14, farbe or C.dim, CENTERED, b - 12 * L.s) end
 end
 
-local ZUSTAND_FARBE = { ["WARMLAUF"] = "blau", ["LÄUFT"] = "gruen", ["WARNUNG"] = "orange", ["ALARM"] = "rot" }
+local ZUSTAND_FARBE = { ["WARMLAUF"] = "gruen", ["LÄUFT"] = "gruen", ["WARNUNG"] = "orange", ["ALARM"] = "rot" }
 function Z.zustandFarbe(z) return Z.C[ZUSTAND_FARBE[z] or "grau"] end
 
 -- Kurzer waagrechter Strich für «kein Wert» (Ethos-Schrift hat keinen Gedankenstrich). gr = Entwurfsgrösse.
@@ -268,103 +278,15 @@ function Z.wert(L, x, ym, t, gr, farbe, ausr, maxB)
   return Z.text(L, x, ym, t, gr, farbe, ausr, maxB)
 end
 
--- Statusleiste und Meldezeile (auf allen Seiten gleich).
--- Grossbuchstaben auch für Umlaute (string.upper kennt nur ASCII)
-local function gross(t)
-  return (string.upper(t):gsub("ä", "Ä"):gsub("ö", "Ö"):gsub("ü", "Ü"))
-end
+-- Statusleiste und Meldezeile: kopf.lua (gemeinsam für alle Luas, ab ECU 1.17.0)
 
-function Z.kopf(w, L)
-  local C, s, W, v = Z.C, L.s, L.W, w.v
-  local sb, klein = L.sb, L.klein
-  Z.rechteck(0, 0, W, sb, C.panel)
-  -- Pillen: Schrift so gross, wie die Pille hoch ist (sonst gehen die Umlaut-Punkte von Ä/Ü in der kleinen Schrift unter)
-  local ph = max(22, floor(28 * s))
-  local py = floor((sb - ph) / 2)
-  local gr = ph * 0.92 / (1.25 * s)
-  local function bp(t) return Z.breite(L, t, gr) + 24 * s end
-
-  local zf = C[ZUSTAND_FARBE[w.zustand] or "grau"]
-  local voll = not (w.stufe == 2 and w.blink)        -- Alarm blinkt: gefüllt / nur Rand
-  local zb = max(112 * s, bp(w.zustand))
-  Z.pille(L, 8 * s, py, zb, ph, w.zustand, zf, voll, gr)
-  local x = 8 * s + zb + 8 * s
-
-  -- Schalter-Felder (nur wenn die Quelle gewählt ist)
-  local felder, n = {}, 0
-  if v.zuend ~= nil then
-    n = n + 1
-    felder[n] = { v.zuend and (klein and "ZÜND. EIN" or "ZÜNDUNG EIN") or (klein and "ZÜND. AUS" or "ZÜNDUNG AUS"),
-      v.zuend and C.rot or C.grau, false }
-  end
-  if v.choke then
-    n = n + 1
-    felder[n] = { w.chokeWarn and "CHOKE AUS!" or "CHOKE", w.chokeWarn and C.orange or C.blau, w.chokeWarn }
-  end
-  -- zwei frei benannte Schalter (Name im Menü), nur wenn eingeschaltet
-  local c = w.cfg
-  if v.winde then n = n + 1; felder[n] = { gross(c.sw1Name or "SCHALTER 1"), C.gruen, false }; if c.sw1Name then Z.roh[felder[n][1]] = true end end
-  if v.bremse then n = n + 1; felder[n] = { gross(c.sw2Name or "SCHALTER 2"), C.gruen, false }; if c.sw2Name then Z.roh[felder[n][1]] = true end end
-  if w.kopfName and w.kopfText[w.kopfName] then Z.roh[w.kopfText[w.kopfName]] = true end
-
-  -- rechts: Seitenanzeige, ECU, Empfang (in dieser Wichtigkeit), solange Platz ist
-  local t, kn = w.kopfText, w.kopfN or 0
-  local tb, lz = {}, 18 * s
-  local rechts = 0
-  for i = 1, kn do tb[i] = Z.breite(L, t[i], 16) end
-  local belegt = x
-  for i = 1, n do belegt = belegt + bp(felder[i][1]) + 8 * s end
-  local zeige = 0
-  for i = 1, kn do
-    local neu = rechts + tb[i] + (i > 1 and lz or 0)
-    if i == w.kopfName and belegt + neu + 10 * s > W then
-      -- Modellname zu lang: Zeichen für Zeichen kürzen (nie mitten in einem Umlaut), bis er Platz hat
-      local frei = W - 10 * s - belegt - rechts - lz
-      local k = t[i]:gsub("%.$", "")
-      while #k > 3 and Z.breite(L, k .. ".", 16) > frei do
-        local p = #k                                -- Anfang des letzten Zeichens (UTF-8) suchen
-        while p > 1 and k:byte(p) >= 0x80 and k:byte(p) < 0xC0 do p = p - 1 end
-        k = k:sub(1, p - 1)
-      end
-      t[i] = k:gsub("%s+$", "") .. "."
-      Z.roh[t[i]] = true
-      tb[i] = Z.breite(L, t[i], 16)
-      neu = rechts + tb[i] + lz
-    end
-    if belegt + neu + 10 * s <= W then
-      rechts, zeige = neu, i
-    else
-      break
-    end
-  end
-  for i = 1, n do
-    local f = felder[i]
-    local b = bp(f[1])
-    if x + b > W - 10 * s - rechts then break end
-    Z.pille(L, x, py, b, ph, f[1], f[2], f[3], gr)
-    x = x + b + 8 * s
-  end
-  -- von rechts: Seitenanzeige, dann die übrigen in umgekehrter Reihenfolge (sichtbar: ECU, Empfang, Seite)
-  local rx = W - 10 * s
-  for k = 1, zeige do
-    local i = (k == 1) and 1 or (zeige - k + 2)
-    local farbe = (w.kopfRot == i) and C.orange or ((w.kopfLeer and w.kopfLeer[i]) and C.dim or C.text)
-    Z.text(L, rx, sb / 2, t[i], 16, farbe, RIGHT)
-    rx = rx - tb[i] - lz
-  end
-
-  -- Meldezeile über den Feldtiteln: aktive Warnungen aller Seiten, oder ein kurzer Hinweis
-  local mt, mf, tf
-  if w.hinweis then
-    mt, mf, tf = w.hinweis, C.blau, C.dunkel
-  elseif w.nAktiv > 0 then
-    mt, mf = w.meldText, w.stufe == 2 and C.rot or C.orange; tf = C.auf[mf]
-  end
-  if mt then
-    local mh = floor(26 * s)
-    Z.rund(L.gp, L.top, W - 2 * L.gp, mh, 8 * s, mf)
-    Z.text(L, W / 2, L.top + mh / 2, mt, 16, tf, CENTERED, W - 2 * L.gp - 16 * s)
-  end
+-- Text auf n Bytes kürzen (nie mitten in einem Umlaut), mit Punkt (kopf.lua, Flugphase)
+function Z.kurz(t, n)
+  if type(t) ~= "string" or #t <= n then return t end
+  local i = n
+  while i > 0 and t:byte(i + 1) and t:byte(i + 1) >= 128 and t:byte(i + 1) < 192 do i = i - 1 end
+  local k = t:sub(1, i):gsub("[%s%-]+$", "")
+  return k .. "."
 end
 
 -- Antippbare Fläche merken (beim Zeichnen); der Kern prüft damit die Berührungen.

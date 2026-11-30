@@ -2,6 +2,20 @@
 
 Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 
+## Gas Engine ECU 1.17.0 – 30.11.2026 (pre-release)
+- **Selectable header bar** (same `kopf.lua` in all our widgets): widget menu › Display › «Header pill 1–3» and «Header field 1–3». Left up to 3 pills, right up to 3 fields, the page number (n/3) always on the far right; warnings and hints in the line below as before.
+- Pills: state, engine (ignition switch: off green, on orange, running accent), choke, switch 1, switch 2, ECU voltage (red on alarm, orange on warning). Fields: VFR (lower of RX1/RX2), RSSI, receiver battery (own sensor or battery with role receiver), radio battery and signal bars (symbols), flight time (engine time of the current flight), clock, model name, flight number.
+- Default: state · engine | VFR · flight time. Everything the old header showed can be chosen again (model name, RSSI, ECU voltage, choke, switches). State «WARM-UP» is green now (was accent); Lua-Studio hints appear in the hint line.
+- Stored by name in the settings file, appended to the storage order; no new source, storage FORMAT unchanged. Updating from 1.16.1 keeps every setting; the header bar starts with the default. Going back to 1.16.1 loses nothing.
+- Less load: drawing helpers keep the lcd functions as locals and use `// 1` instead of `math.floor` (page «Electrics» with all sensors and header bar: at most about 9,400 instead of about 10,300 Lua instructions per paint). Load test now measures every page with the header bar (4 settings, both themes).
+
+## Gas Engine Carb 0.17.0 – 30.11.2026 (pre-release)
+- **Selectable header bar** (same `kopf.lua` in all our widgets): widget menu › Display › «Header pill 1–3» and «Header field 1–3». Left up to 3 pills, right up to 3 fields, the page number (n/3) always on the far right; warnings and hints in the line below as before.
+- Pills: state, engine (ignition switch: off green, on orange, running accent), choke, switch 1, switch 2, ECU voltage (red on alarm, orange on warning). Fields: VFR (lower of RX1/RX2), RSSI, receiver battery (own sensor or battery with role receiver), radio battery and signal bars (symbols), flight time (engine time of the current flight), clock, model name, flight number.
+- Default: state · engine | VFR · flight time. Everything the old header showed can be chosen again (model name, RSSI, ECU voltage, choke, switches). State «WARM-UP» is green now (was accent); Lua-Studio hints appear in the hint line.
+- Stored by name in the settings file, appended to the storage order; no new source, storage FORMAT unchanged. Updating from 0.16.1 keeps every setting; the header bar starts with the default. Going back to 0.16.1 loses nothing.
+- Less load: drawing helpers keep the lcd functions as locals and use `// 1` instead of `math.floor` (page «Electrics» with all sensors and header bar: at most about 9,400 instead of about 10,300 Lua instructions per paint). Load test now measures every page with the header bar (4 settings, both themes).
+
 ## Gas Engine ECU 1.16.1 – 30.11.2026 (pre-release)
 - **Less load per call** (target for all our widgets: below 10,000 Lua instructions in the worst case, measured by the new load test `test/last-test.lua`): when reading the settings file, flights are only kept as raw text and split in chunks of 10 per wakeup (read with 50 flights: about 6,400 instead of 11,000). Each finished flight keeps its text, so saving only joins lines.
 - Widget menu in English: the menu texts are translated in advance in wakeup, one group per call (configure about 8,400 instead of 18,000).

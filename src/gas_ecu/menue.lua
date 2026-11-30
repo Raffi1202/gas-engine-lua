@@ -75,6 +75,7 @@ return function(w, F, fertig, suche, zurueck, waehlen)
     form.addStaticText(form.addLine(""), nil, (en and "chosen: " or "gewählt: ") .. h[3])
   end
 
+  local WAHL = {}
   for _, g in ipairs(F.gruppen) do
     local panel = form.addExpansionPanel(T(g[1]))
     pcall(panel.open, panel, false)
@@ -105,8 +106,13 @@ return function(w, F, fertig, suche, zurueck, waehlen)
       elseif art == "b" then
         form.addBooleanField(line, nil, get, set)
       elseif art == "w" then
-        local wahl = {}
-        for i, a in ipairs(f[5]) do wahl[i] = { T(a[1]), a[2] } end
+        -- gleiche Auswahlliste (Kopfleiste) nur einmal übersetzen (Befehlsgrenze configure, ab 1.17.0)
+        local wahl = WAHL[f[5]]
+        if not wahl then
+          wahl = {}
+          for i, a in ipairs(f[5]) do wahl[i] = { T(a[1]), a[2] } end
+          WAHL[f[5]] = wahl
+        end
         form.addChoiceField(line, nil, wahl, get, set)
       elseif art == "z" then
         local fe = form.addNumberField(line, nil, f[5], f[6], get, set)

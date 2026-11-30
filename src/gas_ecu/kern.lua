@@ -3,6 +3,7 @@
 -- Absturzsicher: jeder Wert wird geprüft (nil, NaN, unendlich, riesig), jede Rechnung ist begrenzt.
 local K = {}
 local Z = nil          -- zeichnen.lua
+local KOPF = nil       -- kopf.lua (gemeinsame Kopfleiste aller Luas, ab ECU 1.17.0)
 local SEITE = {}       -- geladene Seite (immer nur die sichtbare)
 local KOMPAKT = nil    -- kompakt.lua (nur im Layout mit Kopf- und Fussleiste geladen)
 local ANSICHT = nil    -- ansicht.lua (nur mit Studio-Datei geladen)
@@ -238,8 +239,12 @@ function K.neu()
   local F = lade("felder.lua")
   local w = {
     cfg = F.standard(), g = {}, v = {}, eh = {}, dz = {}, hoch = {},
-    meld = {}, aktiv = {}, nAktiv = 0, stufe = 0, zustand = "KEINE DATEN", meldText = "",
-    seite = 1, kopfText = {}, kopfN = 0, ziele = {},
+    meld = {}, aktiv = {}, nAktiv = 0, stufe = 0, zustand = "keine", zustandT = "KEINE DATEN", meldText = "",
+    seite = 1, seiten = 3, ziele = {},
+    -- Texte der Kopfleiste (kopf.lua) zu den Schlüsseln von w.zustand und w.v.motor; Z.text übersetzt sie
+    T = { alarm = "ALARM", warnung = "WARNUNG", ok = "LÄUFT", keine = "KEINE DATEN", aus = "AUS",
+      motorAus = "ZÜNDUNG AUS", motorAusK = "ZÜND. AUS", motorEin = "ZÜNDUNG EIN", motorEinK = "ZÜND. EIN",
+      motorLaeuft = "MOTOR LÄUFT", motorLaeuftK = "LÄUFT" },
     tk = { verbr = 0, pt = {}, pv = {}, pn = 0 },
     akku = { {}, {}, {} },
     rb = { k = {}, spitze = 0 },
@@ -254,6 +259,10 @@ function K.neu()
   if CATEGORY_SYSTEM_EVENT and SYSTEM_EVENT_TELEMETRY_ACTIVE then
     local ok, q = pcall(system.getSource, { category = CATEGORY_SYSTEM_EVENT, member = SYSTEM_EVENT_TELEMETRY_ACTIVE })
     if ok then w.qTele = q end
+  end
+  if CATEGORY_SYSTEM and MAIN_VOLTAGE then       -- Senderakku für die Kopfleiste (Feld «Senderakku»)
+    local ok, q = pcall(system.getSource, { category = CATEGORY_SYSTEM, member = MAIN_VOLTAGE })
+    if ok then w.qSender = q end
   end
   w.studioZ = w.studioZ or { art = "start" }   -- neues Widget ohne gespeicherten Stand: Ethos ruft kein read
   w.fenster = w.fenster or {}
@@ -840,18 +849,20 @@ local function warnungen(w, now)
     w.meldText = t
   end
 
+  -- w.zustandT = Anzeigetext (Seiten, Kompaktansicht, Studio), w.zustand = Schlüssel für kopf.lua (Farbe, Text w.T)
   if st == 2 then
-    w.zustand = "ALARM"
+    w.zustandT, w.zustand = "ALARM", "alarm"
   elseif st == 1 then
-    w.zustand = "WARNUNG"
+    w.zustandT, w.zustand = "WARNUNG", "warnung"
   elseif not d or v.rpm == nil then
-    w.zustand = "KEINE DATEN"
+    w.zustandT, w.zustand = "KEINE DATEN", "keine"
   elseif w.lauf then
     local kalt = false
     for i = 1, 5 do local x = v["cht" .. i]; if g.chtKalt and x and x < g.chtKalt then kalt = true end end
-    w.zustand = kalt and "WARMLAUF" or "LÄUFT"
+    w.zustandT, w.zustand = kalt and "WARMLAUF" or "LÄUFT", "ok"
+    w.T.ok = w.zustandT                               -- Warmlauf und Läuft: beide grün (Entscheid 30.11.2026)
   else
-    w.zustand = "AUS"
+    w.zustandT, w.zustand = "AUS", "aus"
   end
 end
 
@@ -1078,9 +1089,6 @@ local function studioText(w)
 end
 local function studioZeile() end
 
-local SEITENNAME = { "Motor", "Elektrik", "Übersicht" }
-
--- Texte rechts in der Statusleiste, nach Wichtigkeit (Seitenanzeige zuerst, dann ECU, dann Empfang).
 -- Modellname für die Anzeige; Strich, wenn Ethos keinen liefert. lang = höchste Zeichenzahl.
 function K.modellName(lang)
   local ok, n = pcall(model.name)
@@ -1095,34 +1103,27 @@ function K.modellName(lang)
   return n
 end
 
-local function kopfTexte(w)
-  local v, t, n = w.v, w.kopfText, 1
-  w.kopfRot = nil
-  t[1] = SEITENNAME[w.seite] .. " " .. w.seite .. "/" .. SEITEN
-  -- Name des gewählten Modells (links neben ECU/Empfang, Vorrang vor diesen), zu lange Namen gekürzt
-  n = n + 1
-  t[n] = K.modellName(24)
-  w.kopfName = n
-  -- Studio-Hinweis (A1) im Vollbild in der Kopfzeile statt des Modellnamens: verdeckt so nie Plätze oder Titel
-  studioText(w)
-  if w.studioT then t[n] = Z.tr and Z.tr(w.studioT) or w.studioT; w.kopfRot = n end
-  w.kopfLeer = w.kopfLeer or {}
-  w.kopfLeer[n] = false
-  if w.cfg.ecuV then
-    n = n + 1
-    t[n] = v.ecuV and ("ECU " .. Z.zahl(v.ecuV, w.dz.ecuV or 1) .. " V") or "ECU"
-    w.kopfLeer = w.kopfLeer or {}
-    w.kopfLeer[n] = v.ecuV == nil
-    local e = w.meld
-    if (e.ecuA and e.ecuA.an) or (e.ecuW and e.ecuW.an) then w.kopfRot = n end
+-- Werte der Kopfleiste (Datenvertrag in kopf.lua, Bild-Takt). Die Leiste selbst rechnet nichts.
+local function kopfWerte(w)
+  local v, c = w.v, w.cfg
+  local r1, r2 = v.rx1Vfr, v.rx2Vfr                -- VFR: der tiefere der beiden Empfänger
+  v.vfr = (r1 and r2) and min(r1, r2) or r1 or r2
+  local rx = v.rxBatt                              -- Empfängerakku: eigener Sensor, sonst Akku mit Rolle Empfänger
+  if rx == nil then
+    for i = 1, 3 do
+      if rx == nil and c["a" .. i .. "Rolle"] == 1 and c["lipo" .. i] then rx = w.akku[i].summe end
+    end
   end
-  if w.cfg.rssi then
-    n = n + 1
-    t[n] = v.rssi and ("Empfang " .. Z.zahl(v.rssi, 0) .. " " .. (w.eh.rssi or "")) or "Empfang"
-    w.kopfLeer = w.kopfLeer or {}
-    w.kopfLeer[n] = v.rssi == nil
-  end
-  w.kopfN = n
+  v.rx = rx
+  v.sender = w.qSender and zahl(w.qSender) or nil
+  if v.zuend == nil then v.motor = nil             -- Motor-Pille = Zündschalter
+  elseif v.zuend == false then v.motor = "aus"
+  else v.motor = w.lauf and "laeuft" or "ein" end
+  w.kopfZeit = w.sl and w.sl.t or 0                -- Motorlaufzeit des laufenden Flugs
+  w.kopfNr = w.nSchlepp + (w.sl and 1 or 0)
+  if w.kopfNr == 0 then w.kopfNr = nil end
+  w.modell = K.modellName(24)
+  Z.roh[w.modell] = true                           -- Modellname nie übersetzen
 end
 
 function K.wecke(w)
@@ -1231,6 +1232,30 @@ function K.wecke(w)
   if now - w.tB >= DT_BILD then
     w.tB = now
     if Z == nil then Z = lade("zeichnen.lua") end
+    if KOPF == nil then
+      KOPF = lade("kopf.lua")
+      local E = KOPF.eigen                        -- eigene Pillen (Codes in felder.lua, KOPF_P)
+      E[10] = function(w, T, C, L)                -- Choke
+        if not w.v.choke then return nil end
+        return w.chokeWarn and "CHOKE AUS!" or "CHOKE", w.chokeWarn and C.orange or C.blau, w.chokeWarn
+      end
+      for i = 1, 2 do                             -- frei benannte Schalter 1 und 2, nur wenn eingeschaltet
+        E[10 + i] = function(w, T, C, L)
+          local c = w.cfg
+          if not w.v[i == 1 and "winde" or "bremse"] then return nil end
+          local n = c["sw" .. i .. "Name"]
+          local t = n and (string.upper(n):gsub("ä", "Ä"):gsub("ö", "Ö"):gsub("ü", "Ü")) or ("SCHALTER " .. i)
+          if n then Z.roh[t] = true end
+          return t, C.gruen, false
+        end
+      end
+      E[13] = function(w, T, C, L)                -- ECU-Spannung, rot bei Alarm, orange bei Warnung
+        if not w.cfg.ecuV then return nil end
+        local v, e = w.v, w.meld
+        local f = (e.ecuA and e.ecuA.an) and C.rot or ((e.ecuW and e.ecuW.an) and C.orange or C.grau)
+        return v.ecuV and ("ECU " .. Z.zahl(v.ecuV, w.dz.ecuV or 1) .. " V") or "ECU", f, false, C.text
+      end
+    end
     local stu = w.studio                          -- Studio-Ansicht nach dem Freigeben wieder laden (andere Instanz)
     if ANSICHT == nil and stu and stu.st and #stu.st.ansichten > 0 and w.studioZ and w.studioZ.fertig and not w.ansichtFehler then
       local ok, A = pcall(lade, "ansicht.lua")
@@ -1259,13 +1284,13 @@ function K.wecke(w)
       SEITE[w.seite] = lade("seite" .. w.seite .. ".lua")
     end
     w.blink = floor(now * 2) % 2 == 0
-    kopfTexte(w)
+    kopfWerte(w)
     lcd.invalidate()
   end
 end
 
 function K.zeichne(w)
-  if Z == nil then return end
+  if Z == nil or KOPF == nil then return end
   if Z.hell ~= w.hell then Z.farben(w.hell) end   -- mehrere Widgets mit anderem Design: nur Zeiger umstellen
   local W, H = lcd.getWindowSize()
   local L = w.L
@@ -1309,7 +1334,11 @@ function K.zeichne(w)
   local S = SEITE[w.seite]
   if an and w.seite == 1 then ANSICHT.zeichne(w, L, Z, an, nil, S)        -- Studio ersetzt nur Seite 1
   elseif S then S.zeichne(w, L, Z) end
-  Z.kopf(w, L)
+  KOPF.zeichne(w, L, Z)
+  local h = w.hinweis                              -- Studio-Hinweis in der Hinweiszeile (ab 1.17.0)
+  if w.studioT and not h then w.hinweis = w.studioT end
+  KOPF.meldung(w, L, Z)
+  w.hinweis = h
   if ANSICHT then ANSICHT.hinweis(w, L, Z) end
   if w.dialog == "detail" then
     if S and S.detail then S.detail(w, L, Z) end

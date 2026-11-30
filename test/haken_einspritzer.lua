@@ -244,7 +244,7 @@ do
     end
     if SZ == "teil" and schritt == 1 and t > 12 then
       schritt = 2
-      print("TEST teil nach wegfall rpm", w.v.rpm, "zustand", w.zustand, "fehler", w.fehler)
+      print("TEST teil nach wegfall rpm", w.v.rpm, "zustand", w.zustandT, "fehler", w.fehler)
     end
     return r
   end

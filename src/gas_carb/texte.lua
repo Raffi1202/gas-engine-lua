@@ -4,6 +4,12 @@
 -- Wird nur bei Englisch geladen. Meldungen im Protokoll (print) bleiben deutsch.
 
 local SATZ = {
+  -- Kopfleiste (ECU 1.17.0 / Carb 0.17.0)
+  aus = "off", ["Empfängerakku"] = "Receiver battery", Senderakku = "Radio battery", Empfangsbalken = "Signal bars",
+  Flugzeit = "Flight time", Uhrzeit = "Clock", Modellname = "Model name", Flugnummer = "Flight number",
+  ["Kopfleiste Pille 1"] = "Header pill 1", ["Kopfleiste Pille 2"] = "Header pill 2", ["Kopfleiste Pille 3"] = "Header pill 3",
+  ["Kopfleiste Feld 1"] = "Header field 1", ["Kopfleiste Feld 2"] = "Header field 2", ["Kopfleiste Feld 3"] = "Header field 3",
+  ["MOTOR LÄUFT"] = "ENGINE RUNNING", ["Motor (Zündung)"] = "Engine (ignition)",
   -- «Alarm auch bei Motor aus» (1.9.0 / 0.9.0)
   ["Alarm auch bei Motor aus"] = "Alarm also with motor off", alle = "all",
   ["Zylinder heiss / warm"] = "Cylinder hot / warm", ["Zylinder ungleich"] = "Cylinders uneven",

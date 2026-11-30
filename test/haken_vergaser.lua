@@ -110,10 +110,10 @@ do
     if GROESSE == 6 then lcd.getWindowSize = function() return 640, 360 end end   -- Vollbild 640 x 360
     if GROESSE == 7 then lcd.getWindowSize = function() return 480, 272 end end   -- Vollbild 480 x 272
     if os.clock() - t0 > 1 and not w.tP then w.tP = true
-      print("TEST", SZ, "fehler", w.fehler, "zustand", w.zustand, "nZyl", w.nZyl, "rxBatt", w.v.rxBatt, "diff", w.v.chtDiff)
+      print("TEST", SZ, "fehler", w.fehler, "zustand", w.zustandT, "nZyl", w.nZyl, "rxBatt", w.v.rxBatt, "diff", w.v.chtDiff)
       local ak = {}
       for i = 1, 3 do local x = w.akku[i]; ak[#ak + 1] = (w.g.aName[i] or "?") .. "/" .. (w.g.aWav[i] or "?") .. "/n" .. tostring(x.n) .. "/t" .. tostring(x.tief and math.floor(x.tief * 100)) .. "/m" .. tostring(x.mittel and math.floor(x.mittel * 100)) end
-      print("TEST akkus", table.concat(ak, " "), "zuendAlt", tostring(w.cfg.zuendAkku ~= nil), "rolle3", tostring(w.cfg.a3Rolle), "rbFehler", tostring(w.rbFehler), "kopf", w.kopfText[w.kopfName or 2])
+      print("TEST akkus", table.concat(ak, " "), "zuendAlt", tostring(w.cfg.zuendAkku ~= nil), "rolle3", tostring(w.cfg.a3Rolle), "rbFehler", tostring(w.rbFehler), "kopf", w.modell)
       collectgarbage(); print("TEST lua-kb", math.floor(collectgarbage("count")))
     end
     return r

@@ -118,6 +118,57 @@ end
 m.menueTi = "ok"
 zaehle("configure Englisch (vorab übersetzt)", 10000, menue, m, F, nichts, nichts, nichts, nichts)
 
+-- 8 Ganzes Widget (ab ECU 1.17.0 / Carb 0.17.0): paint jeder Seite MIT Kopfleiste (kopf.lua) und Meldezeile, beide
+-- Designs, vier Kopfleisten-Einstellungen (Werk und alle eigenen Pillen und Felder), alle Sensoren belegt, Alarm aktiv.
+form = nil
+local uhr = 100
+local echteUhr = os.clock
+os.clock = function() return uhr end
+rawset(lcd, "getWindowSize", function() return 800, 480 end)
+rawset(lcd, "isVisible", function() return true end)
+CATEGORY_SYSTEM, MAIN_VOLTAGE = 5, 1
+local function q(x) return { value = function() return x end, physId = function() return 7 end, appId = function() return 256 end,
+  subId = function() return 0 end, name = function() return "S" end, unit = function() return 1 end,
+  decimals = function() return 1 end, category = function() return 2 end, state = function() return true end } end
+system.getSource = function() return q(7.9) end
+system.listFiles = function() return {} end
+system.playFile, system.playNumber, system.playHaptic = nichts, nichts, nichts
+local K = assert(loadfile("kern.lua"))()
+K.VERSION, K.NAME = "x", "Last"
+local KOPF_FALL = {
+  { "Werk", { 1, 3, 0 }, { 1, 7, 0 } },
+  { "Zustand Choke Schalter 1 | RSSI VFR RX-Akku", { 1, 10, 11 }, { 2, 1, 4 } },
+  { "Motor Schalter 2 ECU | Senderakku Balken Modell", { 3, 12, 13 }, { 5, 6, 9 } },
+  { "ECU Zustand Motor | Uhrzeit Flugnr. Flugzeit", { 13, 1, 3 }, { 8, 10, 7 } },
+}
+for _, fall in ipairs(KOPF_FALL) do
+  local k = K.neu()
+  local c = k.cfg
+  for _, g in ipairs(F.gruppen) do for _, f in ipairs(g[2]) do if f[2] == "q" then c[f[1]] = q(88) end end end
+  c.sw1Name, c.sw2Name = "Rauch Pumpe", "Schlepp-Kupplung"
+  for i = 1, 3 do c["kp" .. i], c["kf" .. i] = fall[2][i], fall[3][i] end
+  for i = 1, 50 do k.schlepps[i] = r.schlepps[i] end
+  k.nSchlepp, k.sl = 51, { ml = 10, t = 3725 }
+  for _, hell in ipairs({ false, true }) do
+    c.design = hell and 1 or 2
+    for s = 1, 3 do
+      k.seite = s
+      for _ = 1, 12 do uhr = uhr + 0.21 K.wecke(k) end
+      k.v.zuend, k.v.choke, k.chokeWarn, k.v.winde, k.v.bremse, k.lauf = true, true, true, true, true, true
+      k.laufSeit = k.laufSeit or uhr
+      k.meld.ecuA = { an = true }
+      k.nAktiv, k.meldText, k.stufe = 1, "ECU-SPANNUNG TIEF  |  ZYL 2 HEISS", 2
+      K.zeichne(k)                                 -- erstes Bild (Übersetzungen im Zwischenspeicher), wie Glider
+      uhr = uhr + 0.21 K.wecke(k)
+      k.v.zuend, k.v.choke, k.chokeWarn, k.v.winde, k.v.bremse, k.lauf = true, true, true, true, true, true
+      k.laufSeit = k.laufSeit or uhr
+      k.nAktiv, k.meldText, k.stufe, k.zustand, k.hinweis = 1, "ECU-SPANNUNG TIEF  |  ZYL 2 HEISS", 2, "alarm", nil
+      zaehle("paint Seite " .. s .. " + Kopf " .. (hell and "hell " or "dunkel ") .. fall[1], 10000, K.zeichne, k)
+    end
+  end
+end
+os.clock = echteUhr
+
 F.datei = ALT
 os.execute('rm -rf "' .. TMP .. '"')
 print(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))
