@@ -30,7 +30,7 @@ return {
   akku3_zelle = { "Akku 3 Zelle", "Battery 3 cell", "V", 2, 3, 4.2, "unter" },
   akku3_v = { "Akku 3 Spannung", "Battery 3 voltage", "V", 2, 0, 30, nil },
   akku_diff = { "Zellenunterschied", "Cell difference", "V", 2, 0, 0.5, "ueber" },
-  kanalstrom_max = { "Kanalstrom max", "Channel current max", "A", 1, 0, 20, "ueber" },
+  kanalstrom_max = { "Max Kanalstrom", "Max channel current", "A", 1, 0, 20, "ueber" },
   laufzeit = { "Motorlaufzeit Flug", "Engine time flight", "s", 0, 0, 3600, nil },
   zustand = { "Zustand", "State", zustaende = { [0] = { "KEINE DATEN", "NO DATA", 128, 128, 128 }, [1] = { "WARMLAUF", "WARM-UP", 59, 130, 246 }, [2] = { "LÄUFT", "RUNNING", 34, 197, 94 }, [3] = { "WARNUNG", "WARNING", 245, 158, 11 }, [4] = { "ALARM", "ALARM", 239, 68, 68 } } },
   zuendung = { "Zündung", "Ignition", zustaende = { [0] = { "AUS", "OFF", 128, 128, 128 }, [1] = { "EIN", "ON", 239, 68, 68 }, [2] = { "CHOKE", "CHOKE", 59, 130, 246 } } },

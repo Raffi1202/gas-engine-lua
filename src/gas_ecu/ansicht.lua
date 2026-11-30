@@ -183,8 +183,8 @@ local function zusatz(w, pl, x)
     if m.max == nil or x > m.max then m.max = x end
     m.n, m.s = m.n + 1, m.s + x
   end
-  if pl.zusatz == "min" then return "min", m.min end
-  if pl.zusatz == "max" then return "max", m.max end
+  if pl.zusatz == "min" then return "Min", m.min end
+  if pl.zusatz == "max" then return "Max", m.max end
   return "Ø", m.s / m.n
 end
 

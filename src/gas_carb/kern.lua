@@ -385,6 +385,7 @@ local function schleppEnde(w, ja)
   local sl = w.sl
   if not sl then return end
   if ja then
+    if w.listeRoh then lade("felder.lua").flugHappen(w, 50) end   -- vorher den Rest zerlegen (Reihenfolge), selten
     w.nSchlepp = w.nSchlepp + 1
     local s = w.schlepps
     local neu = { nr = w.nSchlepp }
@@ -405,8 +406,9 @@ local function schleppEnde(w, ja)
 end
 
 -- «JA, ZURÜCKSETZEN»: löscht Übersicht und Flugliste. Der Tank bleibt unverändert.
+local FLUG_HAPPEN = 10   -- Flüge je wakeup-Häppchen (gemessen im Lasttest)
 local function uebersichtZurueck(w, now)
-  w.ue, w.schlepps, w.nSchlepp = {}, {}, 0
+  w.ue, w.schlepps, w.nSchlepp, w.listeRoh = {}, {}, 0, nil
   if w.sl then w.sl = { ml = 0, pause = w.sl.pause } end
   hinweis(w, "Übersicht zurückgesetzt", now)
   spiele(w, "uebersicht_geloescht")
@@ -1117,7 +1119,11 @@ function K.wecke(w)
     if dt > 1 or dt < 0 then dt = DT_SCHNELL end      -- nach einer Pause nichts nachrechnen
     -- Datei schreiben in zwei eigenen Aufrufen (Befehlsgrenze): 1. felder.lua laden und Verzeichnis bauen,
     -- 2. schreiben. Diese Aufrufe machen sonst nichts (ein ausgelassener schneller Durchgang von 0,1 s schadet nicht).
-    if w.dateiF then
+    if w.listeRoh then                 -- Flüge in Häppchen zerlegen, nie zusammen mit Schreiben (Befehlsgrenze)
+      local ok, F = pcall(lade, "felder.lua")
+      if ok then pcall(F.flugHappen, w, FLUG_HAPPEN) else w.listeRoh = nil end
+      return
+    elseif w.dateiF then
       local okS, erfolg = pcall(w.dateiF.schreibeDatei, w)
       w.dateiF = nil
       if not (okS and erfolg) then print("Gas Engine Carb: Datei konnte nicht geschrieben werden") end

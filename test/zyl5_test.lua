@@ -12,6 +12,9 @@ local function pruefe(name, ok)
   if not ok then fehler = fehler + 1; io.write("FEHLER: ", name, "\n") end
 end
 local DATEI = {}
+-- sicheres Speichern (ab 1.16.1): .neu schreiben, Ziel löschen, umbenennen – im Speicher nachgebildet
+os.remove = function(p) DATEI[p] = nil return true end
+os.rename = function(a, b) DATEI[b] = DATEI[a]; DATEI[a] = nil return true end
 io.open = function(p, m)
   if m == "w" then
     local t = {}

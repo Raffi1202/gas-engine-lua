@@ -1,6 +1,6 @@
 -- «Gas umkehren» (ab ECU 1.13.1 / Carb 0.13.1), ohne Simulator.
 -- Aufruf aus dem Projektordner:
---   /opt/homebrew/opt/lua@5.4/bin/lua test/gas_inv_test.lua <felder.lua der Vorversion ECU> <felder.lua der Vorversion Carb>
+--   /opt/homebrew/opt/lua@5.4/bin/lua test/gas_umkehr_test.lua <felder.lua der Vorversion ECU> <felder.lua der Vorversion Carb>
 -- 1. Update: Die Vorversion schreibt die Einstellungsdatei (alle Zahlen, Ja/Nein, Auswahlen geändert), die neue Version
 --    liest sie: alle Werte gleich, «Gas umkehren» aus.
 -- 2. Rundlauf: «Gas umkehren» an wird geschrieben und wieder gelesen.
@@ -11,6 +11,9 @@ local function pruefe(name, ok)
   if not ok then fehler = fehler + 1; io.write("FEHLER: ", name, "\n") end
 end
 local DATEI = {}
+-- sicheres Speichern (ab 1.16.1): .neu schreiben, Ziel löschen, umbenennen – im Speicher nachgebildet
+os.remove = function(p) DATEI[p] = nil return true end
+os.rename = function(a, b) DATEI[b] = DATEI[a]; DATEI[a] = nil return true end
 io.open = function(p, m)
   if m == "w" then
     local t = {}

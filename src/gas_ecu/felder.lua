@@ -283,8 +283,12 @@ local STUDIO_AB = 7   -- ab diesem FORMAT steht nach «ende» die Wahl «Studio-
 local ENDE = { [3] = "stumm", [4] = "rxBatt", [5] = "rbChState", [6] = "rbChState", [7] = "rbChState" }
 
 -- Quellen in Speicher-Reihenfolge; mit bis = Name nur die Quellen bis und mit diesem Feld (ältere Formate).
+local QUELLEN = {}   -- Quellenlisten je Format einmal gebaut (spart beim Lesen ~1 000 Befehle)
 local function quellen(bis)
+  local k = bis or true
+  if QUELLEN[k] then return QUELLEN[k] end
   local r = {}
+  QUELLEN[k] = r
   for _, name in ipairs(M.folge) do
     local f = M.feld(name)
     if f and f[2] == "q" then r[#r + 1] = name end
@@ -353,14 +357,14 @@ function M.lies(w)
     end
   end
   -- Zahlen und dauerhafte Werte aus der Datei
-  local text = liesDatei(M.datei())
+  local text = liesDatei(M.datei()) or liesDatei(M.datei() .. ".neu")   -- .neu: Speichern unterbrochen
   if text == nil then   -- Übergang: Daten der Vorversion (Ordner motoren_ecu) nur lesen; gespeichert wird im neuen Ordner
     text = liesDatei("SCRIPTS:/motoren_ecu/" .. M.datei())
     if text then print("Gas Engine ECU: settings taken over from motoren_ecu") end
   end
   if text then
     gefunden = true
-    w.ue, w.schlepps, w.sl, w.nSchlepp = {}, {}, nil, 0      -- ein zweites Lesen darf nichts doppelt anhängen
+    w.ue, w.schlepps, w.sl, w.nSchlepp, w.listeRoh = {}, {}, nil, 0, {}   -- ein zweites Lesen hängt nichts doppelt an
     for zeile in text:gmatch("[^\r\n]+") do
       local k, v = zeile:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
       if k == "verbr" then
@@ -369,7 +373,10 @@ function M.lies(w)
       elseif k and k:sub(1, 3) == "ue_" then
         local x = tonumber(v)
         if x and x == x and x > -1e7 and x < 1e7 then w.ue[k:sub(4)] = x end
-      elseif k == "s" or k == "sl" then
+      elseif k == "s" then
+        -- abgeschlossener Flug: nur als Rohtext merken, zerlegt wird in Häppchen im wakeup (M.flugHappen)
+        if #w.listeRoh < 50 then w.listeRoh[#w.listeRoh + 1] = v end
+      elseif k == "sl" then
         -- Flug: nr,ml,h,steig (abgeschlossen) bzw. ml,h,steig,pause (laufend); leere Felder = kein Wert
         local f, i = {}, 0
         for teil in (v .. ","):gmatch("([^,]*),") do
@@ -399,7 +406,35 @@ function M.lies(w)
       end
     end
   end
+  if w.listeRoh and w.listeRoh[1] == nil then w.listeRoh = nil end
   return gefunden
+end
+
+-- Einen Flug aus seinem Rohtext zerlegen (nr,ml,h,steig, dann die Zusatzwerte M.SZUSATZ); nil, wenn unbrauchbar.
+local function flug(v)
+  local f, i = {}, 0
+  for teil in (v .. ","):gmatch("([^,]*),") do i = i + 1; f[i] = tonumber(teil) end
+  local function ok(x) return x and x == x and x > -1e7 and x < 1e7 end
+  if not (ok(f[1]) and ok(f[2])) then return nil end
+  local t = { nr = math.floor(f[1]), ml = f[2], h = ok(f[3]) and f[3] or nil, steig = ok(f[4]) and f[4] or nil, txt = "s=" .. v }
+  for j, n in ipairs(M.SZUSATZ) do if ok(f[4 + j]) then t[n] = f[4 + j] end end
+  return t
+end
+
+-- Häppchen über wakeup: n Flüge aus w.listeRoh zerlegen und an w.schlepps hängen; leer → w.listeRoh = nil.
+-- Bis dahin gilt überall «Liste = schlepps + listeRoh» (Schreiben hängt die Rohzeilen unverändert an).
+function M.flugHappen(w, n)
+  local roh = w.listeRoh
+  if not roh then return true end
+  local s = w.schlepps
+  for _ = 1, n do
+    local v = table.remove(roh, 1)
+    if v == nil then break end
+    local t = flug(v)
+    if t and #s < 50 then s[#s + 1] = t end
+  end
+  if roh[1] == nil then w.listeRoh = nil; return true end
+  return false
 end
 
 -- Quellen in den Widget-Speicher (Ethos ruft das beim Speichern des Modells auf).
@@ -445,18 +480,32 @@ function M.schreibeDatei(w)
   end
   z[#z + 1] = "nschlepp=" .. tostring(w.nSchlepp or 0)
   for _, s in ipairs(w.schlepps or {}) do
-    z[#z + 1] = "s=" .. tostring(s.nr or 0) .. "," .. zahl(s.ml) .. "," .. zahl(s.h) .. "," .. zahl(s.steig) .. zusatz(s)
+    -- fertige Flüge ändern sich nicht mehr: Text einmal bauen und merken
+    if not s.txt then s.txt = "s=" .. tostring(s.nr or 0) .. "," .. zahl(s.ml) .. "," .. zahl(s.h) .. "," .. zahl(s.steig) .. zusatz(s) end
+    z[#z + 1] = s.txt
   end
+  for _, v in ipairs(w.listeRoh or {}) do z[#z + 1] = "s=" .. v end   -- noch nicht zerlegte Flüge unverändert
   if w.sl then
     z[#z + 1] = "sl=" .. zahl(w.sl.ml or 0) .. "," .. zahl(w.sl.h) .. "," .. zahl(w.sl.steig) .. "," .. (w.sl.pause and "1" or "0") .. zusatz(w.sl)
   end
   if os and os.mkdir then pcall(os.mkdir, "daten") end
-  local pfad = M.datei()
-  local ok, f = pcall(io.open, pfad, "w")
+  return M.schreibeText(M.datei(), table.concat(z, "\n") .. "\n")
+end
+
+-- Sicheres Speichern: erst <datei>.neu schreiben, dann Ziel löschen und umbenennen (am X18RS überschreibt rename
+-- nicht). Erfolg = das Ziel lässt sich öffnen (der Rückgabewert von rename ist unsicher).
+function M.schreibeText(ziel, text)
+  local neu = ziel .. ".neu"
+  local ok, f = pcall(io.open, neu, "w")
   if not ok or not f then return false end
-  local okw = pcall(f.write, f, table.concat(z, "\n") .. "\n")
+  local okw = pcall(f.write, f, text)
   pcall(f.close, f)
-  return okw
+  if not okw then return false end
+  if os.remove then pcall(os.remove, ziel) end
+  if os.rename then pcall(os.rename, neu, ziel) end
+  local ok2, g = pcall(io.open, ziel, "r")
+  if ok2 and g then pcall(g.close, g); return true end
+  return false
 end
 
 M.anzahlQuellen = function() return #quellen() end
