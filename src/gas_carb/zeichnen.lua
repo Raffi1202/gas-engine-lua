@@ -171,7 +171,7 @@ function Z.pille(L, x, y, b, h, t, farbe, voll, gr)
   else
     Z.feld(x, y, b, h, h / 2, farbe, C.panel, max(1, floor(2 * L.s)))
   end
-  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (C.auf[farbe] or C.dunkel) or (farbe == C.blau and C.text or farbe), CENTERED, b - h * 0.3)
+  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (C.auf[farbe] or C.dunkel) or ((farbe == C.blau or farbe == C.rot) and C.text or farbe), CENTERED, b - h * 0.3)
 end
 
 -- Kreisbogen; Winkel in Grad, 0 = oben, im Uhrzeigersinn. Geht auch über 360 hinaus.
@@ -384,7 +384,7 @@ function Z.knopf(w, L, id, x, y, b, h, t, farbe, voll, gr)
   else
     Z.feld(x, y, b, h, 8 * L.s, farbe, C.panel, max(1, floor(2 * L.s)))
   end
-  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (C.auf[farbe] or C.dunkel) or (farbe == C.blau and C.text or farbe), CENTERED, b - 12 * L.s)
+  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (C.auf[farbe] or C.dunkel) or ((farbe == C.blau or farbe == C.rot) and C.text or farbe), CENTERED, b - 12 * L.s)
   Z.ziel(w, id, x, y, b, h)
 end
 

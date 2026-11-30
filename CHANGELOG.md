@@ -5,7 +5,7 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 ## Gas Engine ECU 1.16.0 / Gas Engine Carb 0.16.0 – 30.11.2026 (pre-release)
 - **Common look like Ethos 26.2** (same rules in all our widgets): fixed colour tables for dark and light (page, tile, area, border, main and secondary text, inactive grey, accent, green, orange, red). No info blue any more: blue areas use the accent colour (dark amber, light orange), blue text uses the secondary text colour.
 - Coloured text in the light theme uses darker tones (green 22,101,52, orange 154,52,18, red 153,27,27; 4.9–5.7:1 on the tile); one lookup in the text function maps area colour to text colour.
-- Text on filled areas: black on green, orange, accent and grey; on red black (dark) or white (light). Hint bar: black on accent. Unfilled accent pills and buttons: accent border, main text.
+- Text on filled areas: black on green, orange, accent and grey; on red black (dark) or white (light). Hint bar: black on accent. Unfilled accent and red pills and buttons: coloured border, main text (small red text is too weak in the dark theme).
 - Tinted zones (RPM arc, fuel pressure bar) are 25 % of their colour on the new tile colour, so they do not stand out.
 - Text: «Max»/«Min» instead of «max»/«Highest/Lowest»; value and unit with a space («142 °C», two spaces for large values); thousands separator only from 10,000 and only in German (12'500); English without.
 - Widget menu: groups in the common order (sensors › limits › warnings › alarm also with engine off › switches › display). Only the menu order changed; storage order and FORMAT unchanged, updating keeps every setting.
