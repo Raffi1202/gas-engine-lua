@@ -3,6 +3,7 @@ local Z = {}
 local floor, max, min = math.floor, math.max, math.min
 
 Z.C = nil       -- Farben
+local SF = {}   -- Flächenfarbe -> Schriftfarbe (Z.text)
 local SCHRIFT   -- vorhandene Schriften mit gemessener Höhe, klein nach gross
 
 -- Farben nach Rolle. Dunkel = bisherige Tabelle (unverändert), Hell = gemeinsame helle Tabelle aller Luas.
@@ -13,28 +14,37 @@ local SCHRIFT   -- vorhandene Schriften mit gemessener Höhe, klein nach gross
 local function tabelle(hell)
   local R = lcd.RGB
   local C
+  -- Feste Farben nach Ethos 26.2 (gemessen 30.11.2026), gleich in allen Luas. blau/hblau = Akzent (Ethos hat kein
+  -- Info-Blau), neutral = inaktiv. dgruen/dorange/drot = getönte Zonen (Drehzahlbogen, Druckbalken): 25 % der
+  -- Flächenfarbe auf der Kachel, damit sie zur neuen Kachelfarbe passen und nicht herausstechen.
+  -- sGruen/sOrange/sRot = farbige SCHRIFT (hell dunklere Töne, 4,9 / 5,0 / 5,7:1 auf der Kachel), Z.text setzt sie ein.
+  local gruen, orange, rot = R(139, 194, 24), R(238, 93, 0), R(230, 32, 24)
   if hell then
+    local akz = R(238, 93, 0)
     C = {
-      bg = R(236, 240, 244), panel = R(255, 255, 255), rand = R(203, 210, 218), text = R(24, 29, 36), dim = R(84, 94, 108),
-      grau = R(150, 160, 172), blau = R(29, 98, 216), gruen = R(22, 150, 70), orange = R(214, 118, 0), rot = R(212, 36, 36),
-      dunkel = R(24, 29, 36), dgruen = R(214, 245, 224), drot = R(252, 224, 224), dorange = R(253, 238, 205), hblau = R(29, 98, 216), weiss = R(255, 255, 255),
-      neutral = R(100, 116, 139), mark = R(24, 29, 36), leer = R(228, 233, 239), abdunkeln = R(24, 29, 36, 0.35),
-      sWarn = R(214, 118, 0), sAlarm = R(212, 36, 36),
+      bg = R(238, 238, 246), panel = R(213, 214, 213), rand = R(164, 161, 164), text = R(90, 85, 90), dim = R(115, 117, 115),
+      grau = R(148, 145, 148), blau = akz, gruen = gruen, orange = orange, rot = rot,
+      dunkel = R(0, 0, 0), dgruen = R(195, 209, 166), drot = R(217, 169, 166), dorange = R(219, 184, 160), hblau = akz, weiss = R(255, 255, 255),
+      neutral = R(148, 145, 148), mark = R(90, 85, 90), leer = R(205, 202, 205), abdunkeln = R(90, 85, 90, 0.35),
+      sWarn = R(238, 93, 0), sAlarm = R(230, 32, 24),
+      sGruen = R(22, 101, 52), sOrange = R(154, 52, 18), sRot = R(153, 27, 27),
     }
   else
+    local akz = R(255, 178, 57)
     C = {
-      bg = R(14, 17, 22), panel = R(22, 27, 34), rand = R(48, 54, 61), text = R(230, 237, 243), dim = R(139, 148, 158),
-      grau = R(75, 85, 99), blau = R(59, 130, 246), gruen = R(34, 197, 94), orange = R(245, 158, 11), rot = R(239, 68, 68),
-      dunkel = R(11, 13, 16), dgruen = R(31, 61, 42), drot = R(74, 29, 29), dorange = R(84, 58, 16), hblau = R(96, 165, 250), weiss = R(255, 255, 255),
-      neutral = R(100, 116, 139), mark = R(255, 255, 255), leer = R(11, 13, 16), abdunkeln = R(0, 0, 0, 0.6),
-      sWarn = R(255, 160, 0), sAlarm = R(230, 40, 40),
+      bg = R(16, 16, 16), panel = R(24, 32, 41), rand = R(65, 76, 82), text = R(255, 255, 255), dim = R(180, 178, 180),
+      grau = R(148, 145, 148), blau = akz, gruen = gruen, orange = orange, rot = rot,
+      dunkel = R(0, 0, 0), dgruen = R(53, 73, 37), drot = R(76, 32, 37), dorange = R(77, 47, 31), hblau = akz, weiss = R(255, 255, 255),
+      neutral = R(148, 145, 148), mark = R(255, 255, 255), leer = R(41, 48, 57), abdunkeln = R(0, 0, 0, 0.6),
+      sWarn = R(238, 93, 0), sAlarm = R(230, 32, 24),
+      sGruen = gruen, sOrange = orange, sRot = rot,
     }
   end
-  -- Schrift auf gefüllter Fläche: dunkel wie bisher dunkel; hell weiss, auf Orange dunkel
-  local w, d = hell and C.weiss or C.dunkel, C.dunkel
-  C.auf = { [C.gruen] = w, [C.rot] = w, [C.blau] = w, [C.hblau] = w, [C.grau] = w, [C.neutral] = w, [C.dim] = w,
-    [C.orange] = d, [C.text] = hell and C.weiss or d }
-  if hell then C.auf[C.grau] = C.text end   -- helles Grau (z. B. KEINE DATEN): dunkle Schrift
+  -- Schrift auf gefüllter Fläche: Grün, Orange, Akzent, Grau schwarz; Rot dunkel schwarz, hell weiss
+  local d = C.dunkel
+  C.auf = { [C.gruen] = d, [C.orange] = d, [C.blau] = d, [C.grau] = d, [C.dim] = d,
+    [C.rot] = hell and C.weiss or d, [C.text] = C.bg }
+  C.sf = { [C.gruen] = C.sGruen, [C.orange] = C.sOrange, [C.rot] = C.sRot }
   return C
 end
 local T = {}
@@ -43,6 +53,7 @@ function Z.farben(hell)
   local C = T[hell]
   if not C then C = tabelle(hell); T[hell] = C end
   Z.C, Z.hell = C, hell
+  SF = C.sf
   Z.CD = T[false] or tabelle(false)
   T[false] = Z.CD
 end
@@ -108,7 +119,7 @@ function Z.text(L, x, ym, t, gr, farbe, ausr, maxB)
       b = lcd.getTextSize(t)
     end
   end
-  lcd.color(farbe)
+  lcd.color(SF[farbe] or farbe)
   lcd.drawText(floor(x), floor(ym - SCHRIFT[i][2] / 2), t, ausr or LEFT)
   return b
 end
@@ -160,7 +171,7 @@ function Z.pille(L, x, y, b, h, t, farbe, voll, gr)
   else
     Z.feld(x, y, b, h, h / 2, farbe, C.panel, max(1, floor(2 * L.s)))
   end
-  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (C.auf[farbe] or C.dunkel) or farbe, CENTERED, b - h * 0.3)
+  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (C.auf[farbe] or C.dunkel) or (farbe == C.blau and C.text or farbe), CENTERED, b - h * 0.3)
 end
 
 -- Kreisbogen; Winkel in Grad, 0 = oben, im Uhrzeigersinn. Geht auch über 360 hinaus.
@@ -201,14 +212,14 @@ function Z.zahl(x, dez)
   return t
 end
 
--- Ganze Zahl mit Tausender-Hochkomma: 6850 -> 6'850.
+-- Ganze Zahl, ab 10 000 deutsch mit Tausender-Hochkomma: 12500 -> 12'500, 6850 -> 6850.
 function Z.tausend(x)
   if x == nil then return "--" end
   local n = floor(x + 0.5)
   local v = n < 0 and "-" or ""
   if n < 0 then n = -n end
-  if n < 1000 then return v .. n end
-  return v .. floor(n / 1000) .. (Z.punkt and "," or "'") .. string.format("%03d", n % 1000)
+  if n < 10000 or Z.punkt then return v .. n end   -- Trennung erst ab 10 000, nur deutsch
+  return v .. floor(n / 1000) .. "'" .. string.format("%03d", n % 1000)
 end
 
 -- Sekunden als m:ss oder h:mm:ss.
@@ -345,7 +356,7 @@ function Z.kopf(w, L)
   -- Meldezeile über den Feldtiteln: aktive Warnungen aller Seiten, oder ein kurzer Hinweis
   local mt, mf, tf
   if w.hinweis then
-    mt, mf, tf = w.hinweis, C.blau, C.weiss
+    mt, mf, tf = w.hinweis, C.blau, C.dunkel
   elseif w.nAktiv > 0 then
     mt, mf = w.meldText, w.stufe == 2 and C.rot or C.orange; tf = C.auf[mf]
   end
@@ -373,7 +384,7 @@ function Z.knopf(w, L, id, x, y, b, h, t, farbe, voll, gr)
   else
     Z.feld(x, y, b, h, 8 * L.s, farbe, C.panel, max(1, floor(2 * L.s)))
   end
-  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (C.auf[farbe] or C.dunkel) or farbe, CENTERED, b - 12 * L.s)
+  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (C.auf[farbe] or C.dunkel) or (farbe == C.blau and C.text or farbe), CENTERED, b - 12 * L.s)
   Z.ziel(w, id, x, y, b, h)
 end
 
@@ -381,7 +392,7 @@ end
 -- { Titel, Zeile, Text Ja, Ziel Ja, Text links, Ziel links }
 local DIALOG = {
   tank = { "Wirklich vollgetankt?", nil, "JA, VOLLGETANKT", "ja_tank", "ABBRECHEN", "abbrechen" },
-  reset = { "Übersicht zurücksetzen?", "Höchstwerte und Flugliste werden gelöscht. Der Tank bleibt.",
+  reset = { "Übersicht zurücksetzen?", "Max-Werte und Flugliste werden gelöscht. Der Tank bleibt.",
     "JA, ZURÜCKSETZEN", "ja_reset", "ABBRECHEN", "abbrechen" },
   schlepp = { "Flug beendet?", nil, "JA, BEENDET", "ja_schlepp", "NEIN, NUR PAUSE", "nein_schlepp" },
   loeschen = { "Eintrag löschen?", "Tank und Gesamtwerte bleiben.", "JA, LÖSCHEN", "ja_loeschen", "NEIN", "abbrechen" },

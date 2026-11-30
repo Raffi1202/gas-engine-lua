@@ -38,7 +38,7 @@ local function leiste(w, L, Z, sb)
   if (w.nAktiv or 0) > 0 and w.meldText and w.meldText ~= "" then
     mt, mf = w.meldText, w.stufe == 2 and C.rot or C.orange; tf = C.auf[mf]
   elseif w.hinweis or w.studioT then
-    mt, mf, tf = w.hinweis or w.studioT, w.hinweis and C.blau or C.orange, w.hinweis and C.weiss or C.auf[C.orange]
+    mt, mf, tf = w.hinweis or w.studioT, w.hinweis and C.blau or C.orange, C.dunkel
   end
   if mt and rest - x > 40 then
     -- zu lang: hintere Meldungen weglassen (wichtigste stehen vorne), sonst Zeichen kürzen
@@ -133,7 +133,7 @@ function K.zeichne(w, L, Z)
     if x and (zmax == nil or x > zmax) then zmax, zi = x, i end
   end
   local zf = stand(C, zmax, g.chtWarn, g.chtAlarm, false, C.text)
-  ring(L, Z, 2 * gp + br, y1, br, hr, "Zylinder max", zmax and (Z.zahl(zmax, 0) .. "°"), zi and ("Z" .. zi),
+  ring(L, Z, 2 * gp + br, y1, br, hr, "Zylinder Max", zmax and (Z.zahl(zmax, 0) .. " °C"), zi and ("Z" .. zi),
     zf, anteil(zmax, g.chtVon, g.chtBis), zf == C.text and C.gruen or zf, zf == C.rot and C.rot or nil)
   -- 3 Tank (ohne Tankinhalt: Verbrauch ohne Bogen)
   local tf = stand(C, tk.proz, g.tankRes, g.tankLeer, true, C.text)
@@ -174,7 +174,7 @@ function K.zeichne(w, L, Z)
   if c.ecuV then
     add("ECU", v.ecuV and (Z.zahl(v.ecuV, w.dz.ecuV or 1) .. " V"), stand(C, v.ecuV, g.ecuWarn, g.ecuAlarm, true, C.text))
   end
-  add("Zyl.-Diff", v.chtDiff and (Z.zahl(v.chtDiff, 0) .. "°"), v.diffWarn and C.orange or C.text)
+  add("Zyl.-Diff", v.chtDiff and (Z.zahl(v.chtDiff, 0) .. " °C"), v.diffWarn and C.orange or C.text)
   add("Durchfluss", tk.fluss and (Z.zahl(tk.fluss, 0) .. " ml/min"))
   add("Verbrauch", Z.zahl(tk.verbr or 0, 0) .. " ml")
   add("Gas", v.gas and (Z.zahl(v.gas, 0) .. " %"))

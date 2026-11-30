@@ -32,8 +32,8 @@ local function zylinder(w, L, Z, x0, b, top, h)
   local zo, grad, zg = zc[k], zc[-k], zc[k + 0.5]                 -- Schrift ohne / mit Trendpfeil
   if not zo then
     zo = tg
-    while zo > 12 and Z.breite(L, "888°", zo) + 4 * s > b / n do zo = zo - 2 end
-    grad = Z.breite(L, "888°", zo) + 4 * s <= b / n and "°" or ""
+    while zo > 12 and Z.breite(L, "888  °C", zo) + 4 * s > b / n do zo = zo - 2 end
+    grad = Z.breite(L, "888  °C", zo) + 4 * s <= b / n and "  °C" or ""
     zg = zo
     while zg > 12 and Z.breite(L, "888" .. grad, zg) + 16 * s > b / n - 2 * s do zg = zg - 2 end
     zc[k], zc[-k], zc[k + 0.5] = zo, grad, zg
@@ -85,10 +85,10 @@ local function zylinder(w, L, Z, x0, b, top, h)
     end
   end
   local teil = {}
-  if v.chtDiff then teil[#teil + 1] = "Diff " .. Z.zahl(v.chtDiff, 0) .. "°" end
+  if v.chtDiff then teil[#teil + 1] = "Diff " .. Z.zahl(v.chtDiff, 0) .. " °C" end
   local hm
   for i = 1, n do local x = hoch["cht" .. i]; if x and (hm == nil or x > hm) then hm = x end end
-  if hm and not L.klein then teil[#teil + 1] = "max " .. Z.zahl(hm, 0) .. "°" end
+  if hm and not L.klein then teil[#teil + 1] = "Max " .. Z.zahl(hm, 0) .. " °C" end
   if #teil > 0 then
     Z.text(L, x0 + b / 2, top + h - 19 * s, table.concat(teil, "   |   "), 15, v.diffWarn and C.orange or C.dim, CENTERED,
       b - 12 * s)
@@ -134,7 +134,7 @@ local function drehzahl(w, L, Z, x0, b, top, h)
   end
   Z.text(L, cx, cy + 31 * s, "U/min", 15, C.dim, CENTERED)
   if hoch.rpm and not L.klein then
-    Z.text(L, cx, cy + r2 * 0.86, "max " .. Z.tausend(hoch.rpm), 13, C.dim, CENTERED)
+    Z.text(L, cx, cy + r2 * 0.86, "Max " .. Z.tausend(hoch.rpm), 13, C.dim, CENTERED)
   end
   if mitGas then
     local by, bx, bw, bh = top + h - 30 * s, x0 + 52 * s, b - 122 * s, 16 * s
@@ -204,7 +204,7 @@ local function kraftstoff(w, L, Z, x0, b, top, h, nurTank)
   local lb = x0 + b - lx - 8 * s
   local ly = y + 13 * s
   if g.tank then
-    Z.wert(L, lx, ly, proz and (Z.zahl(proz, 0) .. " %"), 26, tf, LEFT, lb)
+    Z.wert(L, lx, ly, proz and (Z.zahl(proz, 0) .. "  %"), 26, tf, LEFT, lb)
     ly = ly + 29 * s
     Z.wert(L, lx, ly, tk.rest and (Z.zahl(tk.rest, 0) .. " ml"), 16, C.text, LEFT, lb)
     ly = ly + 28 * s
@@ -256,7 +256,7 @@ local function fuss(w, L, Z)
     if k == "hoehe" then
       Z.text(L, mx, fy + 17 * s, "Höhe", 13, C.dim, CENTERED)
       local t = v.hoehe and (Z.zahl(v.hoehe, 0) .. " " .. (w.eh.hoehe or ""))
-      if t and hoch.hoehe and not L.klein then t = t .. "  (max " .. Z.zahl(hoch.hoehe, 0) .. ")" end
+      if t and hoch.hoehe and not L.klein then t = t .. "  (Max " .. Z.zahl(hoch.hoehe, 0) .. ")" end
       Z.wert(L, mx, ym, t, 22, C.text, CENTERED, tb - 12 * s)
     elseif k == "vario" then
       Z.text(L, mx, fy + 17 * s, "Steigen", 13, C.dim, CENTERED)

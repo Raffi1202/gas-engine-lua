@@ -19,6 +19,8 @@ local ART = { { "LiPo", 1 }, { "LiFe", 2 }, { "NiMH", 3 } }
 M.ART_GRENZE = { { 350, 330, 300, 420 }, { 310, 290, 280, 360 }, { 115, 105, 100, 145 } }
 local ZELLEN = { { "automatisch", 0 }, { "1S", 1 }, { "2S", 2 }, { "3S", 3 }, { "4S", 4 }, { "5S", 5 }, { "6S", 6 } }
 
+-- Menüfolge (30.11.2026, für alle Luas gleich): Sensoren › Grenzwerte › Warnungen › Alarm auch bei Motor aus ›
+-- Schalter › Anzeige. Nur die Menüfolge; die Speicherfolge steht in M.folge und bleibt.
 M.gruppen = {
   { "Motor", {
     { "zylAnz", "w", "Anzahl Zylinder", 2, ZYL },
@@ -35,28 +37,6 @@ M.gruppen = {
     { "motorSw", "q", "Motorschalter (3 Stufen)" },
     { "swAus", "w", "Stellung Aus (Kill)", 1, POS },
     { "swChoke", "w", "Stellung Choke", 3, POS },
-  } },
-  { "Motor: Grenzwerte (0 = aus)", {
-    { "laeuftAb", "z", "Motor läuft ab", 0, 0, 5000, 0, " U/min", 50 },
-    { "chtKalt", "z", "Zylinder kalt unter", 0, 0, 600, 0, "°" },
-    { "chtWarn", "z", "Zylinder Warnung über", 200, 0, 600, 0, "°" },
-    { "chtAlarm", "z", "Zylinder Alarm über", 230, 0, 600, 0, "°" },
-    { "chtDiff", "z", "Zyl.-Unterschied über", 40, 0, 300, 0, "°" },
-    { "rpmWarn", "z", "Drehzahl Warnung über", 0, 0, 30000, 0, " U/min", 100 },
-    { "rpmAlarm", "z", "Drehzahl Alarm über", 0, 0, 30000, 0, " U/min", 100 },
-    { "druckVon", "z", "Druck Sollbereich von", 15, 0, 9999, 1 },
-    { "druckBis", "z", "Druck Sollbereich bis", 0, 0, 9999, 1 },
-    { "druckAlarm", "z", "Druck Alarm unter", 10, 0, 9999, 1 },
-    { "ecuWarn", "z", "ECU Warnung unter", 0, 0, 300, 1, " V" },
-    { "ecuAlarm", "z", "ECU Alarm unter", 0, 0, 300, 1, " V" },
-    { "chokeTemp", "z", "Choke-Warnung ab Zyl.", 0, 0, 600, 0, "°" },
-    { "chokeGas", "z", "Choke-Warnung ab Gas", 0, 0, 100, 0, " %" },
-  } },
-  { "Motor: Skalen der Anzeige", {
-    { "chtVon", "z", "Zylinder von", 0, 0, 600, 0, "°", 10 },
-    { "chtBis", "z", "Zylinder bis", 250, 10, 600, 0, "°", 10 },
-    { "rpmSkala", "z", "Drehzahl bis", 9000, 1000, 30000, 0, " U/min", 500 },
-    { "druckSkala", "z", "Druck bis", 50, 1, 9999, 1 },
   } },
   { "Kraftstoff", {
     { "impulse", "q", "Impulszähler (Flowsensor)" },
@@ -126,17 +106,21 @@ M.gruppen = {
     { "rssiWarn", "z", "RSSI Warnung unter", 0, 0, 100, 0 },
     { "rssiAlarm", "z", "RSSI Alarm unter", 0, 0, 100, 0 },
   } },
-  { "Schalter in der Statusleiste", {
-    { "winde", "q", "Schalter 1" },
-    { "sw1Name", "t", "Schalter 1 Name", "SCHALTER 1" },
-    { "windeInv", "b", "Schalter 1 umkehren", false },
-    { "bremse", "q", "Schalter 2" },
-    { "sw2Name", "t", "Schalter 2 Name", "SCHALTER 2" },
-    { "bremseInv", "b", "Schalter 2 umkehren", false },
-  } },
-  { "Anzeige", {
-    { "sprache", "w", "Sprache / Language", 0, { { "wie Sender", 0 }, { "Deutsch", 1 }, { "English", 2 } } },
-    { "design", "w", "Design", 0, { { "Wie Funke", 0 }, { "Hell", 1 }, { "Dunkel", 2 } } },
+  { "Motor: Grenzwerte (0 = aus)", {
+    { "laeuftAb", "z", "Motor läuft ab", 0, 0, 5000, 0, " U/min", 50 },
+    { "chtKalt", "z", "Zylinder kalt unter", 0, 0, 600, 0, "°" },
+    { "chtWarn", "z", "Zylinder Warnung über", 200, 0, 600, 0, "°" },
+    { "chtAlarm", "z", "Zylinder Alarm über", 230, 0, 600, 0, "°" },
+    { "chtDiff", "z", "Zyl.-Unterschied über", 40, 0, 300, 0, "°" },
+    { "rpmWarn", "z", "Drehzahl Warnung über", 0, 0, 30000, 0, " U/min", 100 },
+    { "rpmAlarm", "z", "Drehzahl Alarm über", 0, 0, 30000, 0, " U/min", 100 },
+    { "druckVon", "z", "Druck Sollbereich von", 15, 0, 9999, 1 },
+    { "druckBis", "z", "Druck Sollbereich bis", 0, 0, 9999, 1 },
+    { "druckAlarm", "z", "Druck Alarm unter", 10, 0, 9999, 1 },
+    { "ecuWarn", "z", "ECU Warnung unter", 0, 0, 300, 1, " V" },
+    { "ecuAlarm", "z", "ECU Alarm unter", 0, 0, 300, 1, " V" },
+    { "chokeTemp", "z", "Choke-Warnung ab Zyl.", 0, 0, 600, 0, "°" },
+    { "chokeGas", "z", "Choke-Warnung ab Gas", 0, 0, 100, 0, " %" },
   } },
   { "Warnungen", {
     { "ansage", "b", "Ansagen", true },
@@ -164,6 +148,24 @@ M.gruppen = {
     { "maAkkuDiff", "b", "Zellen ungleich", true, studio = "akku_diff" },
     { "maKanal", "b", "Servostrom hoch", true, studio = "kanalstrom_max" },
     { "maRssi", "b", "Empfang schwach", true, studio = "rx1_rssi" },
+  } },
+  { "Schalter in der Statusleiste", {
+    { "winde", "q", "Schalter 1" },
+    { "sw1Name", "t", "Schalter 1 Name", "SCHALTER 1" },
+    { "windeInv", "b", "Schalter 1 umkehren", false },
+    { "bremse", "q", "Schalter 2" },
+    { "sw2Name", "t", "Schalter 2 Name", "SCHALTER 2" },
+    { "bremseInv", "b", "Schalter 2 umkehren", false },
+  } },
+  { "Anzeige", {
+    { "sprache", "w", "Sprache / Language", 0, { { "wie Sender", 0 }, { "Deutsch", 1 }, { "English", 2 } } },
+    { "design", "w", "Design", 0, { { "Wie Funke", 0 }, { "Hell", 1 }, { "Dunkel", 2 } } },
+  } },
+  { "Motor: Skalen der Anzeige", {
+    { "chtVon", "z", "Zylinder von", 0, 0, 600, 0, "°", 10 },
+    { "chtBis", "z", "Zylinder bis", 250, 10, 600, 0, "°", 10 },
+    { "rpmSkala", "z", "Drehzahl bis", 9000, 1000, 30000, 0, " U/min", 500 },
+    { "druckSkala", "z", "Druck bis", 50, 1, 9999, 1 },
   } },
 }
 

@@ -22,7 +22,7 @@ Up to three batteries. With a cell sensor one bar per cell and Δ = difference; 
 ## Page 3 Summary
 ![Page 3 flight details (English, simulator)](../../docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2012%20Englisch%20Seite%203%20Flug-Details.png)
 
-Left the highest and lowest values since the last reset, right the flights. Tap a flight to see its values; **DELETE FLIGHT n** deletes it on its own (the numbers move up). **RESET SUMMARY** deletes the highest values and the flight list after a question; the tank stays.
+Left the max and min values since the last reset, right the flights. Tap a flight to see its values; **DELETE FLIGHT n** deletes it on its own (the numbers move up). **RESET SUMMARY** deletes the highest values and the flight list after a question; the tank stays.
 
 ## Compact view
 ![Compact view (English, simulator)](../../docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20630x258%2015%20Kompakt%20Englisch.png)
@@ -31,7 +31,7 @@ Engine run time, state, ignition, choke and reception at the top; four rings (RP
 
 ## Light or dark theme
 
-From ECU 1.15.0 / Carb 0.15.0 the widget follows the radio's light or dark theme, within about one second after switching. Under **Display › Theme** it can be set fixed: **Like radio** (default), **Light** or **Dark**. The colours mean the same in both themes: green good, orange warning, red alarm, blue note, grey no value.
+From ECU 1.15.0 / Carb 0.15.0 the widget follows the radio's light or dark theme, within about one second after switching. Under **Display › Theme** it can be set fixed: **Like radio** (default), **Light** or **Dark**. From ECU 1.16.0 / Carb 0.16.0 the colours are those of Ethos 26.2 and mean the same in both themes: green good, orange warning, red alarm, accent colour (dark: amber, light: orange) marks and notes, grey no value.
 
 ## Operation
 | | |

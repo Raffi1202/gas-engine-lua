@@ -11,22 +11,22 @@ end
 
 -- Eckwerte als Liste { Titel, Text }; nur Werte mit zugewiesenem Sensor. d: h, ml, steig, sink, fl, t (Motorlaufzeit s),
 -- cht, zel, rpm, ecu. Gilt für «Gesamt» und für einen einzelnen Flug.
-local KURZ = { ["Verbrauch gesamt"] = "Verbrauch", ["Max. Durchfluss"] = "Max. Fluss", ["Mittl. Durchfluss"] = "Mittl. Fluss",
-  ["Tiefste ECU-Spannung"] = "Tiefste ECU" }
+local KURZ = { ["Verbrauch gesamt"] = "Verbrauch", ["Max Durchfluss"] = "Max Fluss", ["Mittl. Durchfluss"] = "Mittl. Fluss",
+  ["Min ECU-Spannung"] = "Min ECU" }
 function S.eckwerte(Z, c, kl, d, mlTitel)
   local E = {}
   local quelle = c.impulse or c.fluss
   local function add(bed, titel, wert) if bed then E[#E + 1] = { kl and KURZ[titel] or titel, wert } end end
-  add(c.hoehe, "Max. Höhe", d.h and (Z.zahl(d.h, 0) .. " m"))
+  add(c.hoehe, "Max Höhe", d.h and (Z.zahl(d.h, 0) .. " m"))
   add(quelle, mlTitel, d.ml and (Z.zahl(d.ml, 0) .. " ml"))
-  add(c.vario, "Max. Steigen", (d.steig and d.steig > 0) and (vz(d.steig, 1) .. " m/s") or nil)
-  add(quelle, "Max. Durchfluss", d.fl and (Z.zahl(d.fl, 0) .. " ml/min"))
-  add(c.vario, "Max. Sinken", (d.sink and d.sink < 0) and (vz(d.sink, 1) .. " m/s") or nil)
+  add(c.vario, "Max Steigen", (d.steig and d.steig > 0) and (vz(d.steig, 1) .. " m/s") or nil)
+  add(quelle, "Max Durchfluss", d.fl and (Z.zahl(d.fl, 0) .. " ml/min"))
+  add(c.vario, "Max Sinken", (d.sink and d.sink < 0) and (vz(d.sink, 1) .. " m/s") or nil)
   add(quelle, "Mittl. Durchfluss", (d.ml and d.t and d.t >= 30) and (Z.zahl(d.ml / (d.t / 60), 0) .. " ml/min") or nil)
-  add(c.cht1 or c.cht2 or c.cht3 or c.cht4 or c.cht5, "Max. Zylinder", d.cht and (Z.zahl(d.cht, 0) .. " °C"))
-  add(c.lipo1 or c.lipo2 or c.lipo3, "Tiefste Zelle", d.zel and (Z.zahl(d.zel, 2) .. " V"))
-  add(c.rpm, "Max. Drehzahl", d.rpm and (Z.tausend(d.rpm) .. " U/min"))
-  add(c.ecuV, "Tiefste ECU-Spannung", d.ecu and (Z.zahl(d.ecu, 1) .. " V"))
+  add(c.cht1 or c.cht2 or c.cht3 or c.cht4 or c.cht5, "Max Zylinder", d.cht and (Z.zahl(d.cht, 0) .. " °C"))
+  add(c.lipo1 or c.lipo2 or c.lipo3, "Min Zelle", d.zel and (Z.zahl(d.zel, 2) .. " V"))
+  add(c.rpm, "Max Drehzahl", d.rpm and (Z.tausend(d.rpm) .. " U/min"))
+  add(c.ecuV, "Min ECU-Spannung", d.ecu and (Z.zahl(d.ecu, 1) .. " V"))
   return E
 end
 
@@ -86,10 +86,10 @@ function S.zeichne(w, L, Z)
   local y = y0
   for i = ab, #zeilen do
     local r = zeilen[i]
-    local f = r[2] and C.hblau or C.text
+    local f = r[2] and C.dim or C.text
     Z.feld(xR + 10 * s, y + 3 * s, bR - 20 * s, zh - 6 * s, 8 * s, r[2] and C.hblau or C.rand, C.bg, 1)
     Z.text(L, xR + 22 * s, y + zh / 2, r[1], 18, f, LEFT, bR * 0.5)
-    if r[2] then Z.text(L, xR + bR - 44 * s, y + zh / 2, r[2], 16, C.hblau, RIGHT, bR * 0.3) end
+    if r[2] then Z.text(L, xR + bR - 44 * s, y + zh / 2, r[2], 16, C.dim, RIGHT, bR * 0.3) end
     Z.text(L, xR + bR - 24 * s, y + zh / 2, ">", 18, C.dim, CENTERED)
     if not w.dialog then Z.ziel(w, r[3], xR + 10 * s, y, bR - 20 * s, zh) end
     y = y + zh
@@ -101,13 +101,13 @@ function S.zeichne(w, L, Z)
     local summe = 0
     for _, sd in ipairs(liste) do summe = summe + (sd.ml or 0) end
     Z.rechteck(xR + 12 * s, top + h - fuss, bR - 24 * s, 1, C.rand)
-    Z.text(L, xR + 14 * s, top + h - fuss / 2, "Ø " .. Z.zahl(summe / #liste, 0) .. " ml pro Flug", 16, C.hblau, LEFT, bR - 28 * s)
+    Z.text(L, xR + 14 * s, top + h - fuss / 2, "Ø " .. Z.zahl(summe / #liste, 0) .. " ml pro Flug", 16, C.dim, LEFT, bR - 28 * s)
   end
 
   -- unten: Hinweis und Knopf
   local kb = kl and W * 0.6 or min(260 * s, W * 0.4)
   if not L.klein then
-    Z.text(L, gp + 14 * s, H - gp - kh / 2, "Höchst- und Tiefstwerte und Flüge seit dem letzten Zurücksetzen", 13, C.dim,
+    Z.text(L, gp + 14 * s, H - gp - kh / 2, "Max- und Min-Werte und Flüge seit dem letzten Zurücksetzen", 13, C.dim,
       LEFT, W - kb - 4 * gp - 20 * s)
   end
   Z.knopf(w, L, "zuruecksetzen", W - gp - kb, H - gp - kh, kb, kh, "ÜBERSICHT ZURÜCKSETZEN", C.text, false, 14)

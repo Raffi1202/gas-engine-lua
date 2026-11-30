@@ -106,7 +106,7 @@ local function umrechnen(r, g, b, hell, roh)
   r, g, b = r or 0, g or 0, b or 0
   if roh or not hell then return lcd.RGB(r, g, b) end
   local l = (0.299 * r + 0.587 * g + 0.114 * b) / 255
-  if l >= 0.85 and max(r, g, b) - min(r, g, b) <= 24 then return lcd.RGB(24, 29, 36) end
+  if l >= 0.85 and max(r, g, b) - min(r, g, b) <= 24 then return lcd.RGB(90, 85, 90) end
   if l >= 0.6 then local k = 0.45 / l; return lcd.RGB(floor(r * k + 0.5), floor(g * k + 0.5), floor(b * k + 0.5)) end
   return lcd.RGB(r, g, b)
 end

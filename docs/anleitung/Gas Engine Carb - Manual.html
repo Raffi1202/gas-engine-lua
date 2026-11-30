@@ -31,20 +31,20 @@
   .neu { break-before: page; }
   .klein { font-size: 9pt; color: #56607a; }
 </style></head><body>
-<h1>Gas Engine Carb</h1><div class='unter'>Manual, Version 0.15.1 · as of 29.11.2026</div>
+<h1>Gas Engine Carb</h1><div class='unter'>Manual, Version 0.16.0 · as of 30.11.2026</div>
 <p>Gas Engine Carb is a full-screen widget for FrSky radios running Ethos. It shows the telemetry of a carburettor engine, for example with FrSky AES: cylinder temperatures, RPM, tank, batteries, power switch and reception. It warns with colour, voice and vibration and keeps a list of your flights.</p>
 <div class='kasten blau'><b>Testing status:</b> Tested on an X18RS (Ethos 26.2.0) with a telemetry simulator (48 sensors, receiver SR10 Plus): sensor search, power switch, batteries, language. Tested in the Ethos simulator: all pages at 800×480 and 480×320, German and English. <b>Not yet tested:</b> a real flight, every menu item on the radio, announcements in flight, the flight list on the radio, radios other than the X18RS.</div>
 <h2>1 What you need</h2><ul class='haken'>
 <li>A FrSky radio with Ethos 26.1 or newer and a colour display (X20, X18, X14, X10 and others).</li>
 <li>FrSky Suite on your computer (for installing), or a card reader.</li>
-<li>The file <b>Gas-Engine-Carb-0.15.1.zip</b> from the GitHub release.</li>
+<li>The file <b>Gas-Engine-Carb-0.16.0.zip</b> from the GitHub release.</li>
 <li>A model with telemetry: at least RPM or cylinder temperature. Everything else is optional.</li>
 <li>A three-position switch for off / ignition / choke (for the flight list and the «engine off» alarm).</li>
 </ul>
 <h2>2 Install</h2><h3>With FrSky Suite (recommended)</h3><ol>
 <li>Connect the radio to the computer by USB and choose <b>Ethos Suite</b> on the radio.</li>
 <li>Open FrSky Suite and choose <b>Lua library</b>.</li>
-<li>Click <b>Install from local ZIP</b> and choose <b>Gas-Engine-Carb-0.15.1.zip</b>. Do not unzip it first.</li>
+<li>Click <b>Install from local ZIP</b> and choose <b>Gas-Engine-Carb-0.16.0.zip</b>. Do not unzip it first.</li>
 <li>Disconnect the radio and restart it.</li>
 </ol><h3>Without Suite, via the SD card</h3><ol>
 <li>Unzip the file on the computer. It contains the folder <b>gas_carb</b>.</li>
@@ -77,13 +77,13 @@
 <table><tr><th style='width:22%'>Part</th><th>What it shows</th></tr><tr><td>Batteries</td><td>Up to 3 columns. With a cell sensor: one vertical bar per cell with its value, 5 and 6 cells in two rows, Δ = difference at the bottom. With a plain voltage sensor: one bar of the average cell (total ÷ cells) and «Ø … V per cell»; without a cell count «Set cell count in menu».</td></tr><tr><td>Power switch</td><td>Only if sensors are assigned: status, battery voltages and currents, channel currents as bars.</td></tr><tr><td>Reception</td><td>Signal values of receivers 1 and 2 (2.4 GHz, 900 MHz, VFR).</td></tr><tr><td>RXBATT</td><td>Receiver voltage.</td></tr></table>
 <h3>Page 3 Summary</h3>
 <div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2012%20Englisch%20Seite%203%20Flug-Details.png"><div class="t">Page 3: flight details</div></div>
-<p>On the left are the highest and lowest values since the last reset (total), on the right the flights. Tap a flight to see its values. There you can delete it on its own with <b>DELETE FLIGHT n</b>; the numbers move up. <b>RESET SUMMARY</b> deletes the highest values and the flight list after a question; the tank stays.</p>
+<p>On the left are the max and min values since the last reset (total), on the right the flights. Tap a flight to see its values. There you can delete it on its own with <b>DELETE FLIGHT n</b>; the numbers move up. <b>RESET SUMMARY</b> deletes the highest values and the flight list after a question; the tank stays.</p>
 <h3>Compact view</h3>
 <div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20630x258%2015%20Kompakt%20Englisch.png"><div class="t">Compact view in the layout with top and bottom bar</div></div>
 <p>Top left the engine run time of the current flight, next to it state, ignition and choke, on the right the reception. A warning replaces the pills. Below are four rings: RPM, hottest cylinder (with its number), tank with time left and the first battery with its lowest cell. The eight fields show cylinder difference, flow, fuel used, throttle, altitude, climb, speed and receiver voltage. There are no pages here; use full screen for battery details and the flight list.</p>
 <h3>Light or dark theme</h3>
 <div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2017%20Seite%201%20Design%20hell.png"><div class="t">Page 1 in the light theme</div></div>
-<p>The widget follows the radio's theme (light or dark, set in the radio's system menu, General). After switching, it turns light or dark within about one second. Under <b>Display › Theme</b> it can also be set fixed: <b>Like radio</b> (default), <b>Light</b> or <b>Dark</b>. The colours mean the same in both themes: green good, orange warning, red alarm, blue note, grey no value.</p>
+<p>The widget follows the radio's theme (light or dark, set in the radio's system menu, General). After switching, it turns light or dark within about one second. Under <b>Display › Theme</b> it can also be set fixed: <b>Like radio</b> (default), <b>Light</b> or <b>Dark</b>. From ECU 1.16.0 / Carb 0.16.0 the colours are those of Ethos 26.2 and mean the same in both themes: green good, orange warning, red alarm, accent colour (dark: amber, light: orange) marks and notes, grey no value.</p>
 <h2>6 Warnings and alarms</h2>
 <p>Every monitored value has two thresholds. <span class='orange'>Warning</span>: field and message line orange, the announcement plays. <span class='rot'>Alarm</span>: red, announcement and, if switched on, vibration. As long as the condition lasts, the announcement repeats every «Repeat every» seconds (default 30 s). It stops as soon as the value is good again. At least 3 s lie between two announcements. The mute switch silences all announcements; the colours stay.</p>
 <table><tr><th>Message</th><th>When</th><th style='width:14%'>Level</th></tr><tr><td>TELEMETRY LOST</td><td>No telemetry. When it returns: «Telemetry recovered».</td><td>Warning</td></tr><tr><td>ENGINE OFF</td><td>Engine stopped although the engine switch is on ignition (after the start delay).</td><td>Alarm</td></tr><tr><td>CHOKE OFF!</td><td>Choke on, engine running and warm or throttle high.</td><td>Warning</td></tr><tr><td>POWER SWITCH FAULT</td><td>The power switch reports failsafe, lost receiver, no signal, overload or a faulty channel.</td><td>Alarm</td></tr></table>

@@ -22,7 +22,7 @@ Bis zu drei Akkus. Mit Zellensensor je Zelle ein Balken und Δ = Differenz; mit 
 ## Seite 3 Übersicht
 ![Seite 3 Flug-Details (Simulator)](../../docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2009%20Seite%203%20Flug-Details.png)
 
-Links die Höchst- und Tiefstwerte seit dem letzten Zurücksetzen, rechts die Flüge. Einen Flug antippen zeigt seine Werte; **FLUG n LÖSCHEN** löscht ihn einzeln (die Nummern rücken nach). **ÜBERSICHT ZURÜCKSETZEN** löscht nach Rückfrage die Höchstwerte und die Flugliste; der Tank bleibt.
+Links die Max- und Min-Werte seit dem letzten Zurücksetzen, rechts die Flüge. Einen Flug antippen zeigt seine Werte; **FLUG n LÖSCHEN** löscht ihn einzeln (die Nummern rücken nach). **ÜBERSICHT ZURÜCKSETZEN** löscht nach Rückfrage die Höchstwerte und die Flugliste; der Tank bleibt.
 
 ## Kompaktansicht
 ![Kompaktansicht (Simulator)](../../docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20784x316%2014%20Kompakt%20Alarm.png)
@@ -31,7 +31,7 @@ Oben Motorlaufzeit, Zustand, Zündung, Choke und Empfang; vier Ringe (Drehzahl, 
 
 ## Design hell oder dunkel
 
-Ab ECU 1.15.0 / Carb 0.15.0 folgt das Widget dem Design der Funke (System › Allgemein › Design: Hell / Dunkel), nach dem Umstellen innerhalb von etwa einer Sekunde. Unter **Anzeige › Design** lässt es sich fest einstellen: **Wie Funke** (ab Werk), **Hell** oder **Dunkel**. Die Farben bedeuten in beiden Designs dasselbe: grün gut, orange Warnung, rot Alarm, blau Hinweis, grau kein Wert.
+Ab ECU 1.15.0 / Carb 0.15.0 folgt das Widget dem Design der Funke (System › Allgemein › Design: Hell / Dunkel), nach dem Umstellen innerhalb von etwa einer Sekunde. Unter **Anzeige › Design** lässt es sich fest einstellen: **Wie Funke** (ab Werk), **Hell** oder **Dunkel**. Die Farben sind ab ECU 1.16.0 / Carb 0.16.0 die von Ethos 26.2 und bedeuten in beiden Designs dasselbe: grün gut, orange Warnung, rot Alarm, Akzentfarbe (dunkel gelb-orange, hell orange) Markierung und Hinweis, grau kein Wert.
 
 ## Bedienung
 | | |

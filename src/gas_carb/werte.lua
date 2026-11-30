@@ -8,7 +8,7 @@ return {
   cht3 = { "Zylinder 3", "Cylinder 3", "°C", 0, 0, 300, nil },
   cht4 = { "Zylinder 4", "Cylinder 4", "°C", 0, 0, 300, nil },
   cht5 = { "Zylinder 5", "Cylinder 5", "°C", 0, 0, 300, nil },
-  cht_max = { "Zylinder max", "Cylinder max", "°C", 0, 0, 300, "ueber" },
+  cht_max = { "Zylinder Max", "Cylinder Max", "°C", 0, 0, 300, "ueber" },
   cht_diff = { "Zylinderunterschied", "Cylinder difference", "°C", 0, 0, 100, "ueber" },
   gas = { "Gas", "Throttle", "%", 0, 0, 100, nil },
   tank_proz = { "Tank", "Tank", "%", 0, 0, 100, "unter" },

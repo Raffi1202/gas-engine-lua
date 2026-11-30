@@ -14,12 +14,14 @@ vibration. Display, menu and voice in German and English.
 
 | Widget | For | Version | Folder on the SD card |
 |---|---|---|---|
-| **Gas Engine ECU** | Fuel-injected engines with an ECU (RPM, cylinders, fuel pressure, ECU voltage) | 1.15.1 | `SD:/scripts/gas_ecu/` |
-| **Gas Engine Carb** | Carburettor engines, e.g. with FrSky AES / AES II | 0.15.1 | `SD:/scripts/gas_carb/` |
+| **Gas Engine ECU** | Fuel-injected engines with an ECU (RPM, cylinders, fuel pressure, ECU voltage) | 1.16.0 | `SD:/scripts/gas_ecu/` |
+| **Gas Engine Carb** | Carburettor engines, e.g. with FrSky AES / AES II | 0.16.0 | `SD:/scripts/gas_carb/` |
 
 ![Gas Engine ECU page 1 (English, Ethos simulator)](docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2012%20Englisch%20Seite%201%20Alarm.png)
 
-**Status:** public pre-release (public beta). Gas Engine ECU 1.15.1 / Carb 0.15.1 are pre-releases. Tested on the radio (X18RS, Ethos 26.2.0): ECU 1.11 and 1.12.3, Carb 0.12.5; newer parts in the Ethos simulator. Use at your own risk. License: GPL-3.0, see below.
+**Status:** public pre-release (public beta). Gas Engine ECU 1.16.0 / Carb 0.16.0 are pre-releases. Tested on the radio (X18RS, Ethos 26.2.0): ECU 1.11 and 1.12.3, Carb 0.12.5; newer parts in the Ethos simulator. Use at your own risk. License: GPL-3.0, see below.
+
+**New in Gas Engine ECU 1.16.0 / Carb 0.16.0:** common look like Ethos 26.2 (colours, «Max»/«Min», value and unit with a space, thousands separator only from 10,000, same menu order as our other widgets).
 
 **New in Gas Engine ECU 1.15.0 / Carb 0.15.0:** the widgets follow the radio's **light or dark theme**; new setting «Theme»: like radio / light / dark.
 
@@ -34,7 +36,7 @@ a Lua-Studio limit without a number keeps the factory limit; memory is freed on 
 
 ## Quick start
 
-1. Download `Gas-Engine-ECU-1.15.1.zip` or `Gas-Engine-Carb-0.15.1.zip` from the latest **release**.
+1. Download `Gas-Engine-ECU-1.16.0.zip` or `Gas-Engine-Carb-0.16.0.zip` from the latest **release**.
 2. Connect the radio by USB, choose **Ethos Suite** on the radio and open **FrSky Suite** on the computer.
 3. Suite › **Lua library** › **Install from local ZIP** › choose the ZIP (do not unzip it). Restart the radio.
 4. Model › **DISP** › new screen with layout **full screen** › choose the widget.
