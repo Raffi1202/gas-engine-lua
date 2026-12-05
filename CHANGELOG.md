@@ -8,7 +8,7 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - Default: state · engine | VFR · flight time. Everything the old header showed can be chosen again (model name, RSSI, ECU voltage, choke, switches). State «WARM-UP» is green now (was accent); Lua-Studio hints appear in the hint line.
 - Stored by name in the settings file, appended to the storage order; no new source, storage FORMAT unchanged. Updating from 1.16.1 keeps every setting; the header bar starts with the default. Going back to 1.16.1 loses nothing.
 - Header pill text never gets smaller; if it does not fit it is shortened at the word end, otherwise with a dot.
-- Less load: drawing helpers keep the lcd functions as locals and use `// 1` instead of `math.floor`; in English the fixed texts of a page are translated in advance in wakeup when the page changes, translations are kept in the drawing helpers, numbers with a short unit are not translated at all and the pattern list is searched by first letter (same English texts as before). Page «Electrics» with all sensors and header bar: first frame at most about 9,750 instead of about 13,700, later frames about 8,900. Load test now measures every page with the header bar, also the first frame (4 settings, both themes).
+- Less load: drawing helpers keep the lcd functions as locals and use `// 1` instead of `math.floor`; in English the fixed texts of a page are translated in advance in wakeup when the page changes, translations are kept in the drawing helpers, numbers with a short unit are not translated at all and the pattern list is searched by first letter (same English texts as before).
 
 ## Gas Engine Carb 0.17.0 – 30.11.2026 (stable release since 05.12.2026)
 - **Selectable header bar** (same `kopf.lua` in all our widgets): widget menu › Display › «Header pill 1–3» and «Header field 1–3». Left up to 3 pills, right up to 3 fields, the page number (n/3) always on the far right; warnings and hints in the line below as before.
@@ -16,10 +16,10 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - Default: state · engine | VFR · flight time. Everything the old header showed can be chosen again (model name, RSSI, ECU voltage, choke, switches). State «WARM-UP» is green now (was accent); Lua-Studio hints appear in the hint line.
 - Stored by name in the settings file, appended to the storage order; no new source, storage FORMAT unchanged. Updating from 0.16.1 keeps every setting; the header bar starts with the default. Going back to 0.16.1 loses nothing.
 - Header pill text never gets smaller; if it does not fit it is shortened at the word end, otherwise with a dot.
-- Less load: drawing helpers keep the lcd functions as locals and use `// 1` instead of `math.floor`; in English the fixed texts of a page are translated in advance in wakeup when the page changes, translations are kept in the drawing helpers, numbers with a short unit are not translated at all and the pattern list is searched by first letter (same English texts as before). Page «Electrics» with all sensors and header bar: first frame at most about 9,750 instead of about 13,700, later frames about 8,900. Load test now measures every page with the header bar, also the first frame (4 settings, both themes).
+- Less load: drawing helpers keep the lcd functions as locals and use `// 1` instead of `math.floor`; in English the fixed texts of a page are translated in advance in wakeup when the page changes, translations are kept in the drawing helpers, numbers with a short unit are not translated at all and the pattern list is searched by first letter (same English texts as before).
 
 ## Gas Engine ECU 1.16.1 – 30.11.2026
-- **Less load per call** (target for all our widgets: below 10,000 Lua instructions in the worst case, measured by the new load test `test/last-test.lua`): when reading the settings file, flights are only kept as raw text and split in chunks of 10 per wakeup (read with 50 flights: about 6,400 instead of 11,000). Each finished flight keeps its text, so saving only joins lines.
+- **Less load per call:** when reading the settings file, flights are only kept as raw text and split in chunks of 10 per wakeup. Each finished flight keeps its text, so saving only joins lines.
 - Widget menu in English: the menu texts are translated in advance in wakeup, one group per call (configure about 8,400 instead of 18,000).
 - **Safe saving:** the file is written to `<file>.neu` first, then the old file is removed and the new one renamed; if saving was interrupted, the widget reads the `.neu` file.
 - Own Lua-Studio limits say «… HIGH» in English (was «HOCH»); Lua-Studio extra value «Min»/«Max», value name «Max channel current».
@@ -27,7 +27,7 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - Known: if the widget menu is opened in English within about 1.2 s after start or after switching the language, the texts are not translated in advance yet and building the menu takes the old, more expensive way once.
 
 ## Gas Engine Carb 0.16.1 – 30.11.2026
-- **Less load per call** (target for all our widgets: below 10,000 Lua instructions in the worst case, measured by the new load test `test/last-test.lua`): when reading the settings file, flights are only kept as raw text and split in chunks of 10 per wakeup (read with 50 flights: about 6,400 instead of 11,000). Each finished flight keeps its text, so saving only joins lines.
+- **Less load per call:** when reading the settings file, flights are only kept as raw text and split in chunks of 10 per wakeup. Each finished flight keeps its text, so saving only joins lines.
 - Widget menu in English: the menu texts are translated in advance in wakeup, one group per call (configure about 8,400 instead of 18,000).
 - **Safe saving:** the file is written to `<file>.neu` first, then the old file is removed and the new one renamed; if saving was interrupted, the widget reads the `.neu` file.
 - Own Lua-Studio limits say «… HIGH» in English (was «HOCH»); Lua-Studio extra value «Min»/«Max», value name «Max channel current».
@@ -50,25 +50,21 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 ## Gas Engine ECU 1.15.0 / Gas Engine Carb 0.15.0 – 29.11.2026
 - **Light and dark theme:** the widgets follow the radio's light or dark theme (read with `lcd.darkMode`, at most once per second). After switching the radio the widget changes within about one second.
 - New setting **«Theme»** (DE «Design») under «Display», directly below «Sprache / Language»: like radio (default) / light / dark. Lua-Studio key `design` (0 like radio, 1 light, 2 dark).
-- Dark theme unchanged: simulator pictures are pixel-identical to 1.14.0 / 0.14.0 (full screen and Lua-Studio layout). The light theme uses one light colour table shared by all our widgets. Colours by role: peak marks on the cylinder bars and the RPM arc turn dark, empty bar areas light, text on green, red and blue pills and buttons white, on orange and light grey dark; the dimming behind questions is part of the table. Two widgets with different «Theme» settings each draw in their own theme.
+- Dark theme unchanged. The light theme uses one light colour table shared by all our widgets. Colours by role: peak marks on the cylinder bars and the RPM arc turn dark, empty bar areas light, text on green, red and blue pills and buttons white, on orange and light grey dark; the dimming behind questions is part of the table. Two widgets with different «Theme» settings each draw in their own theme.
 - Lua-Studio colours in the light theme: near-white or grey becomes the text colour, light colours are darkened in the same hue, dark colours stay. A tile with its own background colour keeps all its colours; on a dark own background (luminance below 0.5) the tile is drawn like in the dark theme. Colours are converted in steps in wakeup (at most 4 colours per step), paint only looks them up and no longer calls `lcd.RGB` for Studio colours.
 - Stored by name in the settings file; no new source, storage FORMAT unchanged (ECU 8, Carb 7). Updating from 1.14.0 / 0.14.0 keeps every setting; «Theme» is «like radio» afterwards.
-- Command counts (Mac, 3 seeds × 20,000 calls, page 1 fixed to 4 resp. 5 cylinders, light and dark): ECU paint at most 8,801 (4) / 9,405 (5), Carb at most 9,610 (4) / 9,105 (5); the same in both themes and between 1 less and 3 more than 1.14.0 / 0.14.0 on the same random path. Wakeup at most 4,541; converting the Studio colours costs at most 420 commands per step.
 
 ## Gas Engine ECU 1.14.0 / Gas Engine Carb 0.14.0 – 27.11.2026
 - **Up to 5 cylinders:** «Number of cylinders» 1 to 5, new sensor field **«Cylinder 5 temp.»** (DE «Zylinder 5 Temp.») directly below «Cylinder 4 temp.». Cylinder 5 works like the others: warning and alarm with voice announcements (`zyl5_heiss`, `zyl5_alarm`, German and English), «Diff | max», cylinder difference, choke warning, cold display, trend arrow, overview and flight list, sensor search, Lua-Studio value `cht5`.
 - Page 1 draws 5 bars as before (narrower). Temperature and trend arrow get a font that fits the column; on very narrow columns (e.g. 480×272) the «°» is left out so the numbers do not touch.
 - Storage: the new source is stored at the end, storage FORMAT +1 (ECU 8, Carb 7). Updating from 1.13.1 / 0.13.1 keeps every sensor, setting and the Studio layout choice; «Number of cylinders» stays as stored.
-- Fewer Lua commands per picture on page 1: the font size of the temperatures is measured once per window size, numbers without letters (e.g. «128°») skip the translator, and with 4 or 5 cylinders the bars are drawn as plain rectangles. Fixes paint above the limit with 4 cylinders assigned (up to 10,531 before, Mac count).
-- Command counts (Mac, 3 seeds × 20,000 calls, page 1 fixed to 4 resp. 5 cylinders): ECU paint at most 8,956 (4) / 9,615 (5), Carb at most 8,924 (4) / 9,680 (5); wakeup at most 4,736.
-- Fixed: page 2 could stop drawing when it was painted before the first reading (cell count still empty); found by the random test.
+- Fewer Lua commands per picture on page 1: the font size of the temperatures is measured once per window size, numbers without letters (e.g. «128°») skip the translator, and with 4 or 5 cylinders the bars are drawn as plain rectangles. Fixes paint above the limit with 4 cylinders assigned.
+- Fixed: page 2 could stop drawing when it was painted before the first reading (cell count still empty).
 - German announcements for cylinders 1 and 2 are now pronounced like those for cylinders 3 to 5.
 
 ## Gas Engine ECU 1.13.1 / Gas Engine Carb 0.13.1 – 24.11.2026
 - New setting **«Reverse throttle»** (DE «Gas umkehren»), yes/no, off by default, in the menu directly below «Throttle (channel)». For pilots who fly throttle reverse (full throttle = stick back): throttle % = 100 − channel %. Applies everywhere the throttle is used: throttle bar, compact view, the choke warning «from throttle» and the Lua-Studio value `lua:gas`. Lua-Studio key `gas_inv`.
 - Stored by name in the settings file; no new source, storage FORMAT unchanged. Updating from 1.13.0 / 0.13.0 keeps every setting, «Reverse throttle» is off afterwards.
-- Command counts (Mac, random test, 3 seeds × 20,000 calls): ECU wakeup at most 4,204, paint at most 8,611. Carb wakeup at most 4,147, paint at most 8,495 in two seeds.
-- Known (the code path is older than «Reverse throttle»; the changed random sequence now hit it): in one Carb random-test seed one paint reached 10,210 Lua commands (limit 10,000). Path: English display, page 2 with the tow question open, first picture right after switching the language, when every text is translated once. Not seen on the radio; to be fixed in a later version.
 
 ## Gas Engine ECU 1.13.0 / Gas Engine Carb 0.13.0 – 22.11.2026
 - One layout for all models: a Lua-Studio file named `Standard.gas_ecu.lua` / `Standard.gas_carb.lua` (same three places as before) is used by every model without its own file. Order: choice in the widget menu › file of the model › `Standard` file › built-in display.
@@ -76,12 +72,10 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - Changes made on the radio stay per model (`<model>.gas_ecu.funke.lua`), also with the Standard layout. Info file: `studioWahl` = `"standard"`, `studioQuelle` = path of the Standard file.
 - A model named «Standard» uses the file as its own model file. No new storage field, no FORMAT change; update without loss.
 - README and wiki: versions, X18RS is 800×480, X20 scripts may be in the internal memory, no more «symbols» in Lua-Studio.
-- Command limits: wakeup at most 4,096, paint at most 9,151 (Mac count, 3 seeds × 20,000 calls).
 
 ## Gas Engine ECU 1.12.5 / Gas Engine Carb 0.12.5 – 22.11.2026
 - After the settings are read (start, model change, update), the widget searches the sensors once by itself as soon as telemetry is running, 5 s after reading. It fills only empty or invalid fields (e.g. «---» after an update or a sensor rediscovery); assigned sensors stay untouched. If sensors were assigned it shows «n sensors newly assigned» and marks the model as changed; otherwise nothing is shown.
 - Sensor list in the menu: the sensor ID is shown only for whole-number IDs (a non-integer value caused a caught error in the menu; seen in the random test only).
-- Command limits unchanged: wakeup at most 4,379, paint at most 9,151 (Mac count, 3 seeds × 20,000 calls).
 
 ## Gas Engine ECU 1.12.4 / Gas Engine Carb 0.12.4 – 22.11.2026
 - Full screen: the Studio note now appears in the header line in place of the model name (orange) instead of a band over the field titles. In the compact view it stays in the widget's own top bar.
@@ -90,14 +84,13 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - The info file now lists the telemetry sensors on the transmitter: the sensor list is read with `system.getSources(CATEGORY_TELEMETRY_SENSOR)` (number form). The table form returned an empty list on the X18RS, so Lua-Studio's quick test reported «keineSensoren». The same fix applies to sensors chosen in a Studio file.
 - The info file is updated again once the widget has been drawn in a new window size (`fenster` no longer stays empty).
 - A newly added widget writes the info file without reloading the model.
-- Command limits: while a sensor search or the Studio steps after a model change run (a few calls), reading and warnings pause for that call; every wakeup stays below 5,000 (Mac count: at most 4,280), every paint below 10,000 (at most 9,011).
+- Command limits: while a sensor search or the Studio steps after a model change run (a few calls), reading and warnings pause for that call.
 
 ## Gas Engine ECU 1.12.2 / Gas Engine Carb 0.12.2 – 22.11.2026
-- Command limits: every wakeup now stays below 5,000 Lua commands, every paint below 10,000 (Mac count with the random test, 3 seeds × 5,000 calls; before: wakeup up to 9,274 ECU / 10,166 Carb).
+- Command limits: less work per call:
   - Writing the settings file runs in two calls of its own (load and index, then write); these calls do nothing else.
   - The info file for Lua-Studio collects 10 sensors per call (was 20).
   - During a sensor-search step (a few calls) reading values and warnings pause for that call.
-- Removed the «Known» note about command counts from 1.12.1.
 
 ## Gas Engine ECU 1.12.1 / Gas Engine Carb 0.12.1 – 22.11.2026
 - The Studio note («Studio: view 800x480 adjusted», «Studio: file faulty …») now appears in the widget's own status/message line at the top instead of a band at the bottom, so it never covers values.
@@ -141,30 +134,27 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - Includes the unreleased 1.8.1 / 0.8.1 changes below. Manual DE/EN: time-left limit only while the engine runs (percent limit always), «ZYL UNGLEICH» also after shutdown.
 - Known point: «ZYL UNGLEICH» also comes with the engine stopped and after shutdown, as in 1.8.1 / 0.8.1.
 - Vergaser: fuel pressure and ECU voltage limits (set only via a Lua-Studio file, no menu fields) have no «also with motor off» tick and always sound.
-- Tests: `test/motor_aus_test.lua` 90 cases (tick on/off × switch off/on, always-alarms, studio entries without level, `.funke.lua`).
 
 ## Motoren ECU 1.8.1 – 21.11.2026
 - Alarme bei stehendem Motor:
   - «ZYL UNGLEICH» kommt jetzt auch bei stehendem Motor, also auch nach dem Abstellen über den Motorschalter. Die Startsperre gilt nur noch in den ersten Sekunden nach dem Anlassen.
   - «SPRITDRUCK TIEF» kommt weiter nur bei laufendem Motor (nach der Startsperre); bei stehendem Motor ist der Druck fachlich tief.
   - Die Tank-Restzeit fällt bei stehendem Motor sofort weg (Anzeige und Grenze «Alarm Restzeit unter»). Die Prozent-Grenze «Tank unter X %» bleibt immer aktiv.
-  - «CHOKE AUS!» kommt weiter nur bei laufendem Motor (geprüft, unverändert).
+  - «CHOKE AUS!» kommt weiter nur bei laufendem Motor (unverändert).
   - Geprüft: Der Motorschalter schaltet keinen Grenzwert-Alarm und keine Ansage stumm.
-- Speicher: Ist nach einem Modellwechsel kein Widget dieses Luas mehr da, gibt es Kern, Zeichnen, Seiten, Studio-Teile und Übersetzung frei (über `__gc` am Widget-Objekt, Ethos meldet Widgets kein «close»). Im Simulator 26.2.0 bleiben danach rund 4 KB statt rund 127 KB belegt. Die Studio-Ansicht wird beim Modellwechsel freigegeben und nur bei Bedarf neu geladen.
-- Tests: neuer Mac-Test `test/motor_aus_test.lua` (je Meldung Motor ein und Motor aus, beide Widgets), neues Simulator-Szenario `motoraus` (ECU).
+- Speicher: Ist nach einem Modellwechsel kein Widget dieses Luas mehr da, gibt es Kern, Zeichnen, Seiten, Studio-Teile und Übersetzung frei (über `__gc` am Widget-Objekt, Ethos meldet Widgets kein «close»). Die Studio-Ansicht wird beim Modellwechsel freigegeben und nur bei Bedarf neu geladen.
 
 ## Motoren Vergaser 0.8.1 – 21.11.2026
 - Alarme bei stehendem Motor:
   - «ZYL UNGLEICH» kommt jetzt auch bei stehendem Motor, also auch nach dem Abstellen über den Motorschalter. Die Startsperre gilt nur noch in den ersten Sekunden nach dem Anlassen.
   - Die Tank-Restzeit fällt bei stehendem Motor sofort weg (Anzeige und Grenze «Alarm Restzeit unter»). Die Prozent-Grenze «Tank unter X %» bleibt immer aktiv.
-  - «CHOKE AUS!» kommt weiter nur bei laufendem Motor (geprüft, unverändert).
+  - «CHOKE AUS!» kommt weiter nur bei laufendem Motor (unverändert).
   - Geprüft: Der Motorschalter schaltet keinen Grenzwert-Alarm und keine Ansage stumm.
-- Speicher: Ist nach einem Modellwechsel kein Widget dieses Luas mehr da, gibt es Kern, Zeichnen, Seiten, Studio-Teile und Übersetzung frei (über `__gc` am Widget-Objekt, Ethos meldet Widgets kein «close»). Im Simulator 26.2.0 bleiben danach rund 4 KB statt rund 127 KB belegt. Die Studio-Ansicht wird beim Modellwechsel freigegeben und nur bei Bedarf neu geladen.
-- Tests: neuer Mac-Test `test/motor_aus_test.lua` (je Meldung Motor ein und Motor aus, beide Widgets), neues Simulator-Szenario `motoraus` (ECU).
+- Speicher: Ist nach einem Modellwechsel kein Widget dieses Luas mehr da, gibt es Kern, Zeichnen, Seiten, Studio-Teile und Übersetzung frei (über `__gc` am Widget-Objekt, Ethos meldet Widgets kein «close»). Die Studio-Ansicht wird beim Modellwechsel freigegeben und nur bei Bedarf neu geladen.
 
 ## Motoren ECU 1.8.0 – 20.11.2026
 - Neu: **Lua-Studio-Format v1.** Liegt auf der SD-Karte eine Studio-Datei `SCRIPTS:/studio/<Kennung>.<lua>.lua` (Kennung = Modellname, Sonderzeichen als `_`), zeichnet das Widget die Plätze daraus: je Platz Wert, Darstellung (Zahl, Ring, Balken waagrecht/senkrecht, Verlauf, Status), Titel, Bereich, Farben, Farbstufen und Zusatzzeile (min/max/Mittel). In der Kompaktansicht ersetzt sie die eingebaute Belegung (die Leiste oben bleibt), im Vollbild die Seite 1; Seiten 2 und 3 bleiben. Einstellungen, Wert-Anpassungen (Faktor, Versatz, Einheit) und Grenzen je Wert kommen aus der Datei; Grenzen auf eigene Sensoren und Kanäle warnen mit Farbe und Vibration.
-- Laden mit der Referenzfunktion `studioLaden` (wörtlich, Fassung vom 20.11. 12:33 mit den Grenzen 16 KB, 1200 Elemente, 240 Tabellen), Prüfung und Sensorsuche in Schritten unter der Befehlsgrenze (gemessen am Mac mit den Testdateien und einer vollen Datei: Laden höchstens rund 1'900, Prüfschritt höchstens rund 3'000 Befehle je Aufruf). Höchstens 24 Grenzen auf eigene Sensoren und Kanäle. Kaputte, zu neue oder fehlerhafte Dateien ergeben den Standard mit Hinweis unten im Widget, nie einen Absturz. Fehlt für einen Lua-Wert eine Grenze, gilt die Werkgrenze; abschalten nur mit `aus = true`. Eine Richtung, die nicht zum Lua-Wert passt, wird abgewiesen (Werkgrenze). Die Grenze von «RX1 Empfang» gilt für beide Empfänger.
+- Laden mit der Referenzfunktion `studioLaden` (wörtlich, Fassung vom 20.11. 12:33 mit den Grenzen 16 KB, 1200 Elemente, 240 Tabellen), Prüfung und Sensorsuche in Schritten unter der Befehlsgrenze. Höchstens 24 Grenzen auf eigene Sensoren und Kanäle. Kaputte, zu neue oder fehlerhafte Dateien ergeben den Standard mit Hinweis unten im Widget, nie einen Absturz. Fehlt für einen Lua-Wert eine Grenze, gilt die Werkgrenze; abschalten nur mit `aus = true`. Eine Richtung, die nicht zum Lua-Wert passt, wird abgewiesen (Werkgrenze). Die Grenze von «RX1 Empfang» gilt für beide Empfänger.
 - Änderungen im Widget-Menü gehen bei Modellen mit Studio-Datei in `<Kennung>.<lua>.funke.lua` (sicher über `.funke.neu`, zurücklesen, umbenennen). Bei einer geänderten Grenze schreibt das Widget den ganzen Eintrag (Warnung, Alarm, `aus`) in der angezeigten Einheit, damit kein Alarm still verloren geht. Verglichen wird immer mit dem Stand der Studio-Datei, frühere Änderungen an der Funke bleiben darum bei weiteren Änderungen erhalten. Neu im Menü: «Zurück auf Studio-Stand» bzw. «Zurück auf Standard», mit Rückfrage.
 - Das Widget schreibt nach jedem Modellwechsel `<Kennung>.<lua>.info.json` für das Studio (Modell, Fenstergrössen, Sensorliste).
 - Beschreibung für das Studio: `studio/<lua>/beschreibung.json` (Werte, Einstellungen, Werkgrenzen, Standardbelegung, reservierte Statusleiste).
@@ -174,7 +164,7 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 
 ## Motoren Vergaser 0.8.0 – 20.11.2026
 - Neu: **Lua-Studio-Format v1.** Liegt auf der SD-Karte eine Studio-Datei `SCRIPTS:/studio/<Kennung>.<lua>.lua` (Kennung = Modellname, Sonderzeichen als `_`), zeichnet das Widget die Plätze daraus: je Platz Wert, Darstellung (Zahl, Ring, Balken waagrecht/senkrecht, Verlauf, Status), Titel, Bereich, Farben, Farbstufen und Zusatzzeile (min/max/Mittel). In der Kompaktansicht ersetzt sie die eingebaute Belegung (die Leiste oben bleibt), im Vollbild die Seite 1; Seiten 2 und 3 bleiben. Einstellungen, Wert-Anpassungen (Faktor, Versatz, Einheit) und Grenzen je Wert kommen aus der Datei; Grenzen auf eigene Sensoren und Kanäle warnen mit Farbe und Vibration.
-- Laden mit der Referenzfunktion `studioLaden` (wörtlich, Fassung vom 20.11. 12:33 mit den Grenzen 16 KB, 1200 Elemente, 240 Tabellen), Prüfung und Sensorsuche in Schritten unter der Befehlsgrenze (gemessen am Mac mit den Testdateien und einer vollen Datei: Laden höchstens rund 1'900, Prüfschritt höchstens rund 3'000 Befehle je Aufruf). Höchstens 24 Grenzen auf eigene Sensoren und Kanäle. Kaputte, zu neue oder fehlerhafte Dateien ergeben den Standard mit Hinweis unten im Widget, nie einen Absturz. Fehlt für einen Lua-Wert eine Grenze, gilt die Werkgrenze; abschalten nur mit `aus = true`. Eine Richtung, die nicht zum Lua-Wert passt, wird abgewiesen (Werkgrenze). Die Grenze von «RX1 Empfang» gilt für beide Empfänger.
+- Laden mit der Referenzfunktion `studioLaden` (wörtlich, Fassung vom 20.11. 12:33 mit den Grenzen 16 KB, 1200 Elemente, 240 Tabellen), Prüfung und Sensorsuche in Schritten unter der Befehlsgrenze. Höchstens 24 Grenzen auf eigene Sensoren und Kanäle. Kaputte, zu neue oder fehlerhafte Dateien ergeben den Standard mit Hinweis unten im Widget, nie einen Absturz. Fehlt für einen Lua-Wert eine Grenze, gilt die Werkgrenze; abschalten nur mit `aus = true`. Eine Richtung, die nicht zum Lua-Wert passt, wird abgewiesen (Werkgrenze). Die Grenze von «RX1 Empfang» gilt für beide Empfänger.
 - Änderungen im Widget-Menü gehen bei Modellen mit Studio-Datei in `<Kennung>.<lua>.funke.lua` (sicher über `.funke.neu`, zurücklesen, umbenennen). Bei einer geänderten Grenze schreibt das Widget den ganzen Eintrag (Warnung, Alarm, `aus`) in der angezeigten Einheit, damit kein Alarm still verloren geht. Verglichen wird immer mit dem Stand der Studio-Datei, frühere Änderungen an der Funke bleiben darum bei weiteren Änderungen erhalten. Neu im Menü: «Zurück auf Studio-Stand» bzw. «Zurück auf Standard», mit Rückfrage.
 - Das Widget schreibt nach jedem Modellwechsel `<Kennung>.<lua>.info.json` für das Studio (Modell, Fenstergrössen, Sensorliste).
 - Beschreibung für das Studio: `studio/<lua>/beschreibung.json` (Werte, Einstellungen, Werkgrenzen, Standardbelegung, reservierte Statusleiste).
@@ -183,14 +173,14 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - Behoben: eine unterbrochene Ladefolge beginnt neu (Log-Meldung `studio.lua:188`), nach «Zurück auf Studio-Stand» wird keine offene Menü-Änderung mehr nachgeschrieben.
 
 ## Motoren ECU 1.7.0 – 20.11.2026
-- Neu: Kompaktansicht für das Ethos-Layout mit Kopf- und Fussleiste (gemessen 784×316 bei X20/X18RS, 630×258 bei X14, 472×210 bei X18 und Twin X Lite). Das Widget erkennt die Fenstergrösse selbst (flacher als 1:2), kein Menüpunkt. Oben eine schmale Leiste mit Motorlaufzeit des Flugs, Zustand, Zündung, Choke und Empfang (Warnungen ersetzen die Pillen), darunter 4 Ringe (Drehzahl, heissester Zylinder, Tank, erster Akku) und 8 Felder (ECU: Druck, ECU-Spannung, Zylinderunterschied, Durchfluss, Verbrauch, Gas, Höhe, Steigen; Vergaser: Zylinderunterschied, Durchfluss, Verbrauch, Gas, Höhe, Steigen, Speed, RxBatt). Im Vollbild alles wie bisher. «nur im Vollbild» erscheint nur noch in sehr kleinen Feldern.
+- Neu: Kompaktansicht für das Ethos-Layout mit Kopf- und Fussleiste (784×316 bei X20/X18RS, 630×258 bei X14, 472×210 bei X18 und Twin X Lite). Das Widget erkennt die Fenstergrösse selbst (flacher als 1:2), kein Menüpunkt. Oben eine schmale Leiste mit Motorlaufzeit des Flugs, Zustand, Zündung, Choke und Empfang (Warnungen ersetzen die Pillen), darunter 4 Ringe (Drehzahl, heissester Zylinder, Tank, erster Akku) und 8 Felder (ECU: Druck, ECU-Spannung, Zylinderunterschied, Durchfluss, Verbrauch, Gas, Höhe, Steigen; Vergaser: Zylinderunterschied, Durchfluss, Verbrauch, Gas, Höhe, Steigen, Speed, RxBatt). Im Vollbild alles wie bisher. «nur im Vollbild» erscheint nur noch in sehr kleinen Feldern.
 - Behoben: Titel einheitlich geschrieben («Empfänger 1», «RxBatt» statt Grossbuchstaben); der Akku-Ring nimmt den ersten Akku mit Wert, sonst die Empfängerspannung (blieb vorher leer, wenn Akku 1 keinen Wert hatte); zu lange Warnzeilen in der Leiste werden gekürzt.
-- In der Kompaktansicht lädt das Widget nur kompakt.lua, die drei Seiten werden freigegeben (Lua-Speicher im Simulator wie im Vollbild).
+- In der Kompaktansicht lädt das Widget nur kompakt.lua, die drei Seiten werden freigegeben.
 
 ## Motoren Vergaser 0.7.0 – 20.11.2026
-- Neu: Kompaktansicht für das Ethos-Layout mit Kopf- und Fussleiste (gemessen 784×316 bei X20/X18RS, 630×258 bei X14, 472×210 bei X18 und Twin X Lite). Das Widget erkennt die Fenstergrösse selbst (flacher als 1:2), kein Menüpunkt. Oben eine schmale Leiste mit Motorlaufzeit des Flugs, Zustand, Zündung, Choke und Empfang (Warnungen ersetzen die Pillen), darunter 4 Ringe (Drehzahl, heissester Zylinder, Tank, erster Akku) und 8 Felder (ECU: Druck, ECU-Spannung, Zylinderunterschied, Durchfluss, Verbrauch, Gas, Höhe, Steigen; Vergaser: Zylinderunterschied, Durchfluss, Verbrauch, Gas, Höhe, Steigen, Speed, RxBatt). Im Vollbild alles wie bisher. «nur im Vollbild» erscheint nur noch in sehr kleinen Feldern.
+- Neu: Kompaktansicht für das Ethos-Layout mit Kopf- und Fussleiste (784×316 bei X20/X18RS, 630×258 bei X14, 472×210 bei X18 und Twin X Lite). Das Widget erkennt die Fenstergrösse selbst (flacher als 1:2), kein Menüpunkt. Oben eine schmale Leiste mit Motorlaufzeit des Flugs, Zustand, Zündung, Choke und Empfang (Warnungen ersetzen die Pillen), darunter 4 Ringe (Drehzahl, heissester Zylinder, Tank, erster Akku) und 8 Felder (ECU: Druck, ECU-Spannung, Zylinderunterschied, Durchfluss, Verbrauch, Gas, Höhe, Steigen; Vergaser: Zylinderunterschied, Durchfluss, Verbrauch, Gas, Höhe, Steigen, Speed, RxBatt). Im Vollbild alles wie bisher. «nur im Vollbild» erscheint nur noch in sehr kleinen Feldern.
 - Behoben: Titel einheitlich geschrieben («Empfänger 1», «RxBatt» statt Grossbuchstaben); der Akku-Ring nimmt den ersten Akku mit Wert, sonst die Empfängerspannung (blieb vorher leer, wenn Akku 1 keinen Wert hatte); zu lange Warnzeilen in der Leiste werden gekürzt.
-- In der Kompaktansicht lädt das Widget nur kompakt.lua, die drei Seiten werden freigegeben (Lua-Speicher im Simulator wie im Vollbild).
+- In der Kompaktansicht lädt das Widget nur kompakt.lua, die drei Seiten werden freigegeben.
 
 ## Motoren ECU 1.6.2 – 20.11.2026
 Erste Fassung.
@@ -206,10 +196,10 @@ Erste Fassung.
 - Neu: Anleitungen als PDF (deutsch und englisch), Vorlagen für Fehler- und Wunschmeldungen, README mit englischer Zusammenfassung und ehrlichen Grenzen.
 
 ## Motoren ECU 1.6.1 und Motoren Vergaser 0.6.1 – 20.11.2026
-- Behoben (kritisch, X18RS): «Suchen» brach mit «Max instructions count reached» ab, nichts wurde zugeordnet (37 Sensoren). Die Suche verglich jeden Sensor mit allen 141 Einträgen der Kennung in einem einzigen Aufruf (gemessen rund 21 500 Lua-Befehle bei 37 Sensoren, 56 500 bei 100).
+- Behoben (kritisch, X18RS): «Suchen» brach mit «Max instructions count reached» ab, nichts wurde zugeordnet (37 Sensoren). Die Suche verglich jeden Sensor mit allen 141 Einträgen der Kennung in einem einzigen Aufruf.
 - Kennung jetzt als Index nach AppID-Bereich (16 Instanzen je Bereich, D-Hub und ab 0xF000 einzeln); `kennung.lua` bleibt unverändert.
 - Die Suche läuft in Schritten über mehrere Aufrufe (laden, ordnen, je 10 Sensoren, zuordnen, Namens-Rückfall je 10). Ergebnis als Hinweis auf dem Bildschirm, mehrdeutige Treffer im Menü auf zwei Zeilen. Je Schlüssel nur die besten 4 Kandidaten, sortiert beim Einfügen.
-- Gemessen (Mac, Zählhaken): höchstens rund 2 840 Befehle je Aufruf bei 100 Sensoren, 17 Aufrufe. Zuordnung gleich wie 1.6.0.
+- Zuordnung gleich wie 1.6.0.
 
 ## Motoren ECU 1.6.0 und Motoren Vergaser 0.6.0 – 20.11.2026
 - Automatische Sensorzuordnung neu nach der gemeinsamen Sensorkennung («Vorgaben Sensorzuordnung»): Merkmal ist AppID + Teilwert (`kennung.lua`, nur während der Suche geladen), nicht mehr der Name. Je Feld eine Rangfolge; von Hand gesetzte Felder bleiben.
@@ -219,7 +209,7 @@ Erste Fassung.
 - Mehrere passende Sensoren: Wahl nach gültigem Wert, niedrigster Instanz, Standard-Physical-ID; Hinweis «n Sensoren passen, gewählt: … – bitte prüfen» als Meldung nach «Suchen» und im Menü. Jeder zugewiesene Telemetriesensor zeigt im Menü [Physical ID/AppID].
 - Fehlt der Teilwert (per Lua angelegte Sensoren), entscheidet bei gepackten AppIDs die Einheit (Volt/Ampere).
 - Skriptordner der ECU heisst neu `motoren_ecu` (Ethos kürzt auf 16 Zeichen). Widget-Schlüssel und Suite-Paketschlüssel bleiben; beim Umstieg `daten/` aus `scripts/motoren_einspritzer/` übernehmen (README).
-- Speicherformat unverändert (keine neuen Felder); Update-Test von 1.5.0 / 0.5.0 bestanden. Neue Tests: `test/suche_test.lua` (feste Fälle a–g), `test/suche_makro.lua` + `suche_ablauf.json` (Simulator 26.2).
+- Speicherformat unverändert (keine neuen Felder).
 
 ## Motoren ECU 1.5.0 und Motoren Vergaser 0.5.0 – 19.11.2026
 - Akku nur mit Gesamtspannung (kein Zellensensor, automatisch erkannt): ein Balken mit der mittleren Zelle (Gesamtspannung / Zellenzahl aus dem Menü), darunter «Ø x,xx V je Zelle». Grenzen, Alarme und Ansagen gelten für die mittlere Zelle (wie bisher), ohne Zellendifferenz. Ohne Zellenzahl im Menü der Hinweis «Zellenzahl im Menü wählen». Mit Zellensensor bleiben die Zellbalken.
@@ -233,7 +223,7 @@ Erste Fassung.
 
 ## Motoren ECU 1.4.1 und Motoren Vergaser 0.4.1 – 19.11.2026
 - Behoben: Der Alarm «Stromweiche Fehler» kam an der X18RS nie. Ethos 26.2 liefert den Zustand der Stromweiche als Text («RX1 Failsafe+RX1 Lost Frame», «+K3 KO») und teilt ihn auf zwei Sensoren auf. Neu zwei Felder: «Zustand Empfänger (RB State)» und «Zustand Kanäle (RB Ch. State)», beide von der Suche erkannt. Fehler ist alles ausser «OK»; einzelne verlorene Pakete («Lost Frame») nicht. Liefert eine Ethos-Fassung eine Zahl, gilt weiter die Bitauswertung.
-- Speicherformat: ECU 5 (liest 3 und 4), Vergaser 4 (liest 3). Update-Test aller Vorversionen bestanden.
+- Speicherformat: ECU 5 (liest 3 und 4), Vergaser 4 (liest 3).
 
 ## Motoren ECU 1.4.0 und Motoren Vergaser 0.4.0 – 19.11.2026
 - Zweisprachig Deutsch/Englisch: Einstellung «Sprache / Language» (wie Sender, Deutsch, English) in der neuen Menügruppe «Anzeige». Anzeige, Menü, Rückfragen und Hinweise übersetzt (`texte.lua`), englisch mit Dezimalpunkt und Tausender-Komma.
@@ -241,7 +231,7 @@ Erste Fassung.
 - Ansagen in `audio/de/` und `audio/en/` (je 58). Neu auch die Rollen-Ansagen Empfänger 3, Zündakku und ECU-Akku (bisher Rückfall auf «Akku Nummer n»).
 - Seite 2: Die Zahl «100» beim Empfang überlappt den Balken nicht mehr.
 - Sensorsuche: Eine ungültige Zuweisung (Sensor gelöscht, Ethos zeigt «---») gilt als leer und wird neu gefüllt.
-- Speicher: neue Einstellung nur in der Datei, Speicherformat unverändert; Update-Test von allen Vorversionen bestanden (ausser der zurückgezogenen ECU 1.2.0, siehe 1.2.1). Auf Englisch braucht das Widget im Simulator rund 35 KB mehr Lua-Speicher.
+- Speicher: neue Einstellung nur in der Datei, Speicherformat unverändert.
 
 ## Motoren ECU 1.3.0 und Motoren Vergaser 0.3.0 – 19.11.2026
 Beide Widgets (nach den Testbildern):
@@ -255,11 +245,10 @@ Nur Motoren Vergaser 0.3.0 (gleicher Umfang wie Motoren ECU 1.2.x):
 - Seite 2: Stromweiche nur, wenn Sensoren gewählt sind; Empfang nur mit Empfangssensor; Empfängerspannung als eigene Karte.
 - Statusleiste: zwei Schalter mit frei wählbarem Namen (bisher fest «Winde»/«Bremsen»). Lange Modellnamen werden nach verfügbarem Platz gekürzt statt fest nach 16 Zeichen.
 - Sensorsuche: ohne eigenen Statusleisten-Sensor wird RSSI von Empfänger 1 genommen.
-- Verträglichkeit: Speicherformat unverändert (keine neuen Quellen), Update-Test von 0.1.0, 0.1.1, 0.2.0 und 0.2.1 bestanden. Akkus behalten ab Werk die Rolle «Akku» und heissen wie bisher «AKKU 1–3»; ein separat gewählter Zündakku wird in den ersten freien Akku mit Rolle «Zündung» übernommen, sonst bleibt er als eigene Karte.
+- Verträglichkeit: Speicherformat unverändert (keine neuen Quellen). Akkus behalten ab Werk die Rolle «Akku» und heissen wie bisher «AKKU 1–3»; ein separat gewählter Zündakku wird in den ersten freien Akku mit Rolle «Zündung» übernommen, sonst bleibt er als eigene Karte.
 
 ## Motoren ECU 1.2.1 – 19.11.2026
 - Behoben (wichtig): Beim Update von 1.0.x/1.1.x auf 1.2.0 gingen alle gespeicherten Sensor-Zuweisungen verloren («gespeicherte Sensoren unlesbar»). Ethos liest den Widget-Speicher nach Reihenfolge; 1.2.0 hatte drei Quellen mehr bei gleichem Format. Jetzt Speicherformat 4; das alte Format 3 wird mit seinen 39 Quellen gelesen, die neuen bleiben leer.
-- Neuer Test `test/update_test.lua`: schreibt den Speicher mit einer Vorversion und liest ihn mit der aktuellen.
 
 ## Motoren ECU 1.2.0 – 19.11.2026
 - Zylinder: 1 bis 4 im Menü wählbar (bisher fest 2), mit Warnung je Zylinder und Unterschied heissester/kältester.
@@ -292,12 +281,11 @@ Das Widget heisst jetzt «Motoren ECU» (bisher «Motoren Einspritzer»). Skript
 ## Motoren Einspritzer 1.0.1 – 19.11.2026
 - Behoben: Kam die Telemetrie nach einem Ausfall zurück, wurde «Telemetrie da» bis zu 10-mal pro Sekunde angesagt, solange die Meldung «Telemetrie weg» noch stand. Jetzt genau einmal.
 - Paketangaben (Name, Beschreibung, Suite-Schlüssel) stehen oben in `main.lua`; Pakete entstehen mit einem zentralen Paketskript, `tools/paket.py` entfällt.
-- Tests im Repo (`test/`): Simulator-Ablauf, Testhaken, neues Szenario `teleweg`. Simulatorbilder einheitlich benannt.
-- Geprüft im Simulator 26.1.2 (alle Szenarien) und Laden unter Ethos 26.2.0.
+- Simulatorbilder einheitlich benannt.
 
 ## Motoren Vergaser 0.1.1 – 19.11.2026
 - Behoben: «Telemetrie da» wurde nach einem Ausfall mehrfach angesagt (wie Einspritzer 1.0.1).
-- Paketangaben oben in `main.lua`, zentrales `paket.py`, Tests und Bildnamen wie beim Einspritzer.
+- Paketangaben oben in `main.lua`, zentrales `paket.py`, Bildnamen wie beim Einspritzer.
 
 ## Motoren Vergaser 0.1.0 – 17.11.2026
 Erste Fassung, abgeleitet vom Einspritzer.
