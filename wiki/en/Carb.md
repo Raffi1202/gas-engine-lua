@@ -11,7 +11,7 @@
 | | |
 |---|---|
 | Version | 0.16.1 |
-| Package | `Gas-Engine-Carb-0.16.1.zip` (release) |
+| Package | `Gas-Engine-Carb-0.17.0.zip` (release) |
 | Folder on the SD card | `SD:/scripts/gas_carb/` |
 | Manual (PDF) | [English](../../docs/Gas%20Engine%20Carb%20-%20Manual.pdf) · [German](../../docs/Gas%20Engine%20Carb%20-%20Anleitung.pdf) |
 
