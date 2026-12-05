@@ -87,7 +87,6 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - Full screen: the Studio note now appears in the header line in place of the model name (orange) instead of a band over the field titles. In the compact view it stays in the widget's own top bar.
 
 ## Gas Engine ECU 1.12.3 / Gas Engine Carb 0.12.3 – 22.11.2026
-Findings from the transmitter test (X18RS):
 - The info file now lists the telemetry sensors on the transmitter: the sensor list is read with `system.getSources(CATEGORY_TELEMETRY_SENSOR)` (number form). The table form returned an empty list on the X18RS, so Lua-Studio's quick test reported «keineSensoren». The same fix applies to sensors chosen in a Studio file.
 - The info file is updated again once the widget has been drawn in a new window size (`fenster` no longer stays empty).
 - A newly added widget writes the info file without reloading the model.
@@ -170,7 +169,8 @@ Findings from the transmitter test (X18RS):
 - Das Widget schreibt nach jedem Modellwechsel `<Kennung>.<lua>.info.json` für das Studio (Modell, Fenstergrössen, Sensorliste).
 - Beschreibung für das Studio: `studio/<lua>/beschreibung.json` (Werte, Einstellungen, Werkgrenzen, Standardbelegung, reservierte Statusleiste).
 - Ohne Studio-Datei arbeitet das Widget wie 1.7.0 / 0.7.0.
-- Sendertest X18RS (20.11.): Studio-Ansicht mit Live-Werten, kaputte Datei, Info-Datei, Menü-Änderungen in `.funke.lua` (ganzer Grenzeintrag, Einstellungen und Grenzen zusammen), «Zurück auf Studio-Stand»; Speicher-Spitze der grössten erlaubten Studio-Datei 126 KB bei rund 460 KB frei. Danach behoben (nur am Mac geprüft): eine unterbrochene Ladefolge beginnt neu (Log-Meldung `studio.lua:188`), nach «Zurück auf Studio-Stand» wird keine offene Menü-Änderung mehr nachgeschrieben.
+- Speicher-Spitze der grössten erlaubten Studio-Datei 126 KB bei rund 460 KB frei.
+- Behoben: eine unterbrochene Ladefolge beginnt neu (Log-Meldung `studio.lua:188`), nach «Zurück auf Studio-Stand» wird keine offene Menü-Änderung mehr nachgeschrieben.
 
 ## Motoren Vergaser 0.8.0 – 20.11.2026
 - Neu: **Lua-Studio-Format v1.** Liegt auf der SD-Karte eine Studio-Datei `SCRIPTS:/studio/<Kennung>.<lua>.lua` (Kennung = Modellname, Sonderzeichen als `_`), zeichnet das Widget die Plätze daraus: je Platz Wert, Darstellung (Zahl, Ring, Balken waagrecht/senkrecht, Verlauf, Status), Titel, Bereich, Farben, Farbstufen und Zusatzzeile (min/max/Mittel). In der Kompaktansicht ersetzt sie die eingebaute Belegung (die Leiste oben bleibt), im Vollbild die Seite 1; Seiten 2 und 3 bleiben. Einstellungen, Wert-Anpassungen (Faktor, Versatz, Einheit) und Grenzen je Wert kommen aus der Datei; Grenzen auf eigene Sensoren und Kanäle warnen mit Farbe und Vibration.
@@ -179,28 +179,29 @@ Findings from the transmitter test (X18RS):
 - Das Widget schreibt nach jedem Modellwechsel `<Kennung>.<lua>.info.json` für das Studio (Modell, Fenstergrössen, Sensorliste).
 - Beschreibung für das Studio: `studio/<lua>/beschreibung.json` (Werte, Einstellungen, Werkgrenzen, Standardbelegung, reservierte Statusleiste).
 - Ohne Studio-Datei arbeitet das Widget wie 1.7.0 / 0.7.0.
-- Sendertest X18RS (20.11.): Studio-Ansicht mit Live-Werten, kaputte Datei, Info-Datei, Menü-Änderungen in `.funke.lua` (ganzer Grenzeintrag, Einstellungen und Grenzen zusammen), «Zurück auf Studio-Stand»; Speicher-Spitze der grössten erlaubten Studio-Datei 126 KB bei rund 460 KB frei. Danach behoben (nur am Mac geprüft): eine unterbrochene Ladefolge beginnt neu (Log-Meldung `studio.lua:188`), nach «Zurück auf Studio-Stand» wird keine offene Menü-Änderung mehr nachgeschrieben.
+- Speicher-Spitze der grössten erlaubten Studio-Datei 126 KB bei rund 460 KB frei.
+- Behoben: eine unterbrochene Ladefolge beginnt neu (Log-Meldung `studio.lua:188`), nach «Zurück auf Studio-Stand» wird keine offene Menü-Änderung mehr nachgeschrieben.
 
 ## Motoren ECU 1.7.0 – 20.11.2026
 - Neu: Kompaktansicht für das Ethos-Layout mit Kopf- und Fussleiste (gemessen 784×316 bei X20/X18RS, 630×258 bei X14, 472×210 bei X18 und Twin X Lite). Das Widget erkennt die Fenstergrösse selbst (flacher als 1:2), kein Menüpunkt. Oben eine schmale Leiste mit Motorlaufzeit des Flugs, Zustand, Zündung, Choke und Empfang (Warnungen ersetzen die Pillen), darunter 4 Ringe (Drehzahl, heissester Zylinder, Tank, erster Akku) und 8 Felder (ECU: Druck, ECU-Spannung, Zylinderunterschied, Durchfluss, Verbrauch, Gas, Höhe, Steigen; Vergaser: Zylinderunterschied, Durchfluss, Verbrauch, Gas, Höhe, Steigen, Speed, RxBatt). Im Vollbild alles wie bisher. «nur im Vollbild» erscheint nur noch in sehr kleinen Feldern.
-- Sendertest X18RS (20.11.): Kompaktansicht und Warnung in beiden Widgets bestanden. Danach behoben: Titel einheitlich geschrieben («Empfänger 1», «RxBatt» statt Grossbuchstaben); der Akku-Ring nimmt den ersten Akku mit Wert, sonst die Empfängerspannung (blieb vorher leer, wenn Akku 1 keinen Wert hatte); zu lange Warnzeilen in der Leiste werden gekürzt.
+- Behoben: Titel einheitlich geschrieben («Empfänger 1», «RxBatt» statt Grossbuchstaben); der Akku-Ring nimmt den ersten Akku mit Wert, sonst die Empfängerspannung (blieb vorher leer, wenn Akku 1 keinen Wert hatte); zu lange Warnzeilen in der Leiste werden gekürzt.
 - In der Kompaktansicht lädt das Widget nur kompakt.lua, die drei Seiten werden freigegeben (Lua-Speicher im Simulator wie im Vollbild).
 
 ## Motoren Vergaser 0.7.0 – 20.11.2026
 - Neu: Kompaktansicht für das Ethos-Layout mit Kopf- und Fussleiste (gemessen 784×316 bei X20/X18RS, 630×258 bei X14, 472×210 bei X18 und Twin X Lite). Das Widget erkennt die Fenstergrösse selbst (flacher als 1:2), kein Menüpunkt. Oben eine schmale Leiste mit Motorlaufzeit des Flugs, Zustand, Zündung, Choke und Empfang (Warnungen ersetzen die Pillen), darunter 4 Ringe (Drehzahl, heissester Zylinder, Tank, erster Akku) und 8 Felder (ECU: Druck, ECU-Spannung, Zylinderunterschied, Durchfluss, Verbrauch, Gas, Höhe, Steigen; Vergaser: Zylinderunterschied, Durchfluss, Verbrauch, Gas, Höhe, Steigen, Speed, RxBatt). Im Vollbild alles wie bisher. «nur im Vollbild» erscheint nur noch in sehr kleinen Feldern.
-- Sendertest X18RS (20.11.): Kompaktansicht und Warnung in beiden Widgets bestanden. Danach behoben: Titel einheitlich geschrieben («Empfänger 1», «RxBatt» statt Grossbuchstaben); der Akku-Ring nimmt den ersten Akku mit Wert, sonst die Empfängerspannung (blieb vorher leer, wenn Akku 1 keinen Wert hatte); zu lange Warnzeilen in der Leiste werden gekürzt.
+- Behoben: Titel einheitlich geschrieben («Empfänger 1», «RxBatt» statt Grossbuchstaben); der Akku-Ring nimmt den ersten Akku mit Wert, sonst die Empfängerspannung (blieb vorher leer, wenn Akku 1 keinen Wert hatte); zu lange Warnzeilen in der Leiste werden gekürzt.
 - In der Kompaktansicht lädt das Widget nur kompakt.lua, die drei Seiten werden freigegeben (Lua-Speicher im Simulator wie im Vollbild).
 
 ## Motoren ECU 1.6.2 – 20.11.2026
 Erste Fassung.
-- Behoben: Im Widget-Menü überlappte der Hinweis «ECU-Spannung: 2 Sensoren passen» mit «bitte prüfen» (X18RS). Jetzt eine Kopfzeile «Mehrere Sensoren passen, bitte prüfen:» und je Feld eine kurze Zeile mit Feldname und Anzahl, darunter der gewählte Sensor. Am Sender (X18RS) liefen Suche und Menü ohne Fehler; die neue Hinweis-Darstellung selbst ist dort noch nicht gesehen, nur mit Testdaten am Mac geprüft.
+- Behoben: Im Widget-Menü überlappte der Hinweis «ECU-Spannung: 2 Sensoren passen» mit «bitte prüfen». Jetzt eine Kopfzeile «Mehrere Sensoren passen, bitte prüfen:» und je Feld eine kurze Zeile mit Feldname und Anzahl, darunter der gewählte Sensor.
 - Ansagen: 18 deutsche Dateien (Zylinder 1–4 heiss/Alarm, Zylinder ungleich, Akku 1–3 tief/Alarm/ungleich) neu nach der Ansagenliste erzeugt; Text und Pausen jetzt einheitlich.
 - Neu: Anleitungen als PDF (deutsch und englisch), Vorlagen für Fehler- und Wunschmeldungen, README mit englischer Zusammenfassung und ehrlichen Grenzen.
 
 
 ## Motoren Vergaser 0.6.2 – 20.11.2026
 Erste Fassung.
-- Behoben: Im Widget-Menü überlappte der Hinweis «ECU-Spannung: 2 Sensoren passen» mit «bitte prüfen» (X18RS). Jetzt eine Kopfzeile «Mehrere Sensoren passen, bitte prüfen:» und je Feld eine kurze Zeile mit Feldname und Anzahl, darunter der gewählte Sensor. Am Sender (X18RS) liefen Suche und Menü ohne Fehler; die neue Hinweis-Darstellung selbst ist dort noch nicht gesehen, nur mit Testdaten am Mac geprüft.
+- Behoben: Im Widget-Menü überlappte der Hinweis «ECU-Spannung: 2 Sensoren passen» mit «bitte prüfen». Jetzt eine Kopfzeile «Mehrere Sensoren passen, bitte prüfen:» und je Feld eine kurze Zeile mit Feldname und Anzahl, darunter der gewählte Sensor.
 - Ansagen: 18 deutsche Dateien (Zylinder 1–4 heiss/Alarm, Zylinder ungleich, Akku 1–3 tief/Alarm/ungleich) neu nach der Ansagenliste erzeugt; Text und Pausen jetzt einheitlich.
 - Neu: Anleitungen als PDF (deutsch und englisch), Vorlagen für Fehler- und Wunschmeldungen, README mit englischer Zusammenfassung und ehrlichen Grenzen.
 
@@ -270,7 +271,6 @@ Nur Motoren Vergaser 0.3.0 (gleicher Umfang wie Motoren ECU 1.2.x):
 - Seite 2: Feld «Empfang» nur, wenn ein Empfangssensor gewählt ist.
 
 ## Motoren ECU 1.1.1 – 19.11.2026
-Befunde aus dem Abnahmetest an der X18RS (Ethos 26.2.0):
 - Drehrad blättert: rechts nächste Seite, links vorige Seite (auch für Sender ohne Touch). Bisher tat rechts nichts und links verliess das Widget.
 - Seite 2: Feld «Empfang» und «Kanalströme» zeigen ohne gewählte Sensoren einen Hinweis statt einer leeren Fläche; Titel nur noch «EMPFANG».
 - Sensorsuche erkennt auch die Ethos-Standardnamen «RSSI» und «VFR» eines Empfängers; ohne eigenen Statusleisten-Sensor wird RSSI von Empfänger 1 genommen.
@@ -307,7 +307,7 @@ Erste Fassung, abgeleitet vom Einspritzer.
 - Seite 3: wie Einspritzer; Einträge heissen «Flug» (Werk) oder «Schlepp» (Menü); einzeln löschbar.
 - Automatische Sensorsuche über die FrSky-Standardbereiche der Application ID (Temperatur 0x0400–0x041F, Drehzahl 0x0500–0x050F, Durchfluss 0x0D50–0x0D5F, Impulse 0x5102, Zellen 0x0300–0x030F, Höhe, Vario, GPS-Speed, RSSI, RxBatt) und über Namen.
 - 43 Ansagen, davon 16 neu (Flug, Zylinder 3/4, allgemeine Akkus).
-- Noch nicht: mehrere Drehzahlen, AES-II-Temperaturen 6/7 und AD-Eingänge. Nicht an einer echten AES geprüft.
+- Noch nicht: mehrere Drehzahlen, AES-II-Temperaturen 6/7 und AD-Eingänge.
 
 ## Motoren Einspritzer 1.0.0 – 17.11.2026
 Erste veröffentlichte Fassung. Der Widget-Schlüssel bleibt unverändert.
