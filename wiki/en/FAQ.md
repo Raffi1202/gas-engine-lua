@@ -16,7 +16,7 @@
 
 **Why is there no time left with the engine stopped?** A stopped engine uses no fuel. The percent limit of the tank always applies.
 
-**Which radios?** X18RS, X18 / X18S, X20 family (scripts may be in the internal memory `SCRIPTS:`), X14 and X10 / Twin X Lite.
+**Which radios?** 800×480: X20 family (scripts may be in the internal memory `SCRIPTS:`), X18R, X18RS; 640×360: X14; 480×320: X18, X18S, Twin X Lite; 480×272: X10, X12S.
 
 ---
 [← Home](../Home.md) | [Previous](Lua-Studio.md) | [Next →](Troubleshooting.md)

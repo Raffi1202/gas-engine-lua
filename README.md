@@ -69,11 +69,11 @@ again, see [Wiki › Installation](wiki/en/Installation.md#upgrading-from-motore
 
 | Radio | Display |
 |---|---|
-| X18RS | 800×480 |
-| X18 / X18S | 480×320 |
 | X20 / X20S / X20RS / X20 Pro | 800×480 |
+| X18R / X18RS | 800×480 |
 | X14 / X14S | 640×360 |
-| X10 / Twin X Lite | 480×272 |
+| X18 / X18S / Twin X Lite | 480×320 |
+| X10 / X12S | 480×272 |
 
 **X20 / X20 Pro:** the scripts may live in the internal memory (`SCRIPTS:/gas_ecu/`, `SCRIPTS:/gas_carb/`) instead of the SD card. The widgets and the Studio files work from both places (`SCRIPTS:/studio/` is searched first).
 

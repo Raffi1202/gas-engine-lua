@@ -16,7 +16,7 @@
 
 **Warum keine Restzeit bei stehendem Motor?** Ein stehender Motor verbraucht nichts. Die Prozent-Grenze des Tanks gilt immer.
 
-**Welche Sender?** X18RS, X18 / X18S, X20-Familie (Skripte können im internen Speicher `SCRIPTS:` liegen), X14 und X10 / Twin X Lite.
+**Welche Sender?** 800×480: X20-Familie (Skripte können im internen Speicher `SCRIPTS:` liegen), X18R, X18RS; 640×360: X14; 480×320: X18, X18S, Twin X Lite; 480×272: X10, X12S.
 
 ---
 [← Start](../Home.md) | [Zurück](Lua-Studio.md) | [Weiter →](Fehlerbehebung.md)

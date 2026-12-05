@@ -67,11 +67,11 @@ SD-Karte. Beim Aktualisieren bleiben Einstellungen, Tank, Flüge und Zuweisungen
 
 | Sender | Display |
 |---|---|
-| X18RS | 800×480 |
-| X18 / X18S | 480×320 |
 | X20 / X20S / X20RS / X20 Pro | 800×480 |
+| X18R / X18RS | 800×480 |
 | X14 / X14S | 640×360 |
-| X10 / Twin X Lite | 480×272 |
+| X18 / X18S / Twin X Lite | 480×320 |
+| X10 / X12S | 480×272 |
 
 **X20 / X20 Pro:** Die Skripte können dort im internen Speicher liegen (`SCRIPTS:/gas_ecu/`, `SCRIPTS:/gas_carb/`) statt auf der SD-Karte. Widgets und Studio-Dateien funktionieren an beiden Orten (`SCRIPTS:/studio/` wird zuerst durchsucht).
 
