@@ -17,9 +17,14 @@ Farbe, Ansage und Vibration. Anzeige, Menü und Ansagen deutsch und englisch.
 | **Gas Engine ECU** | Einspritzmotoren mit ECU (Drehzahl, Zylinder, Kraftstoffdruck, ECU-Spannung) | 1.17.0 | `SD:/scripts/gas_ecu/` |
 | **Gas Engine Carb** | Vergasermotoren, z. B. mit FrSky AES / AES II | 0.17.0 | `SD:/scripts/gas_carb/` |
 
-![Seite 1 der Gas Engine ECU im Simulator](docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2001%20Seite%201%20Normal.png)
+|  | Dunkel | Hell | Alarm |
+|---|---|---|---|
+| **Gas Engine ECU** | ![Gas Engine ECU, Seite 1, dunkles Design](docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2001%20Seite%201%20Normal.png) | ![Gas Engine ECU, Seite 1, helles Design](docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2018%20Seite%201%20Design%20hell.png) | ![Gas Engine ECU, Seite 1 mit Alarm](docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2002%20Seite%201%20Alarm.png) |
+| **Gas Engine Carb** | ![Gas Engine Carb, Seite 1, dunkles Design](docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2001%20Seite%201%20Motor%20AES%202%20Zylinder.png) | ![Gas Engine Carb, Seite 1, helles Design](docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2017%20Seite%201%20Design%20hell.png) | ![Gas Engine Carb, Seite 1 mit Alarm](docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2018%20Seite%201%20Alarm.png) |
 
-**Stand:** öffentliche Vorabversion (public beta). Gas Engine ECU 1.17.0 / Carb 0.17.0 sind Vorabversionen. Am Sender getestet (X18RS, Ethos 26.2.0): ECU 1.11 und 1.12.3, Carb 0.12.5; Neueres im Ethos-Simulator. Benutzung auf eigene Gefahr. Lizenz: GPL-3.0, siehe unten.
+Bilder aus dem Ethos-Simulator (X18RS, 800 × 480), Stand ECU 1.17.0 / Carb 0.17.0.
+
+**Stand:** stabile Version. Gas Engine ECU 1.17.0 / Carb 0.17.0 sind stabile Versionen. Am Sender getestet (X18RS, Ethos 26.2.0): ECU 1.11 und 1.12.3, Carb 0.12.5; Neueres im Ethos-Simulator. Benutzung auf eigene Gefahr. Lizenz: GPL-3.0, siehe unten.
 
 **Neu in Gas Engine ECU 1.17.0 / Carb 0.17.0:** **Kopfleiste wählbar** im Widget-Menü › Anzeige › «Kopfleiste Pille 1–3» und «Kopfleiste Feld 1–3» (Pillen: Zustand, Motor (Zündung), Choke, Schalter 1/2, ECU-Spannung; Felder: VFR, RSSI, Empfängerakku, Senderakku, Empfangsbalken, Flugzeit, Uhrzeit, Modellname, Flugnummer). Werk: Zustand · Motor | VFR · Flugzeit; der Seitenzähler steht immer rechts.
 

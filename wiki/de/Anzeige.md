@@ -7,7 +7,7 @@ Drei Seiten. Weiter: nach links wischen oder Drehrad nach rechts; zurück: nach 
 ## Seite 1 Motor
 | Teil | Was es zeigt |
 |---|---|
-| Statusleiste | Zustand (LÄUFT, WARMLAUF, KEINE DATEN, WARNUNG, ALARM), Zündung, Choke, die zwei Schalter, Modellname, ECU-Spannung (nur ECU), Empfang, Seite |
+| Kopfleiste | Links bis drei Pillen, ab Werk Zustand (LÄUFT, WARMLAUF, KEINE DATEN, WARNUNG, ALARM) und Motor (Zündung); rechts bis drei Felder, ab Werk VFR und Flugzeit; ganz rechts immer die Seite. Wählbar im Widget-Menü › Anzeige › «Kopfleiste Pille 1–3» und «Kopfleiste Feld 1–3» (ab ECU 1.17.0 / Carb 0.17.0) |
 | Meldezeile | Alle aktiven Warnungen (orange) und Alarme (rot) als Text |
 | Zylinder | Je Zylinder ein Balken mit Temperatur, Trendpfeil, Differenz und Maximum |
 | Drehzahl | Bogen mit Drehzahl und Maximum, darunter der Gasbalken in Prozent |

@@ -6,6 +6,7 @@ Vollständige Liste: [CHANGELOG.md](../../CHANGELOG.md) (ab ECU 1.9.0 / Vergaser
 
 | Version | Datum | Wichtigste Punkte |
 |---|---|---|
+| Gas Engine ECU 1.17.0 / Carb 0.17.0 | 30.11.2026 | Kopfleiste wählbar: Widget-Menü › Anzeige › «Kopfleiste Pille 1–3» und «Kopfleiste Feld 1–3»; Werk: Zustand · Motor \| VFR · Flugzeit, die Seite steht immer rechts. Stabile Version seit 05.12.2026. |
 | Gas Engine ECU 1.16.1 / Carb 0.16.1 | 30.11.2026 | Weniger Rechenlast (Flugliste in Häppchen, Menü auf Englisch vorab übersetzt, alle Aufrufe unter 10 000 Befehlen), sicheres Speichern, «HIGH» übersetzt, Lua-Studio «Min»/«Max». |
 | Gas Engine ECU 1.16.0 / Carb 0.16.0 | 30.11.2026 | Einheitliches Erscheinungsbild: Farben wie Ethos 26.2 (Akzent statt Blau), Max/Min, Einheiten mit Leerzeichen, Tausender ab 10 000, neue Menüfolge (Speicher unverändert). |
 | Gas Engine ECU 1.15.1 / Carb 0.15.1 | 29.11.2026 | Zylinder 5: bei Alarm erscheint nur noch «ZYL 5 HEISS», nicht zusätzlich «ZYL 5 WARM» (wie Zylinder 1–4). |

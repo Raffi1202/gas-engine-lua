@@ -2,7 +2,7 @@
 
 # Gas Engine Carb
 
-> **Vorabversion:** Gas Engine ECU 1.16.1 / Carb 0.16.1 sind Vorabversionen. Am Sender getestet (X18RS, Ethos 26.2.0): ECU 1.11 und 1.12.3, Carb 0.12.5; Neueres im Ethos-Simulator. Benutzung auf eigene Gefahr.
+> **Stabile Version:** Gas Engine ECU 1.17.0 / Carb 0.17.0 sind stabile Versionen. Am Sender getestet (X18RS, Ethos 26.2.0): ECU 1.11 und 1.12.3, Carb 0.12.5; Neueres im Ethos-Simulator. Benutzung auf eigene Gefahr.
 
 **Gas Engine Carb** ist das Widget für **Vergasermotoren**, z. B. mit FrSky AES / AES II. Es zeigt Zylindertemperaturen (1–5 Zylinder), Drehzahl, Tank, bis zu drei Akkus, Stromweiche und Empfang, warnt mit Farbe, Ansage und Vibration und führt eine Liste deiner Flüge. Spritdruck und ECU-Spannung gibt es hier nicht; alles andere funktioniert wie im ECU-Widget.
 

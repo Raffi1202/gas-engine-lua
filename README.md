@@ -17,9 +17,14 @@ vibration. Display, menu and voice in German and English.
 | **Gas Engine ECU** | Fuel-injected engines with an ECU (RPM, cylinders, fuel pressure, ECU voltage) | 1.17.0 | `SD:/scripts/gas_ecu/` |
 | **Gas Engine Carb** | Carburettor engines, e.g. with FrSky AES / AES II | 0.17.0 | `SD:/scripts/gas_carb/` |
 
-![Gas Engine ECU page 1 (English, Ethos simulator)](docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2012%20Englisch%20Seite%201%20Alarm.png)
+|  | Dark | Light | Alarm |
+|---|---|---|---|
+| **Gas Engine ECU** | ![Gas Engine ECU, page 1, dark theme](docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2019%20Englisch%20Seite%201%20Normal.png) | ![Gas Engine ECU, page 1, light theme](docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2020%20Englisch%20Seite%201%20Design%20hell.png) | ![Gas Engine ECU, page 1 with an alarm](docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2012%20Englisch%20Seite%201%20Alarm.png) |
+| **Gas Engine Carb** | ![Gas Engine Carb, page 1, dark theme](docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2011%20Englisch%20Seite%201%20Motor.png) | ![Gas Engine Carb, page 1, light theme](docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2020%20Englisch%20Seite%201%20Design%20hell.png) | ![Gas Engine Carb, page 1 with an alarm](docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2019%20Englisch%20Seite%201%20Alarm.png) |
 
-**Status:** public pre-release (public beta). Gas Engine ECU 1.17.0 / Carb 0.17.0 are pre-releases. Tested on the radio (X18RS, Ethos 26.2.0): ECU 1.11 and 1.12.3, Carb 0.12.5; newer parts in the Ethos simulator. Use at your own risk. License: GPL-3.0, see below.
+Screenshots from the Ethos simulator (X18RS, 800 × 480), as of ECU 1.17.0 / Carb 0.17.0.
+
+**Status:** stable release. Gas Engine ECU 1.17.0 / Carb 0.17.0 are stable releases. Tested on the radio (X18RS, Ethos 26.2.0): ECU 1.11 and 1.12.3, Carb 0.12.5; newer parts in the Ethos simulator. Use at your own risk. License: GPL-3.0, see below.
 
 **New in Gas Engine ECU 1.17.0 / Carb 0.17.0:** **selectable header bar** in the widget menu › Display › «Header pill 1–3» and «Header field 1–3» (pills: state, engine (ignition), choke, switch 1/2, ECU voltage; fields: VFR, RSSI, receiver battery, radio battery, signal bars, flight time, clock, model name, flight number). Default: state · engine | VFR · flight time; the page number is always on the right.
 

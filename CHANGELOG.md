@@ -2,7 +2,7 @@
 
 Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 
-## Gas Engine ECU 1.17.0 – 30.11.2026 (pre-release)
+## Gas Engine ECU 1.17.0 – 30.11.2026 (stable release since 05.12.2026)
 - **Selectable header bar** (same `kopf.lua` in all our widgets): widget menu › Display › «Header pill 1–3» and «Header field 1–3». Left up to 3 pills, right up to 3 fields, the page number (n/3) always on the far right; warnings and hints in the line below as before.
 - Pills: state, engine (ignition switch: off green, on orange, running accent), choke, switch 1, switch 2, ECU voltage (red on alarm, orange on warning). Fields: VFR (lower of RX1/RX2), RSSI, receiver battery (own sensor or battery with role receiver), radio battery and signal bars (symbols), flight time (engine time of the current flight), clock, model name, flight number.
 - Default: state · engine | VFR · flight time. Everything the old header showed can be chosen again (model name, RSSI, ECU voltage, choke, switches). State «WARM-UP» is green now (was accent); Lua-Studio hints appear in the hint line.
@@ -10,7 +10,7 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - Header pill text never gets smaller; if it does not fit it is shortened at the word end, otherwise with a dot.
 - Less load: drawing helpers keep the lcd functions as locals and use `// 1` instead of `math.floor`; in English the fixed texts of a page are translated in advance in wakeup when the page changes, translations are kept in the drawing helpers, numbers with a short unit are not translated at all and the pattern list is searched by first letter (same English texts as before). Page «Electrics» with all sensors and header bar: first frame at most about 9,750 instead of about 13,700, later frames about 8,900. Load test now measures every page with the header bar, also the first frame (4 settings, both themes).
 
-## Gas Engine Carb 0.17.0 – 30.11.2026 (pre-release)
+## Gas Engine Carb 0.17.0 – 30.11.2026 (stable release since 05.12.2026)
 - **Selectable header bar** (same `kopf.lua` in all our widgets): widget menu › Display › «Header pill 1–3» and «Header field 1–3». Left up to 3 pills, right up to 3 fields, the page number (n/3) always on the far right; warnings and hints in the line below as before.
 - Pills: state, engine (ignition switch: off green, on orange, running accent), choke, switch 1, switch 2, ECU voltage (red on alarm, orange on warning). Fields: VFR (lower of RX1/RX2), RSSI, receiver battery (own sensor or battery with role receiver), radio battery and signal bars (symbols), flight time (engine time of the current flight), clock, model name, flight number.
 - Default: state · engine | VFR · flight time. Everything the old header showed can be chosen again (model name, RSSI, ECU voltage, choke, switches). State «WARM-UP» is green now (was accent); Lua-Studio hints appear in the hint line.

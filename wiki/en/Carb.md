@@ -2,7 +2,7 @@
 
 # Gas Engine Carb
 
-> **Pre-release:** Gas Engine ECU 1.16.1 / Carb 0.16.1 are pre-releases. Tested on the radio (X18RS, Ethos 26.2.0): ECU 1.11 and 1.12.3, Carb 0.12.5; newer parts in the Ethos simulator. Use at your own risk.
+> **Stable release:** Gas Engine ECU 1.17.0 / Carb 0.17.0 are stable releases. Tested on the radio (X18RS, Ethos 26.2.0): ECU 1.11 and 1.12.3, Carb 0.12.5; newer parts in the Ethos simulator. Use at your own risk.
 
 **Gas Engine Carb** is the widget for **carburettor engines**, for example with FrSky AES / AES II. It shows cylinder temperatures (1–5 cylinders), RPM, tank, up to three batteries, power switch and reception, warns with colour, voice and vibration and keeps a list of your flights. It has no fuel pressure and no ECU voltage; everything else works as in the ECU widget.
 

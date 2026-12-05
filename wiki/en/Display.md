@@ -7,7 +7,7 @@ Three pages. Next: swipe left or turn the rotary encoder right; back: swipe righ
 ## Page 1 Engine
 | Part | What it shows |
 |---|---|
-| Status bar | State (RUNNING, WARM-UP, NO DATA, WARNING, ALARM), ignition, choke, the two switches, model name, ECU voltage (ECU only), reception, page |
+| Header bar | Up to three pills on the left, by default status (RUNNING, WARM-UP, NO DATA, WARNING, ALARM) and engine (ignition); up to three fields on the right, by default VFR and flight time; the page number is always on the far right. Selectable in the widget menu › Display › «Header pill 1–3» and «Header field 1–3» (from ECU 1.17.0 / Carb 0.17.0) |
 | Message line | All active warnings (orange) and alarms (red) as text |
 | Cylinders | One bar per cylinder with temperature, trend arrow, difference and maximum |
 | RPM | Arc with RPM and maximum, below it the throttle bar in percent |
