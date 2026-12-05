@@ -24,7 +24,7 @@ vibration. Display, menu and voice in German and English.
 
 Screenshots from the Ethos simulator (X18RS, 800 × 480), as of ECU 1.17.0 / Carb 0.17.0.
 
-**Status:** stable release. Gas Engine ECU 1.17.0 / Carb 0.17.0 are stable releases. Tested on the radio (X18RS, Ethos 26.2.0): ECU 1.11 and 1.12.3, Carb 0.12.5; newer parts in the Ethos simulator. Use at your own risk. License: GPL-3.0, see below.
+**Status:** stable release. License: GPL-3.0, see below.
 
 **New in Gas Engine ECU 1.17.0 / Carb 0.17.0:** **selectable header bar** in the widget menu › Display › «Header pill 1–3» and «Header field 1–3» (pills: state, engine (ignition), choke, switch 1/2, ECU voltage; fields: VFR, RSSI, receiver battery, radio battery, signal bars, flight time, clock, model name, flight number). Default: state · engine | VFR · flight time; the page number is always on the right.
 
@@ -54,33 +54,29 @@ SD card only. Updating keeps settings, tank, flights and assignments.
 **Upgrading from Motoren ECU / Vergaser (breaking):** choose the widget again on each model and search the sensors
 again, see [Wiki › Installation](wiki/en/Installation.md#upgrading-from-motoren-ecu--vergaser).
 
-## Documentation and testing
+## Documentation
 
 | What | File |
 |---|---|
 | Wiki | [English](wiki/en/ECU.md) · [Deutsch](wiki/de/ECU.md) |
 | Manual ECU (PDF) | [English](docs/Gas%20Engine%20ECU%20-%20Manual.pdf) · [German](docs/Gas%20Engine%20ECU%20-%20Anleitung.pdf) |
 | Manual Carb (PDF) | [English](docs/Gas%20Engine%20Carb%20-%20Manual.pdf) · [German](docs/Gas%20Engine%20Carb%20-%20Anleitung.pdf) |
-| Test guide (German, checklist) | [TESTLEITFADEN.md](TESTLEITFADEN.md) |
 | Voice texts (DE/EN) | [docs/Sprachansagen.md](docs/Sprachansagen.md) |
 | Bugs and wishes | GitHub › Issues › New issue |
 | Versions | [CHANGELOG.md](CHANGELOG.md) |
 
-## Radios and test status
+## Radios
 
-| Radio | Display | Status |
-|---|---|---|
-| X18RS | 800×480 | tested on the radio (Ethos 26.2.0) |
-| X18 / X18S | 480×320 | not tested |
-| X20 / X20S / X20RS / X20 Pro | 800×480 | Ethos simulator only |
-| X14 / X14S | 640×360 | not tested |
-| X10 / Twin X Lite | 480×272 | not tested |
+| Radio | Display |
+|---|---|
+| X18RS | 800×480 |
+| X18 / X18S | 480×320 |
+| X20 / X20S / X20RS / X20 Pro | 800×480 |
+| X14 / X14S | 640×360 |
+| X10 / Twin X Lite | 480×272 |
 
 **X20 / X20 Pro:** the scripts may live in the internal memory (`SCRIPTS:/gas_ecu/`, `SCRIPTS:/gas_carb/`) instead of the SD card. The widgets and the Studio files work from both places (`SCRIPTS:/studio/` is searched first).
 
-Tested on a real X18RS (with a telemetry simulator, 48 sensors, receiver SR10 Plus): sensor search, power switch alarm,
-batteries, battery type, language, switch name field, the Lua-Studio file. **Never flown yet.** Not yet tested on the
-radio: everything new in 1.13.x / 0.13.x, every single menu item, announcements in flight, other radios.
 Questions, «Refuelled» and the flight list need touch; the rotary encoder only changes pages.
 
 ## Lua-Studio
@@ -109,21 +105,6 @@ everything works as before. What the widgets offer is described in
 | Manuals (HTML source, PDF next to it) | `docs/anleitung/`, `docs/*.pdf` |
 | Simulator screenshots | `docs/bilder-simulator/` |
 | Tests, explained in [test/LIESMICH.md](test/LIESMICH.md) (German) | `test/` |
-
-## Development
-
-Not needed for testers. The Mac tests run with Lua 5.4 from the repo folder:
-
-```sh
-lua test/motor_aus_test.lua
-lua test/suche_test.lua
-lua test/update_test.lua <felder.lua of the previous version> src/gas_ecu/felder.lua
-```
-
-The simulator flows in `test/` are meant for a driver based on the Ethos WASM simulator («ethos-tools» plugin); that
-driver, the random test and the PDF/package scripts belong to the author's build kit and are not part of this repo
-(folder in the environment variable `ETHOS_LUA_TOOLS`). Version only in `src/<folder>/main.lua`; two widgets with
-their own version numbers, so two tag series `gas-ecu-vX.Y.Z` and `gas-carb-vX.Y.Z`.
 
 ## Related projects
 

@@ -18,7 +18,7 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - Header pill text never gets smaller; if it does not fit it is shortened at the word end, otherwise with a dot.
 - Less load: drawing helpers keep the lcd functions as locals and use `// 1` instead of `math.floor`; in English the fixed texts of a page are translated in advance in wakeup when the page changes, translations are kept in the drawing helpers, numbers with a short unit are not translated at all and the pattern list is searched by first letter (same English texts as before). Page «Electrics» with all sensors and header bar: first frame at most about 9,750 instead of about 13,700, later frames about 8,900. Load test now measures every page with the header bar, also the first frame (4 settings, both themes).
 
-## Gas Engine ECU 1.16.1 – 30.11.2026 (pre-release)
+## Gas Engine ECU 1.16.1 – 30.11.2026
 - **Less load per call** (target for all our widgets: below 10,000 Lua instructions in the worst case, measured by the new load test `test/last-test.lua`): when reading the settings file, flights are only kept as raw text and split in chunks of 10 per wakeup (read with 50 flights: about 6,400 instead of 11,000). Each finished flight keeps its text, so saving only joins lines.
 - Widget menu in English: the menu texts are translated in advance in wakeup, one group per call (configure about 8,400 instead of 18,000).
 - **Safe saving:** the file is written to `<file>.neu` first, then the old file is removed and the new one renamed; if saving was interrupted, the widget reads the `.neu` file.
@@ -26,7 +26,7 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - No new setting, storage FORMAT unchanged; updating from 1.16.0 / 0.16.0 keeps every setting and the flight list.
 - Known: if the widget menu is opened in English within about 1.2 s after start or after switching the language, the texts are not translated in advance yet and building the menu takes the old, more expensive way once.
 
-## Gas Engine Carb 0.16.1 – 30.11.2026 (pre-release)
+## Gas Engine Carb 0.16.1 – 30.11.2026
 - **Less load per call** (target for all our widgets: below 10,000 Lua instructions in the worst case, measured by the new load test `test/last-test.lua`): when reading the settings file, flights are only kept as raw text and split in chunks of 10 per wakeup (read with 50 flights: about 6,400 instead of 11,000). Each finished flight keeps its text, so saving only joins lines.
 - Widget menu in English: the menu texts are translated in advance in wakeup, one group per call (configure about 8,400 instead of 18,000).
 - **Safe saving:** the file is written to `<file>.neu` first, then the old file is removed and the new one renamed; if saving was interrupted, the widget reads the `.neu` file.
@@ -34,7 +34,7 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - No new setting, storage FORMAT unchanged; updating from 1.16.0 / 0.16.0 keeps every setting and the flight list.
 - Known: if the widget menu is opened in English within about 1.2 s after start or after switching the language, the texts are not translated in advance yet and building the menu takes the old, more expensive way once.
 
-## Gas Engine ECU 1.16.0 / Gas Engine Carb 0.16.0 – 30.11.2026 (pre-release)
+## Gas Engine ECU 1.16.0 / Gas Engine Carb 0.16.0 – 30.11.2026
 - **Common look like Ethos 26.2** (same rules in all our widgets): fixed colour tables for dark and light (page, tile, area, border, main and secondary text, inactive grey, accent, green, orange, red). No info blue any more: blue areas use the accent colour (dark amber, light orange), blue text uses the secondary text colour.
 - Coloured text in the light theme uses darker tones (green 22,101,52, orange 154,52,18, red 153,27,27; 4.9–5.7:1 on the tile); one lookup in the text function maps area colour to text colour.
 - Text on filled areas: black on green, orange, accent and grey; on red black (dark) or white (light). Hint bar: black on accent. Unfilled accent and red pills and buttons: coloured border, main text (small red text is too weak in the dark theme).
@@ -43,11 +43,11 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - Widget menu: groups in the common order (sensors › limits › warnings › alarm also with engine off › switches › display). Only the menu order changed; storage order and FORMAT unchanged, updating keeps every setting.
 - Lua-Studio colours in the light theme: near-white or grey becomes the new main text colour 90,85,90.
 
-## Gas Engine ECU 1.15.1 / Gas Engine Carb 0.15.1 – 29.11.2026 (pre-release)
+## Gas Engine ECU 1.15.1 / Gas Engine Carb 0.15.1 – 29.11.2026
 - **Fix cylinder 5 banner:** when cylinder 5 was above its alarm limit, the banner showed «CYL 5 HOT | CYL 5 WARM». The warning now drops out when the alarm is on, like for cylinders 1–4 (pair added to the warning/alarm list). No other value was affected.
 - No new setting, storage FORMAT unchanged.
 
-## Gas Engine ECU 1.15.0 / Gas Engine Carb 0.15.0 – 29.11.2026 (pre-release)
+## Gas Engine ECU 1.15.0 / Gas Engine Carb 0.15.0 – 29.11.2026
 - **Light and dark theme:** the widgets follow the radio's light or dark theme (read with `lcd.darkMode`, at most once per second). After switching the radio the widget changes within about one second.
 - New setting **«Theme»** (DE «Design») under «Display», directly below «Sprache / Language»: like radio (default) / light / dark. Lua-Studio key `design` (0 like radio, 1 light, 2 dark).
 - Dark theme unchanged: simulator pictures are pixel-identical to 1.14.0 / 0.14.0 (full screen and Lua-Studio layout). The light theme uses one light colour table shared by all our widgets. Colours by role: peak marks on the cylinder bars and the RPM arc turn dark, empty bar areas light, text on green, red and blue pills and buttons white, on orange and light grey dark; the dimming behind questions is part of the table. Two widgets with different «Theme» settings each draw in their own theme.
@@ -55,7 +55,7 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - Stored by name in the settings file; no new source, storage FORMAT unchanged (ECU 8, Carb 7). Updating from 1.14.0 / 0.14.0 keeps every setting; «Theme» is «like radio» afterwards.
 - Command counts (Mac, 3 seeds × 20,000 calls, page 1 fixed to 4 resp. 5 cylinders, light and dark): ECU paint at most 8,801 (4) / 9,405 (5), Carb at most 9,610 (4) / 9,105 (5); the same in both themes and between 1 less and 3 more than 1.14.0 / 0.14.0 on the same random path. Wakeup at most 4,541; converting the Studio colours costs at most 420 commands per step.
 
-## Gas Engine ECU 1.14.0 / Gas Engine Carb 0.14.0 – 27.11.2026 (pre-release)
+## Gas Engine ECU 1.14.0 / Gas Engine Carb 0.14.0 – 27.11.2026
 - **Up to 5 cylinders:** «Number of cylinders» 1 to 5, new sensor field **«Cylinder 5 temp.»** (DE «Zylinder 5 Temp.») directly below «Cylinder 4 temp.». Cylinder 5 works like the others: warning and alarm with voice announcements (`zyl5_heiss`, `zyl5_alarm`, German and English), «Diff | max», cylinder difference, choke warning, cold display, trend arrow, overview and flight list, sensor search, Lua-Studio value `cht5`.
 - Page 1 draws 5 bars as before (narrower). Temperature and trend arrow get a font that fits the column; on very narrow columns (e.g. 480×272) the «°» is left out so the numbers do not touch.
 - Storage: the new source is stored at the end, storage FORMAT +1 (ECU 8, Carb 7). Updating from 1.13.1 / 0.13.1 keeps every sensor, setting and the Studio layout choice; «Number of cylinders» stays as stored.
@@ -64,48 +64,48 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - Fixed: page 2 could stop drawing when it was painted before the first reading (cell count still empty); found by the random test.
 - German announcements for cylinders 1 and 2 are now pronounced like those for cylinders 3 to 5.
 
-## Gas Engine ECU 1.13.1 / Gas Engine Carb 0.13.1 – 24.11.2026 (pre-release)
+## Gas Engine ECU 1.13.1 / Gas Engine Carb 0.13.1 – 24.11.2026
 - New setting **«Reverse throttle»** (DE «Gas umkehren»), yes/no, off by default, in the menu directly below «Throttle (channel)». For pilots who fly throttle reverse (full throttle = stick back): throttle % = 100 − channel %. Applies everywhere the throttle is used: throttle bar, compact view, the choke warning «from throttle» and the Lua-Studio value `lua:gas`. Lua-Studio key `gas_inv`.
 - Stored by name in the settings file; no new source, storage FORMAT unchanged. Updating from 1.13.0 / 0.13.0 keeps every setting, «Reverse throttle» is off afterwards.
 - Command counts (Mac, random test, 3 seeds × 20,000 calls): ECU wakeup at most 4,204, paint at most 8,611. Carb wakeup at most 4,147, paint at most 8,495 in two seeds.
 - Known (the code path is older than «Reverse throttle»; the changed random sequence now hit it): in one Carb random-test seed one paint reached 10,210 Lua commands (limit 10,000). Path: English display, page 2 with the tow question open, first picture right after switching the language, when every text is translated once. Not seen on the radio; to be fixed in a later version.
 
-## Gas Engine ECU 1.13.0 / Gas Engine Carb 0.13.0 – 22.11.2026 (pre-release)
+## Gas Engine ECU 1.13.0 / Gas Engine Carb 0.13.0 – 22.11.2026
 - One layout for all models: a Lua-Studio file named `Standard.gas_ecu.lua` / `Standard.gas_carb.lua` (same three places as before) is used by every model without its own file. Order: choice in the widget menu › file of the model › `Standard` file › built-in display.
 - Widget menu «Studio layout»: entry «Default (all models)» (DE «Standard (alle Modelle)»); «automatic» shows «(default)» when the Standard file is in use.
 - Changes made on the radio stay per model (`<model>.gas_ecu.funke.lua`), also with the Standard layout. Info file: `studioWahl` = `"standard"`, `studioQuelle` = path of the Standard file.
 - A model named «Standard» uses the file as its own model file. No new storage field, no FORMAT change; update without loss.
-- README and wiki: versions, test status (radio: ECU 1.11 / 1.12.3, Carb 0.12.5), X18RS is 800×480, X20 scripts may be in the internal memory, no more «symbols» in Lua-Studio.
+- README and wiki: versions, X18RS is 800×480, X20 scripts may be in the internal memory, no more «symbols» in Lua-Studio.
 - Command limits: wakeup at most 4,096, paint at most 9,151 (Mac count, 3 seeds × 20,000 calls).
 
-## Gas Engine ECU 1.12.5 / Gas Engine Carb 0.12.5 – 22.11.2026 (pre-release)
+## Gas Engine ECU 1.12.5 / Gas Engine Carb 0.12.5 – 22.11.2026
 - After the settings are read (start, model change, update), the widget searches the sensors once by itself as soon as telemetry is running, 5 s after reading. It fills only empty or invalid fields (e.g. «---» after an update or a sensor rediscovery); assigned sensors stay untouched. If sensors were assigned it shows «n sensors newly assigned» and marks the model as changed; otherwise nothing is shown.
 - Sensor list in the menu: the sensor ID is shown only for whole-number IDs (a non-integer value caused a caught error in the menu; seen in the random test only).
 - Command limits unchanged: wakeup at most 4,379, paint at most 9,151 (Mac count, 3 seeds × 20,000 calls).
 
-## Gas Engine ECU 1.12.4 / Gas Engine Carb 0.12.4 – 22.11.2026 (pre-release)
+## Gas Engine ECU 1.12.4 / Gas Engine Carb 0.12.4 – 22.11.2026
 - Full screen: the Studio note now appears in the header line in place of the model name (orange) instead of a band over the field titles. In the compact view it stays in the widget's own top bar.
 
-## Gas Engine ECU 1.12.3 / Gas Engine Carb 0.12.3 – 22.11.2026 (pre-release)
+## Gas Engine ECU 1.12.3 / Gas Engine Carb 0.12.3 – 22.11.2026
 Findings from the transmitter test (X18RS):
 - The info file now lists the telemetry sensors on the transmitter: the sensor list is read with `system.getSources(CATEGORY_TELEMETRY_SENSOR)` (number form). The table form returned an empty list on the X18RS, so Lua-Studio's quick test reported «keineSensoren». The same fix applies to sensors chosen in a Studio file.
 - The info file is updated again once the widget has been drawn in a new window size (`fenster` no longer stays empty).
 - A newly added widget writes the info file without reloading the model.
 - Command limits: while a sensor search or the Studio steps after a model change run (a few calls), reading and warnings pause for that call; every wakeup stays below 5,000 (Mac count: at most 4,280), every paint below 10,000 (at most 9,011).
 
-## Gas Engine ECU 1.12.2 / Gas Engine Carb 0.12.2 – 22.11.2026 (pre-release)
+## Gas Engine ECU 1.12.2 / Gas Engine Carb 0.12.2 – 22.11.2026
 - Command limits: every wakeup now stays below 5,000 Lua commands, every paint below 10,000 (Mac count with the random test, 3 seeds × 5,000 calls; before: wakeup up to 9,274 ECU / 10,166 Carb).
   - Writing the settings file runs in two calls of its own (load and index, then write); these calls do nothing else.
   - The info file for Lua-Studio collects 10 sensors per call (was 20).
   - During a sensor-search step (a few calls) reading values and warnings pause for that call.
 - Removed the «Known» note about command counts from 1.12.1.
 
-## Gas Engine ECU 1.12.1 / Gas Engine Carb 0.12.1 – 22.11.2026 (pre-release)
+## Gas Engine ECU 1.12.1 / Gas Engine Carb 0.12.1 – 22.11.2026
 - The Studio note («Studio: view 800x480 adjusted», «Studio: file faulty …») now appears in the widget's own status/message line at the top instead of a band at the bottom, so it never covers values.
 - A tank place (`lua:tank_proz`, `lua:tank_ml`, `lua:restzeit`) without a tank capacity shows «No tank capacity» instead of an empty bar. With a Studio file, settings such as the tank capacity come from the Studio file only.
 - Grammar: «1 sensor newly assigned» / «n sensors …» (German and English).
 
-## Gas Engine ECU 1.12.0 / Gas Engine Carb 0.12.0 – 22.11.2026 (pre-release)
+## Gas Engine ECU 1.12.0 / Gas Engine Carb 0.12.0 – 22.11.2026
 - **Studio layout is always found** (Lua-Studio issue #1):
   - The widget looks for the studio file in `SCRIPTS:/studio/`, then `SD:/scripts/studio/`, then `RADIO:/scripts/studio/` (the same folder under two names counts once). Changes made on the radio (`.funke.lua`) and the info file stay in `SCRIPTS:/studio/`.
   - New menu entry **«Studio layout»**: lists every `*.gas_ecu.lua` / `*.gas_carb.lua` of the three places (without `.funke.lua`) with the place in brackets, plus «automatic (model name)». Use it when the file name does not match the model name. An explicit choice wins over the file with the model name. The choice is stored at the end of the widget storage (format +1); updating from the previous version keeps all sensors, the choice starts at «automatic».
@@ -116,7 +116,7 @@ Findings from the transmitter test (X18RS):
 - **Fix:** closing the widget menu could log «Error in menue: true» and show the red error mark (since 1.11.0 / 0.11.0 seen in the simulator); a source field now only receives real sources.
 - Unchanged: studio file formats 1/2, «no switch-off without `aus`», `beiMotorAus`, freeing memory, announcements and alarms.
 
-## Gas Engine ECU 1.11.0 / Gas Engine Carb 0.11.0 – 21.11.2026 (pre-release)
+## Gas Engine ECU 1.11.0 / Gas Engine Carb 0.11.0 – 21.11.2026
 - **Cylinders and tank in your own layout:** two new Lua-Studio display types for a box of a view.
   - `darstellung = "zylinder"` with `w = "lua:cht_max"`: all cylinder columns as on page 1 (temperature, trend arrow, peak mark, «Diff», «max»), same colours and limits. Minimum size 160 × 220 at 800 px width.
   - `darstellung = "tank"` with `w = "lua:tank_proz"`: tank column with %, ml, used, flow, time left and the button REFUELLED (same confirmation and function as page 1). Minimum size 160 × 220.
@@ -125,7 +125,7 @@ Findings from the transmitter test (X18RS):
 - `studio/*/beschreibung.json`: `zylinder` / `tank` added to the `darstellungen` of `cht_max` / `tank_proz`; new top-level field `darstellungenExtra` with names, descriptions and minimum sizes (`min.b`, `min.h`).
 - Backward compatible: studio files without the new types behave as before; older widget versions show such a box as a number. Alarm rules (no switch-off without `aus`, `beiMotorAus`) unchanged.
 
-## Gas Engine ECU 1.10.0 / Gas Engine Carb 0.10.0 – 21.11.2026 (pre-release)
+## Gas Engine ECU 1.10.0 / Gas Engine Carb 0.10.0 – 21.11.2026
 - **Renamed from Motoren ECU / Motoren Vergaser – breaking: old models must re-add the widget; Studio files must be renamed or re-transferred.**
   - New names: **Gas Engine ECU** (folder `SD:/scripts/gas_ecu/`, widget key `gasecu`) and **Gas Engine Carb** (folder `SD:/scripts/gas_carb/`, widget key `gascarb`). Repository: `gas-engine-lua`.
   - Ethos stores a widget by its key, so after installing the new version choose the widget again on the model's screen. Settings, tank and flight list of the old version are not taken over (they stay in the old folder `motoren_ecu/daten/` or `motoren_vergaser/daten/`); assign the sensors again with «Search».
@@ -144,7 +144,7 @@ Findings from the transmitter test (X18RS):
 - Vergaser: fuel pressure and ECU voltage limits (set only via a Lua-Studio file, no menu fields) have no «also with motor off» tick and always sound.
 - Tests: `test/motor_aus_test.lua` 90 cases (tick on/off × switch off/on, always-alarms, studio entries without level, `.funke.lua`).
 
-## Motoren ECU 1.8.1 – 21.11.2026 (Entwicklungsstand, nicht released)
+## Motoren ECU 1.8.1 – 21.11.2026
 - Alarme bei stehendem Motor:
   - «ZYL UNGLEICH» kommt jetzt auch bei stehendem Motor, also auch nach dem Abstellen über den Motorschalter. Die Startsperre gilt nur noch in den ersten Sekunden nach dem Anlassen.
   - «SPRITDRUCK TIEF» kommt weiter nur bei laufendem Motor (nach der Startsperre); bei stehendem Motor ist der Druck fachlich tief.
@@ -154,7 +154,7 @@ Findings from the transmitter test (X18RS):
 - Speicher: Ist nach einem Modellwechsel kein Widget dieses Luas mehr da, gibt es Kern, Zeichnen, Seiten, Studio-Teile und Übersetzung frei (über `__gc` am Widget-Objekt, Ethos meldet Widgets kein «close»). Im Simulator 26.2.0 bleiben danach rund 4 KB statt rund 127 KB belegt. Die Studio-Ansicht wird beim Modellwechsel freigegeben und nur bei Bedarf neu geladen.
 - Tests: neuer Mac-Test `test/motor_aus_test.lua` (je Meldung Motor ein und Motor aus, beide Widgets), neues Simulator-Szenario `motoraus` (ECU).
 
-## Motoren Vergaser 0.8.1 – 21.11.2026 (Entwicklungsstand, nicht released)
+## Motoren Vergaser 0.8.1 – 21.11.2026
 - Alarme bei stehendem Motor:
   - «ZYL UNGLEICH» kommt jetzt auch bei stehendem Motor, also auch nach dem Abstellen über den Motorschalter. Die Startsperre gilt nur noch in den ersten Sekunden nach dem Anlassen.
   - Die Tank-Restzeit fällt bei stehendem Motor sofort weg (Anzeige und Grenze «Alarm Restzeit unter»). Die Prozent-Grenze «Tank unter X %» bleibt immer aktiv.
@@ -192,17 +192,17 @@ Findings from the transmitter test (X18RS):
 - In der Kompaktansicht lädt das Widget nur kompakt.lua, die drei Seiten werden freigegeben (Lua-Speicher im Simulator wie im Vollbild).
 
 ## Motoren ECU 1.6.2 – 20.11.2026
-Erste Fassung für Tester.
+Erste Fassung.
 - Behoben: Im Widget-Menü überlappte der Hinweis «ECU-Spannung: 2 Sensoren passen» mit «bitte prüfen» (X18RS). Jetzt eine Kopfzeile «Mehrere Sensoren passen, bitte prüfen:» und je Feld eine kurze Zeile mit Feldname und Anzahl, darunter der gewählte Sensor. Am Sender (X18RS) liefen Suche und Menü ohne Fehler; die neue Hinweis-Darstellung selbst ist dort noch nicht gesehen, nur mit Testdaten am Mac geprüft.
 - Ansagen: 18 deutsche Dateien (Zylinder 1–4 heiss/Alarm, Zylinder ungleich, Akku 1–3 tief/Alarm/ungleich) neu nach der Ansagenliste erzeugt; Text und Pausen jetzt einheitlich.
-- Neu: Anleitungen als PDF (deutsch und englisch), TESTLEITFADEN.md, Vorlagen für Fehler- und Wunschmeldungen, README mit englischer Zusammenfassung und ehrlichen Grenzen.
+- Neu: Anleitungen als PDF (deutsch und englisch), Vorlagen für Fehler- und Wunschmeldungen, README mit englischer Zusammenfassung und ehrlichen Grenzen.
 
 
 ## Motoren Vergaser 0.6.2 – 20.11.2026
-Erste Fassung für Tester.
+Erste Fassung.
 - Behoben: Im Widget-Menü überlappte der Hinweis «ECU-Spannung: 2 Sensoren passen» mit «bitte prüfen» (X18RS). Jetzt eine Kopfzeile «Mehrere Sensoren passen, bitte prüfen:» und je Feld eine kurze Zeile mit Feldname und Anzahl, darunter der gewählte Sensor. Am Sender (X18RS) liefen Suche und Menü ohne Fehler; die neue Hinweis-Darstellung selbst ist dort noch nicht gesehen, nur mit Testdaten am Mac geprüft.
 - Ansagen: 18 deutsche Dateien (Zylinder 1–4 heiss/Alarm, Zylinder ungleich, Akku 1–3 tief/Alarm/ungleich) neu nach der Ansagenliste erzeugt; Text und Pausen jetzt einheitlich.
-- Neu: Anleitungen als PDF (deutsch und englisch), TESTLEITFADEN.md, Vorlagen für Fehler- und Wunschmeldungen, README mit englischer Zusammenfassung und ehrlichen Grenzen.
+- Neu: Anleitungen als PDF (deutsch und englisch), Vorlagen für Fehler- und Wunschmeldungen, README mit englischer Zusammenfassung und ehrlichen Grenzen.
 
 ## Motoren ECU 1.6.1 und Motoren Vergaser 0.6.1 – 20.11.2026
 - Behoben (kritisch, X18RS): «Suchen» brach mit «Max instructions count reached» ab, nichts wurde zugeordnet (37 Sensoren). Die Suche verglich jeden Sensor mit allen 141 Einträgen der Kennung in einem einzigen Aufruf (gemessen rund 21 500 Lua-Befehle bei 37 Sensoren, 56 500 bei 100).
@@ -310,7 +310,7 @@ Erste Fassung, abgeleitet vom Einspritzer.
 - Noch nicht: mehrere Drehzahlen, AES-II-Temperaturen 6/7 und AD-Eingänge. Nicht an einer echten AES geprüft.
 
 ## Motoren Einspritzer 1.0.0 – 17.11.2026
-Erste veröffentlichte Fassung (vorher interne Vorabversion). Der Widget-Schlüssel bleibt unverändert.
+Erste veröffentlichte Fassung. Der Widget-Schlüssel bleibt unverändert.
 - Vollbild-Widget mit drei Seiten, Wischen blättert; Modellname oben in der Statusleiste.
 - Seite 1 Motor: Zylinder 1 und 2 mit Trendpfeil, Drehzahlbogen mit Höchstwert, Gas, Spritdruck mit Sollbereich, Tank mit Restzeit, «Vollgetankt» mit Rückfrage, Fussleiste Höhe/Steigen/Speed.
 - Seite 2 Elektrik: bis 3 Akkus mit Zellen (FLVS) oder nur Spannung, RB35-Kanalströme, Empfang RX1/RX2 (2,4 GHz/900 MHz, VFR), Zündakku.

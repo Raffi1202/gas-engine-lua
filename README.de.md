@@ -24,7 +24,7 @@ Farbe, Ansage und Vibration. Anzeige, Menü und Ansagen deutsch und englisch.
 
 Bilder aus dem Ethos-Simulator (X18RS, 800 × 480), Stand ECU 1.17.0 / Carb 0.17.0.
 
-**Stand:** stabile Version. Gas Engine ECU 1.17.0 / Carb 0.17.0 sind stabile Versionen. Am Sender getestet (X18RS, Ethos 26.2.0): ECU 1.11 und 1.12.3, Carb 0.12.5; Neueres im Ethos-Simulator. Benutzung auf eigene Gefahr. Lizenz: GPL-3.0, siehe unten.
+**Stand:** stabile Version. Lizenz: GPL-3.0, siehe unten.
 
 **Neu in Gas Engine ECU 1.17.0 / Carb 0.17.0:** **Kopfleiste wählbar** im Widget-Menü › Anzeige › «Kopfleiste Pille 1–3» und «Kopfleiste Feld 1–3» (Pillen: Zustand, Motor (Zündung), Choke, Schalter 1/2, ECU-Spannung; Felder: VFR, RSSI, Empfängerakku, Senderakku, Empfangsbalken, Flugzeit, Uhrzeit, Modellname, Flugnummer). Werk: Zustand · Motor | VFR · Flugzeit; der Seitenzähler steht immer rechts.
 
@@ -52,34 +52,30 @@ Lua-Studio-Grenze ohne Zahl behält die Werkgrenze; Speicher wird beim Modellwec
 Ohne Suite: den Ordner aus der ZIP nach `SD:/scripts/` kopieren. Die X18RS mit Ethos 26.2 lädt Skripte nur von der
 SD-Karte. Beim Aktualisieren bleiben Einstellungen, Tank, Flüge und Zuweisungen erhalten. Umstieg von Motoren ECU / Vergaser: siehe [Wiki › Installation](wiki/de/Installation.md#umstieg-von-motoren-ecu--vergaser).
 
-## Anleitungen und Test
+## Anleitungen
 
 | Was | Datei |
 |---|---|
 | Wiki | [English](wiki/en/ECU.md) · [Deutsch](wiki/de/ECU.md) |
 | Anleitung ECU (PDF) | [Deutsch](docs/Gas%20Engine%20ECU%20-%20Anleitung.pdf) · [Englisch](docs/Gas%20Engine%20ECU%20-%20Manual.pdf) |
 | Anleitung Carb (PDF) | [Deutsch](docs/Gas%20Engine%20Carb%20-%20Anleitung.pdf) · [Englisch](docs/Gas%20Engine%20Carb%20-%20Manual.pdf) |
-| Testleitfaden zum Abhaken | [TESTLEITFADEN.md](TESTLEITFADEN.md) |
 | Ansagetexte (DE/EN) | [docs/Sprachansagen.md](docs/Sprachansagen.md) |
 | Fehler und Wünsche | GitHub › Issues › New issue |
 | Versionen | [CHANGELOG.md](CHANGELOG.md) |
 
-## Sender und Stand der Erprobung
+## Sender
 
-| Sender | Display | Stand |
-|---|---|---|
-| X18RS | 800×480 | am Sender getestet (Ethos 26.2.0) |
-| X18 / X18S | 480×320 | nicht getestet |
-| X20 / X20S / X20RS / X20 Pro | 800×480 | nur im Ethos-Simulator |
-| X14 / X14S | 640×360 | nicht getestet |
-| X10 / Twin X Lite | 480×272 | nicht getestet |
+| Sender | Display |
+|---|---|
+| X18RS | 800×480 |
+| X18 / X18S | 480×320 |
+| X20 / X20S / X20RS / X20 Pro | 800×480 |
+| X14 / X14S | 640×360 |
+| X10 / Twin X Lite | 480×272 |
 
 **X20 / X20 Pro:** Die Skripte können dort im internen Speicher liegen (`SCRIPTS:/gas_ecu/`, `SCRIPTS:/gas_carb/`) statt auf der SD-Karte. Widgets und Studio-Dateien funktionieren an beiden Orten (`SCRIPTS:/studio/` wird zuerst durchsucht).
 
-Am echten X18RS getestet (mit Telemetrie-Simulator, 48 Sensoren, Empfänger SR10 Plus): Sensorsuche,
-Stromweichen-Alarm, Akkus, Akkuart, Sprache, Textfeld für Schalternamen, die Lua-Studio-Datei. **Noch nie im echten
-Flug.** Noch nicht am Sender getestet: alles Neue in 1.13.x / 0.13.x, jeder Menüpunkt einzeln, Ansagen im Flug, andere
-Sender. Rückfragen, «Vollgetankt» und die Flugliste brauchen Berührung; das Drehrad blättert nur die Seiten.
+Rückfragen, «Vollgetankt» und die Flugliste brauchen Berührung; das Drehrad blättert nur die Seiten.
 
 ## Lua-Studio
 
@@ -107,13 +103,6 @@ Ohne Datei bleibt alles wie bisher. Was die Widgets anbieten, steht in
 | Anleitungen (Quelle HTML, PDF daneben) | `docs/anleitung/`, `docs/*.pdf` |
 | Bildschirmfotos aus dem Simulator | `docs/bilder-simulator/` |
 | Tests, Erklärung in [test/LIESMICH.md](test/LIESMICH.md) | `test/` |
-
-## Entwicklung
-
-Für Tester nicht nötig. Die Mac-Tests laufen mit Lua 5.4 aus dem Repo-Ordner (Befehle siehe [README.md](README.md#development)).
-Simulator-Treiber, Zufallstest und Paket-Skripte gehören zum Baukasten des Autors und liegen nicht in diesem Repo
-(Ordner in der Umgebungsvariable `ETHOS_LUA_TOOLS`). Zwei Widgets mit eigener Versionsnummer, darum zwei Tag-Reihen
-`gas-ecu-vX.Y.Z` und `gas-carb-vX.Y.Z`.
 
 ## Weitere Projekte
 

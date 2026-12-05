@@ -2,7 +2,7 @@
 
 # Gas Engine ECU
 
-> **Stable release:** Gas Engine ECU 1.17.0 / Carb 0.17.0 are stable releases. Tested on the radio (X18RS, Ethos 26.2.0): ECU 1.11 and 1.12.3, Carb 0.12.5; newer parts in the Ethos simulator. Use at your own risk.
+> **Stable release:** Gas Engine ECU 1.17.0 / Carb 0.17.0.
 
 **Gas Engine ECU** is the widget for **fuel-injected engines with an ECU**. It shows cylinder temperatures (1–5 cylinders), RPM, fuel pressure, ECU voltage, tank, up to three batteries, power switch and reception, warns with colour, voice and vibration and keeps a list of your flights.
 

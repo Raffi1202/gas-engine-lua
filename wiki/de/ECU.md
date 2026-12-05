@@ -2,7 +2,7 @@
 
 # Gas Engine ECU
 
-> **Stabile Version:** Gas Engine ECU 1.17.0 / Carb 0.17.0 sind stabile Versionen. Am Sender getestet (X18RS, Ethos 26.2.0): ECU 1.11 und 1.12.3, Carb 0.12.5; Neueres im Ethos-Simulator. Benutzung auf eigene Gefahr.
+> **Stabile Version:** Gas Engine ECU 1.17.0 / Carb 0.17.0.
 
 **Gas Engine ECU** ist das Widget für **Einspritzmotoren mit ECU**. Es zeigt Zylindertemperaturen (1–5 Zylinder), Drehzahl, Spritdruck, ECU-Spannung, Tank, bis zu drei Akkus, Stromweiche und Empfang, warnt mit Farbe, Ansage und Vibration und führt eine Liste deiner Flüge.
 
