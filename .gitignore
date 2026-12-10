@@ -13,3 +13,7 @@ docs/entwicklung/STAND.md
 # internal planning sheets, local only
 docs/konzept/
 docs/entwicklung/
+
+# Testmodelle und Funken-Abbilder nie ins Repo; ausgenommen die Dateien des Test-Baukastens (leere Funke) und die Suche-Ablaufdatei
+!test/suche_ablauf.json
+!test/simulator/grundstand-X18RS/**

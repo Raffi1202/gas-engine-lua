@@ -1,4 +1,6 @@
-# Simulator-Ablauf für ein Widget von Gas Engine Lua (fensterloser Ethos-Simulator X18RS, Treiber sim.cjs aus dem Ethos-Lua-Baukasten, Pfad in ETHOS_LUA_TOOLS).
+# Simulator-Ablauf für ein Widget von Gas Engine Lua (fensterloser Ethos-Simulator X18RS, Treiber test/simulator/sim.cjs im Repo).
+# Voraussetzung: Node.js, der Ethos-Simulator im Cache (siehe test/simulator/LIESMICH.md) und ein Testmodell mit eingerichtetem
+# Vollbild-Widget (Umgebungsvariable MOTOREN_TESTMODELL, Beschreibung in test/LIESMICH.md).
 # Aufruf:  python3 test/lauf.py <einspritzer|vergaser> <szenario> <bild.png|-> [sekunden=8] [gross=1|2] [seite=1]
 #   szenario Einspritzer: normal alarm chokewarn kalt tank teil unsinn schleppx schleppy schleppz teleweg, oder «echt» (ohne Testhaken)
 #   szenario Vergaser:    ein1 aes2 aes4 teleweg, oder «echt»
@@ -7,10 +9,9 @@
 import json, sys, subprocess, os, shutil, tempfile
 T = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(T)
-WERKZEUG = os.environ.get("ETHOS_LUA_TOOLS")   # Ordner mit sim.cjs (Simulator-Treiber auf Basis des Ethos-WASM-Simulators)
-if not WERKZEUG or not os.path.exists(os.path.join(WERKZEUG, "sim.cjs")):
-    sys.exit("Simulator-Treiber fehlt: Umgebungsvariable ETHOS_LUA_TOOLS auf den Ordner mit sim.cjs setzen.")
-SIM = os.path.join(WERKZEUG, "sim.cjs")
+SIM = os.path.join(T, "simulator", "sim.cjs")   # Simulator-Treiber im Repo
+if not os.path.exists(SIM):
+    sys.exit("Simulator-Treiber fehlt: test/simulator/sim.cjs")
 if len(sys.argv) < 4 or sys.argv[1] not in ("einspritzer", "vergaser"):
     print(__doc__ or open(__file__).read().split("\nimport")[0]); sys.exit(2)
 art, sz, bild = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -20,13 +21,14 @@ seite = int(sys.argv[6]) if len(sys.argv) > 6 else 1
 ordner = "gas_ecu" if art == "einspritzer" else "gas_carb"
 tmp = tempfile.mkdtemp(prefix="gas-engine-lauf-")
 modell = os.path.join(tmp, "modell.json")
-# Testmodell liegt bewusst NICHT im Repo (enthält Daten der eigenen Funke), sondern lokal:
+# Testmodell: ein gespeicherter Simulator-Stand (JSON von sim.cjs, Schritt «sichern») mit Vollbild-Widget. Er liegt nicht im Repo,
+# jeder legt ihn selbst an (test/LIESMICH.md, «Testmodell»).
 QUELLE = os.environ.get("MOTOREN_TESTMODELL", "")
 if not QUELLE or not os.path.exists(QUELLE):
-    sys.exit("Testmodell fehlt: %s\n(Simulator-Abbild mit Vollbild-Widget Gas Engine ECU; Pfad in der Umgebungsvariable MOTOREN_TESTMODELL)" % QUELLE)
+    sys.exit("Testmodell fehlt: %s\n(gesicherter Simulator-Stand mit Vollbild-Widget Gas Engine ECU; Pfad in der Umgebungsvariable MOTOREN_TESTMODELL, siehe test/LIESMICH.md)" % QUELLE)
 shutil.copy(QUELLE, modell)   # Arbeitskopie, das Original bleibt unverändert
 plan = {"skripte": [[os.path.join(REPO, "src", ordner), ordner]], "modell": modell, "ersetze": [], "schritte": [],
-        "abbild": os.environ.get("ABBILD") == "1"}
+        "abbild": os.environ.get("ABBILD") or None}
 # Lua-Studio: Ordner mit Studio-Dateien als SCRIPTS:/studio/ mitgeben (Umgebungsvariable STUDIO_ORDNER)
 if os.environ.get("STUDIO_ORDNER"):
     plan["skripte"].append([os.environ["STUDIO_ORDNER"], "studio"])

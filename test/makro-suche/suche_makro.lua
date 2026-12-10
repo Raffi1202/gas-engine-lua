@@ -1,5 +1,5 @@
 -- Simulator-Makro: automatische Sensorzuordnung auf echter Firmware (Ethos 26.2) mit per Lua angelegten Sensoren.
--- Läuft über test/suche_ablauf.json (simulator.cjs); beide Widgets liegen unter scripts/gas_ecu und scripts/gas_carb.
+-- Läuft über test/suche_ablauf.json (test/simulator/sim.cjs); beide Widgets liegen unter scripts/gas_ecu und scripts/gas_carb.
 -- Gleiche AppID auf zwei Physical IDs (Fall c) mischt der Simulator zu einem Sensor; dieser Fall steht in suche_test.lua.
 local aus, fehler = {}, 0
 local function melde(t) aus[#aus + 1] = t end
@@ -65,6 +65,21 @@ pruefe("Vergaser Durchfluss = Gas Suite 0x0D50", app(w.cfg.fluss) == 0x0D50)
 pruefe("(a) Vergaser Bat1 Spannung = 0x0B00", app(w.cfg.bat1V) == 0x0B00)
 pruefe("(e) Vergaser Kraftstoff nicht zugewiesen", app(w.cfg.impulse) == -1)
 
+-- (i) Empfang VFR zuerst auf echter Firmware: erst nur RSSI (0xF101), später VFR (0xF010) -> Statusleiste wechselt auf VFR
+do
+  neu(0xF101, 0x18)
+  local cfgs = { gas_ecu = { zylAnz = 2 }, gas_carb = { zylAnz = 2 } }
+  for _, o in ipairs({ "gas_ecu", "gas_carb" }) do
+    suche(o, cfgs[o])
+    pruefe("(i) " .. o .. " nur RSSI: Statusleiste RSSI, Merker an", app(cfgs[o].rssi) == 0xF101 and cfgs[o].rssiAuto == true)
+  end
+  neu(0xF010, 0x18)
+  for _, o in ipairs({ "gas_ecu", "gas_carb" }) do
+    suche(o, cfgs[o])
+    pruefe("(i) " .. o .. " VFR erscheint: Statusleiste VFR, Merker aus", app(cfgs[o].rssi) == 0xF010 and cfgs[o].rssiAuto == false)
+  end
+end
+
 -- (g) auf 100 Sensoren auffüllen (Temp.-1-Instanzen auf verschiedenen Physical IDs)
 local i = 0
 while #(system.getSources(CATEGORY_TELEMETRY_SENSOR) or {}) < 100 and i < 200 do
@@ -78,5 +93,5 @@ w, n = suche("gas_carb")
 pruefe("(g) Vergaser bei " .. #liste .. " Sensoren: Drehzahl Gas Suite", app(w.cfg.rpm) == 0x0D20)
 
 melde(fehler == 0 and "SIMTEST: kein Fehler" or ("SIMTEST: " .. fehler .. " Fehler"))
-print(table.concat(aus, "\n"))
-return table.concat(aus, "\n")
+for _, z in ipairs(aus) do print(z) end   -- zeilenweise: ein langer print wird abgeschnitten
+return "ok"

@@ -1,10 +1,11 @@
 -- Design Hell/Dunkel (ab ECU 1.15.0 / Carb 0.15.0), ohne Simulator.
 -- Aufruf aus dem Projektordner:
---   /opt/homebrew/opt/lua@5.4/bin/lua test/design_test.lua <felder.lua der Vorversion ECU> <felder.lua der Vorversion Carb>
+--   /opt/homebrew/opt/lua@5.4/bin/lua test/design_test.lua [<felder.lua der Vorversion ECU> <felder.lua der Vorversion Carb>]
 -- Der Widget-Speicher wird nachgebildet wie Ethos ihn liest: nach Reihenfolge der Aufrufe, nicht nach Namen.
 -- 1. Update: Die Vorversion schreibt Widget-Speicher (alle Quellen belegt, Studio-Wahl) und Einstellungsdatei
 --    (alle Zahlen, Ja/Nein, Auswahlen geändert); die neue Version liest beides: alle Werte gleich, «Design» = Wie Funke.
 -- 2. Rundlauf: «Design» Hell und Dunkel werden geschrieben und wieder gelesen.
+local vorversion = dofile("test/vorversion.lua")   -- vor den Attrappen laden
 local fehler, faelle = 0, 0
 local function pruefe(name, ok)
   faelle = faelle + 1
@@ -33,10 +34,12 @@ storage = {
 local function neuerSpeicher() SP, LP = {}, 0 end
 local function zumLesen() LP = 0 end
 local function quelle(n) return { value = function() return n end, name = "Q" .. n } end
+-- Vorversion (Tag im Git-Verlauf; ohne Argument holt der Test sie selbst, vollen Clone mit Tags vorausgesetzt)
+local VORVERSION = { gas_ecu = "gas-ecu-v1.14.0", gas_carb = "gas-carb-v0.14.0" }
 for i, d in ipairs({ "gas_ecu", "gas_carb" }) do
   DATEI = {}
   neuerSpeicher()
-  local alt, neu = dofile(arg[i]), dofile("src/" .. d .. "/felder.lua")
+  local alt, neu = dofile(vorversion(arg[i], VORVERSION[d], d)), dofile("src/" .. d .. "/felder.lua")
   -- 1. Vorversion schreibt
   local wa = { tk = { verbr = 77.5 }, ue = {}, schlepps = {}, nSchlepp = 0, wahl = "1:Test" }
   wa.cfg = alt.standard()

@@ -1,10 +1,11 @@
 -- «Gas umkehren» (ab ECU 1.13.1 / Carb 0.13.1), ohne Simulator.
 -- Aufruf aus dem Projektordner:
---   /opt/homebrew/opt/lua@5.4/bin/lua test/gas_umkehr_test.lua <felder.lua der Vorversion ECU> <felder.lua der Vorversion Carb>
+--   /opt/homebrew/opt/lua@5.4/bin/lua test/gas_umkehr_test.lua [<felder.lua der Vorversion ECU> <felder.lua der Vorversion Carb>]
 -- 1. Update: Die Vorversion schreibt die Einstellungsdatei (alle Zahlen, Ja/Nein, Auswahlen geändert), die neue Version
 --    liest sie: alle Werte gleich, «Gas umkehren» aus.
 -- 2. Rundlauf: «Gas umkehren» an wird geschrieben und wieder gelesen.
 -- Die Rechnung selbst (Kanal unten = 100 % bei «an») prüft der Simulatorlauf, siehe test/LIESMICH.md.
+local vorversion = dofile("test/vorversion.lua")   -- vor den Attrappen laden
 local fehler, faelle = 0, 0
 local function pruefe(name, ok)
   faelle = faelle + 1
@@ -26,9 +27,11 @@ end
 model = { path = function() return "DEMO/test.bin" end, name = function() return "TEST" end }
 storage = nil
 local function lade(p) return dofile(p) end
+-- Vorversion (Tag im Git-Verlauf; ohne Argument holt der Test sie selbst, vollen Clone mit Tags vorausgesetzt)
+local VORVERSION = { gas_ecu = "gas-ecu-v1.13.1^", gas_carb = "gas-carb-v0.13.1^" }
 for i, d in ipairs({ "gas_ecu", "gas_carb" }) do
   DATEI = {}
-  local alt, neu = lade(arg[i]), lade("src/" .. d .. "/felder.lua")
+  local alt, neu = lade(vorversion(arg[i], VORVERSION[d], d)), lade("src/" .. d .. "/felder.lua")
   -- 1. Vorversion schreibt: jeden Wert vom Werkwert weg verändern
   local wa = { tk = { verbr = 123.4 }, ue = {}, schlepps = {}, nSchlepp = 0 }
   wa.cfg = alt.standard()
