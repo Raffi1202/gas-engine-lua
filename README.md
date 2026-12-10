@@ -56,7 +56,7 @@ again, see [Wiki › Installation](wiki/en/Installation.md#upgrading-from-motore
 
 ## Reception (VFR first)
 
-**Reception rule:** the search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. If the search has entered RSSI and a VFR sensor appears later, the widget switches to VFR by itself (on the automatic search and on «Search»). A source you chose by hand in the menu stays. The alarm limits apply to the displayed value (VFR in %).
+**Reception rule:** the search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. On first setup and on «Search» the widget takes VFR instead of an RSSI set by the search; during operation the source never changes. A source you chose by hand in the menu stays. The alarm limits apply to the displayed value (VFR in %).
 Fuel pressure is not assigned by the search (no sensor with a known ID); choose it by hand.
 
 ## Documentation

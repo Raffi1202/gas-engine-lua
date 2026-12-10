@@ -13,10 +13,10 @@
 3. Close the menu. The widget briefly shows «n sensors newly assigned».
 4. If several sensors match a field, the top of the menu shows «Several sensors match, please check:». Check these fields and choose by hand if needed.
 
-The search recognises sensors by their FrSky ID (application ID) and by known names. A deleted sensor («---») counts as empty and is filled again.
+The search recognises sensors by their FrSky ID (application ID) and by known names. If a sensor is deleted («---»), the widget empties the matching field (telemetry sensors only, not switches or channels); «Search» fills it again, because the search only fills empty fields. Losing telemetry in flight never empties a field.
 
 ## Reception
-**Reception rule:** the search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. If the search has entered RSSI and a VFR sensor appears later, the widget switches to VFR by itself (on the automatic search and on «Search»). A source you chose by hand in the menu stays. The alarm limits apply to the displayed value (VFR in %).
+**Reception rule:** the search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. On first setup and on «Search» the widget takes VFR instead of an RSSI set by the search; during operation the source never changes. A source you chose by hand in the menu stays. The alarm limits apply to the displayed value (VFR in %).
 
 ## By hand
 - **Engine switch (3 positions)** with «Position off (kill)» and «Position choke»: off → ignition starts a flight, ignition → off asks «Flight finished?».

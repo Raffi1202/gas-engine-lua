@@ -14,6 +14,7 @@
 | Keine Ansagen | «Ansagen» an? Stumm-Schalter aus? Lautstärke? Ordner `audio/` mitkopiert? |
 | Ein Alarm kommt bei Motor aus nicht | «Alarm auch bei Motor aus» ist für diesen Wert ausgeschaltet (Menü oder Lua-Studio). |
 | Kein Flug in der Liste | Motorschalter nicht zugewiesen oder «Stellung Aus» falsch. |
+| Feld zeigt «---» oder einen Strich, nachdem Sensoren gelöscht oder neu gesucht wurden | Das Lua leert Felder, deren Sensor gelöscht ist (Telemetrieverlust leert nichts). Im Menü bei «Sensoren automatisch suchen» auf «Suchen» drücken: die Suche füllt die leeren Felder wieder. |
 | Kleiner roter Fehlertext unten links | Ein Skriptfehler. Bildschirmfoto machen und mit dem Log (FrSky Suite › Debug-Log) als GitHub-Issue melden. |
 
 ## Lua-Speicher («too much RAM»)

@@ -13,10 +13,10 @@
 3. Menü schliessen. Das Widget zeigt kurz «n Sensoren neu zugewiesen».
 4. Passen mehrere Sensoren auf ein Feld, steht oben im Menü «Mehrere Sensoren passen, bitte prüfen:». Diese Felder prüfen und bei Bedarf von Hand wählen.
 
-Die Suche erkennt Sensoren an ihrer FrSky-ID (Application-ID) und an bekannten Namen. Ein gelöschter Sensor («---») gilt als leer und wird neu gefüllt.
+Die Suche erkennt Sensoren an ihrer FrSky-ID (Application-ID) und an bekannten Namen. Wird ein Sensor gelöscht («---»), leert das Lua das zugehörige Feld (Telemetriesensoren, nicht Schalter oder Kanäle); «Suchen» füllt es wieder, denn die Suche füllt nur leere Felder. Ein Telemetrieverlust im Flug leert nie ein Feld.
 
 ## Empfang
-**Empfangsregel:** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB. Hat die Suche RSSI eingetragen und erscheint später VFR, wechselt das Widget selbst auf VFR (bei der automatischen Suche und bei «Suchen»). Von Hand im Menü gewählte Quellen bleiben. Die Alarmgrenzen gelten für den angezeigten Wert (VFR in %).
+**Empfangsregel:** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB. Beim Einrichten und bei «Suchen» nimmt das Lua VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Von Hand im Menü gewählte Quellen bleiben. Die Alarmgrenzen gelten für den angezeigten Wert (VFR in %).
 
 ## Von Hand
 - **Motorschalter (3 Stufen)** mit «Stellung Aus (Kill)» und «Stellung Choke»: Aus → Zündung beginnt einen Flug, Zündung → Aus fragt «Flug beendet?».

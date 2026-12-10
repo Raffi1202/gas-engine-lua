@@ -54,7 +54,7 @@ SD-Karte. Beim Aktualisieren bleiben Einstellungen, Tank, Flüge und Zuweisungen
 
 ## Empfang (VFR zuerst)
 
-**Empfangsregel:** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB. Hat die Suche RSSI eingetragen und erscheint später VFR, wechselt das Widget selbst auf VFR (bei der automatischen Suche und bei «Suchen»). Von Hand im Menü gewählte Quellen bleiben. Die Alarmgrenzen gelten für den angezeigten Wert (VFR in %).
+**Empfangsregel:** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB. Beim Einrichten und bei «Suchen» nimmt das Lua VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Von Hand im Menü gewählte Quellen bleiben. Die Alarmgrenzen gelten für den angezeigten Wert (VFR in %).
 Der Kraftstoffdruck wird von der Suche nicht zugewiesen (kein Sensor mit bekannter ID); von Hand wählen.
 
 ## Anleitungen

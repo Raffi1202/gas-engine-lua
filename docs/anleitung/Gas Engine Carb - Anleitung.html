@@ -65,7 +65,7 @@
 <li>Passen für ein Feld mehrere Sensoren, steht oben «Mehrere Sensoren passen, bitte prüfen:», darunter das Feld, die Anzahl und welcher Sensor gewählt ist. Prüfe diese Felder in ihrer Gruppe und wähle bei Bedarf von Hand.</li>
 <li>Weise von Hand zu, was die Suche nicht kennt: <b>Motorschalter (3 Stufen)</b>, <b>Gas (Kanal)</b>, <b>Stumm (Schalter)</b> und die zwei Schalter der Statusleiste.</li>
 <li>Stelle <b>Anzahl Zylinder</b>, <b>Tankinhalt</b> und bei jedem Akku <b>Rolle</b>, <b>Zellen</b> und <b>Art</b> ein.</li>
-</ol><p>Die Sensoren erkennt die Suche an ihrer FrSky-Kennung (Application ID) und an bekannten Namen. Ein gelöschter Sensor («---») gilt als leer und wird neu gefüllt.</p>
+</ol><p>Die Sensoren erkennt die Suche an ihrer FrSky-Kennung (Application ID) und an bekannten Namen. Wird ein Sensor gelöscht («---»), leert das Lua das zugehörige Feld; «Suchen» füllt es wieder (die Suche füllt nur leere Felder).</p>
 <h2 class='neu'>5 Die Anzeige</h2>
 <p>Drei Seiten. Weiter mit Wischen nach links oder Drehrad nach rechts, zurück mit Wischen nach rechts oder Drehrad nach links. Der erste Drehrad-Schritt nach dem Laden wählt in Ethos das Widget aus.</p>
 <h3>Seite 1 Motor</h3>
@@ -141,7 +141,7 @@
 <tr><td>Höhe</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Höhe für die Fussleiste und die Flugliste.</td></tr>
 <tr><td>Steigen</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Steigen für die Fussleiste und die Flugliste.</td></tr>
 <tr><td>Geschwindigkeit</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Geschwindigkeit für die Fussleiste.</td></tr>
-<tr><td>Empfang VFR (Statusleiste)</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Empfangswert oben in der Statusleiste. Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Angezeigt wird VFR in %, ohne VFR RSSI in dB. Hat die Suche RSSI eingetragen und erscheint später VFR, wechselt das Widget selbst auf VFR; von Hand gewählte Quellen bleiben.</td></tr>
+<tr><td>Empfang VFR (Statusleiste)</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Empfangswert oben in der Statusleiste. Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Angezeigt wird VFR in %, ohne VFR RSSI in dB. Beim Einrichten und bei «Suchen» nimmt das Lua VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Von Hand gewählte Quellen bleiben.</td></tr>
 </table>
 <h3>Akkus (Zellen- oder Spannungssensor)</h3>
 <table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>
