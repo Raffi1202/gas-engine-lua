@@ -1162,6 +1162,40 @@ local function kopfWerte(w)
   Z.roh[w.modell] = true                           -- Modellname nie übersetzen
 end
 
+-- Gelöschter Telemetriesensor: Ethos liefert für eine gemerkte Quelle name() == "---", appId() == nil und value() == 0
+-- (gemessen im Simulator 26.2.0, auch wenn später ein gleichnamiger Sensor neu angelegt wird). Fehlt nur das Signal,
+-- bleibt der Name erhalten. Geprüft werden nur Telemetrie-Felder (Schalter, Geber und Kanäle nicht), ein Feld je Aufruf.
+local TELE_FELDER = { "cht1", "cht2", "cht3", "cht4", "cht5", "rpm", "druck", "ecuV", "impulse", "fluss", "hoehe", "vario",
+  "speed", "rssi", "lipo1", "lipo2", "lipo3", "bat1V", "bat1A", "bat2V", "bat2A", "rbState", "rbChState", "rbK1", "rbK2",
+  "rbK3", "rbK4", "rbK5", "rbK6", "rbK7", "rbK8", "rxBatt", "rx1R24", "rx1R900", "rx1Vfr", "rx2R24", "rx2R900", "rx2Vfr" }
+local function sensorGeloescht(q)
+  local ok, nm = pcall(q.name, q)
+  if not ok or type(nm) ~= "string" or not nm:match("^%-+$") then return false end
+  local okA, id = pcall(q.appId, q)
+  return not (okA and type(id) == "number")
+end
+-- Prüft ein gespeichertes Telemetrie-Feld; ist der Sensor gelöscht, wird das Feld leer (und gespeichert).
+-- Verlust des Signals leert nie ein Feld: dann bleibt der Name der Quelle erhalten.
+function K.pruefeGeloescht(w)
+  local c, n = w.cfg, #TELE_FELDER
+  for _ = 1, n do
+    local i = (w.geloeschtI or 0) % n + 1
+    w.geloeschtI = i
+    local f = TELE_FELDER[i]
+    local q = c[f]
+    if q ~= nil then
+      if sensorGeloescht(q) then
+        c[f] = nil
+        if f == "rssi" then c.rssiAuto = false end
+        w.dateiOffen = true
+        if model and model.dirty then pcall(model.dirty) end
+        print(NAME_LOG .. ": Sensor gelöscht, Feld leer: " .. f)
+      end
+      return
+    end
+  end
+end
+
 function K.wecke(w)
   local now = os.clock()
   if w.tS == nil then
@@ -1225,6 +1259,10 @@ function K.wecke(w)
       -- einmal nach dem Lesen: ungültige oder leere Quellen (z. B. «---» nach einem Update) neu suchen
       w.autoNach, w.suchArt = false, "nach"
       w.suchLaeuft = true
+    end
+    -- Gelöschte Telemetriesensoren: ein Feld je Aufruf prüfen (nicht während Suche oder Studio-Schritt)
+    if not w.suchLaeuft and w.suchZ == nil and (w.studioZ == nil or w.studioZ.fertig) then
+      pcall(K.pruefeGeloescht, w)
     end
     -- Lua-Studio: ein Schritt je Aufruf nach dem Modellwechsel; Änderungen aus dem Menü in .funke.lua
     if w.infoNeu and w.studioZ and w.studioZ.fertig and not w.suchLaeuft then

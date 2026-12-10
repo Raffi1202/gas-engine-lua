@@ -1,0 +1,3 @@
+{ "abbild": "test/simulator/grundstand-X18RS",
+  "skripte": [["src/gas_ecu", "gas_ecu"], ["src/gas_carb", "gas_carb"], ["test/makro-geloescht", "makro_geloescht"]],
+  "schritte": [ {"t": 1800, "tipp": [705, 390]}, {"t": 3500, "makro": "/scripts/makro_geloescht/geloescht_makro.lua"}, {"t": 20000, "ende": true} ] }
