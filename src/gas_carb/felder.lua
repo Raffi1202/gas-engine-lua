@@ -336,12 +336,14 @@ end
 -- Sinken, max. Durchfluss, Motorlaufzeit s, heissester Zylinder, tiefste Zelle, max. Drehzahl, tiefste ECU-Spannung
 M.SZUSATZ = { "sink", "fl", "t", "cht", "zel", "rpm", "ecu" }
 
-function M.lies(w)
-  local c = M.standard()
-  w.cfg = c
+-- nurDatei: ein neues Widget ohne Widget-Speicher (Ethos ruft dann kein read): nur Zahlen, Tank und Flüge aus der Datei
+-- des Modells übernehmen, vorhandene Quellen und Einstellungen bleiben (sonst überschriebe das Speichern die Datei).
+function M.lies(w, nurDatei)
+  local c
+  if nurDatei and type(w.cfg) == "table" then c = w.cfg else c = M.standard(); w.cfg = c end
   local gefunden = false
   -- Quellen aus dem Widget-Speicher
-  if storage and storage.read then
+  if storage and storage.read and not nurDatei then
     local function hol(name)
       local ok, v = pcall(storage.read, name)
       if ok then return v end

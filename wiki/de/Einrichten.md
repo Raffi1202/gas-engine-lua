@@ -9,14 +9,14 @@
 
 ## Sensoren
 1. Zuerst Ethos die Sensoren finden lassen: Modell › Telemetrie › **Sensoren suchen**.
-2. Widget antippen bzw. lange drücken (je nach Bildschirm) › **Widget konfigurieren** › **Suchen** neben «Sensoren automatisch suchen». Die Suche läuft einige Sekunden und füllt nur leere Felder.
+2. Widget antippen bzw. lange drücken (je nach Bildschirm; im Vollbild öffnet langes Drücken oder die lange ENTER-Taste das Ethos-Menü, dann DISP › Bildschirm › Widget-Fläche antippen) › **Widget konfigurieren** › **Suchen** neben «Sensoren automatisch suchen». Die Suche läuft einige Sekunden und füllt nur leere Felder.
 3. Menü schliessen. Das Widget zeigt kurz «n Sensoren neu zugewiesen».
 4. Passen mehrere Sensoren auf ein Feld, steht oben im Menü «Mehrere Sensoren passen, bitte prüfen:». Diese Felder prüfen und bei Bedarf von Hand wählen.
 
-Die Suche erkennt Sensoren an ihrer FrSky-ID (Application-ID) und an bekannten Namen. Wird ein Sensor gelöscht («---»), leert das Lua das zugehörige Feld (Telemetriesensoren, nicht Schalter oder Kanäle); «Suchen» füllt es wieder, denn die Suche füllt nur leere Felder. Ein Telemetrieverlust im Flug leert nie ein Feld.
+Die Suche erkennt Sensoren an ihrer FrSky-ID (Application-ID) und an bekannten Namen. Wird ein Sensor gelöscht («---»), leert das Lua das zugehörige Feld (Telemetriesensoren, nicht Schalter oder Kanäle); «Suchen» füllt es wieder, denn die Suche füllt nur leere Felder. Ein Telemetrieverlust im Flug leert nie ein Feld. Eine gelöschte Quelle gilt sofort als «kein Wert» (Strich), auch bevor das Feld geleert wird: keine Ansage, kein Alarm, kein «MOTOR AUS». Ein neues Widget auf einem Modell mit vorhandener Einstellungsdatei liest diese Datei und überschreibt sie nicht.
 
 ## Empfang
-**Empfangsregel:** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB. Beim Einrichten und bei «Suchen» nimmt das Lua VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Von Hand im Menü gewählte Quellen bleiben. Die Alarmgrenzen gelten für den angezeigten Wert (VFR in %).
+**Empfangsregel:** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB. Beim Einrichten und bei «Suchen» nimmt das Lua VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Von Hand im Menü gewählte Quellen bleiben (das Kopfleistenfeld «VFR» zeigt trotzdem VFR, sobald ein VFR-Sensor zugewiesen ist; das Feld «RSSI» zeigt die gewählte Quelle). Ein Empfangssensor mit der AppID 0xF010/0xF011 gilt immer als VFR (Anzeige «VFR … %»), auch wenn seine Einheit nicht «%» ist. VFR-Werte ausserhalb 0 bis 100 erscheinen als Strich. Die Alarmgrenzen gelten für den angezeigten Wert (VFR in %).
 
 ## Von Hand
 - **Motorschalter (3 Stufen)** mit «Stellung Aus (Kill)» und «Stellung Choke»: Aus → Zündung beginnt einen Flug, Zündung → Aus fragt «Flug beendet?».
@@ -29,7 +29,7 @@ Die Suche erkennt Sensoren an ihrer FrSky-ID (Application-ID) und an bekannten N
 ## Menügruppen
 Motor · Motor: Grenzwerte (0 = aus) · Motor: Skalen der Anzeige · Kraftstoff · Flug und Empfang · Akkus (Zellen- oder Spannungssensor) · Stromweiche (RB, falls vorhanden) · Empfänger · Schalter in der Statusleiste · Anzeige (Sprache) · Warnungen · Alarm auch bei Motor aus.
 
-Sensoren, Kanäle und Schalter speichert das Modell, alle übrigen Werte die Datei `daten/<Modellname>.txt` im Skriptordner. Jede Einstellung mit Standard und Bereich steht in Kapitel 8 der Anleitung.
+Sensoren, Kanäle und Schalter speichert das Modell, alle übrigen Werte die Datei `daten/<Modelldatei>.txt` im Skriptordner (benannt nach der Modelldatei, z. B. `daten/model01.txt`, nicht nach dem Modellnamen). Jede Einstellung mit Standard und Bereich steht in Kapitel 8 der Anleitung.
 
 ---
 [← Start](../Home.md) | [Zurück](Installation.md) | [Weiter →](Anzeige.md)

@@ -47,7 +47,7 @@ a Lua-Studio limit without a number keeps the factory limit; memory is freed on 
 2. Connect the radio by USB, choose **Ethos Suite** on the radio and open **FrSky Suite** on the computer.
 3. Suite › **Lua library** › **Install from local ZIP** › choose the ZIP (do not unzip it). Restart the radio.
 4. Model › **DISP** › new screen with layout **full screen** (the tile labelled «Full screen») › choose the widget.
-5. Tap the widget (short press) or long-press it, depending on the screen › **Configure widget** › **Search**. Then set engine switch, throttle channel, cylinders, tank and batteries.
+5. Tap the widget (short press) or long-press it, depending on the screen (on a full-screen layout a long press or long ENTER opens the Ethos menu instead: then DISP › Screen › tap the widget area) › **Configure widget** › **Search**. Then set engine switch, throttle channel, cylinders, tank and batteries.
 
 Without the Suite: copy the folder from the ZIP to `SD:/scripts/`. From the source code (repository): copy the folder `src/gas_ecu` (or `src/gas_carb`) to `SD:/scripts/gas_ecu` (or `scripts/gas_carb`) on the SD card, restart the radio and choose the widget in the screen setup. The X18RS with Ethos 26.2 loads scripts from the
 SD card only. Updating keeps settings, tank, flights and assignments.
@@ -97,9 +97,9 @@ everything works as before. What the widgets offer is described in
 1. Copy the file to `scripts/studio/` on the SD card or in the radio memory (`SCRIPTS:/studio/`, `SD:/scripts/studio/` and `RADIO:/scripts/studio/` are all searched).
 2. **One layout for all models:** save the Lua-Studio file as `Standard.gas_ecu.lua` / `Standard.gas_carb.lua`. Order: choice in the widget menu › file of the model (`<model>.gas_ecu.lua`) › `Standard` file › built-in display. The menu shows «Default (all models)»; changes made on the radio stay per model (`<model>.gas_ecu.funke.lua`). A model named «Standard» uses the file as its own model file.
 3. If the file name does not match the model name: widget menu › **Studio layout** › pick the file (place in brackets). «automatic (model name)» uses `<model>.gas_ecu.lua` / `<model>.gas_carb.lua`.
-3. Other window size (e.g. with top and bottom bar, 784 × 316, or a smaller radio): the widget scales the closest view and shows «Studio: view 800x480 adapted» for 5 s. Boxes too small for their type become numbers or are left out.
-4. A line at the bottom «Studio: file faulty (…)» or «Studio: no matching view» tells why the default display is shown. Export the file again from Lua-Studio.
-5. The info file `SCRIPTS:/studio/<model>.<lua>.info.json` shows `studioQuelle`, `studioWahl`, `ansichtGenutzt`, `angepasst` and `hinweis`; Lua-Studio reads it.
+4. Other window size (e.g. with top and bottom bar, 784 × 316, or a smaller radio): the widget scales the closest view and shows «Studio: view 800x480 adapted» for 5 s. Boxes too small for their type become numbers or are left out.
+5. A line at the bottom «Studio: file faulty (…)» or «Studio: no matching view» tells why the default display is shown. Export the file again from Lua-Studio.
+6. The info file `SCRIPTS:/studio/<model>.<lua>.info.json` shows `studioQuelle`, `studioWahl`, `ansichtGenutzt`, `angepasst` and `hinweis`; Lua-Studio reads it.
 
 ## Tests
 

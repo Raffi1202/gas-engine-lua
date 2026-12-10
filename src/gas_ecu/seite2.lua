@@ -169,12 +169,14 @@ local function empfang(w, L, Z, x0, y0, b, h)
         if c[p .. band[1]] then
           local wert = v[p .. band[1]]
           local f = farbe(wert)
-          Z.text(L, x, ym - 14 * s, band[2], 13, C.dim, LEFT, feld - 8 * s)
-          local tb = Z.breite(L, "100 dB", 20)
+          local istV0 = w.vfrFeld and w.vfrFeld[p .. band[1]]
+          Z.text(L, x, ym - 14 * s, istV0 and "VFR" or band[2], 13, C.dim, LEFT, feld - 8 * s)
+          local istV = w.vfrFeld and w.vfrFeld[p .. band[1]]       -- Quelle mit AppID VFR: «VFR … %», auch wenn die Einheit dB ist
+          local tb = Z.breite(L, istV and "100 %" or "100 dB", 20)
           local bw = feld - tb - 14 * s            -- Platz für «100 dB», sonst überlappt der Text den Balken
           Z.feld(x, ym + 1 * s, bw, 14 * s, 3 * s, C.grau, C.leer)
           if wert then Z.rechteck(x + 2, ym + 1 * s + 2, (bw - 4) * min(1, max(0, wert / 100)), 14 * s - 4, f) end
-          Z.wert(L, x + feld - 8 * s, ym + 8 * s, wert and (Z.zahl(wert, 0) .. " " .. (w.eh.rssi ~= "%" and w.eh.rssi or "dB")), 20, f, RIGHT, tb + 4 * s)
+          Z.wert(L, x + feld - 8 * s, ym + 8 * s, wert and (Z.zahl(wert, 0) .. " " .. (istV and "%" or (w.eh.rssi ~= "%" and w.eh.rssi or "dB"))), 20, f, RIGHT, tb + 4 * s)
         end
         x = x + feld
       end

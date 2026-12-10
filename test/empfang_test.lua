@@ -85,6 +85,15 @@ for _, o in ipairs({ "gas_ecu", "gas_carb" }) do
     pruefe(o, "Wahl von Hand löscht den Merker", wm.cfg.rssiAuto == false and wm.cfg.rssi == r24)
   end
 
+  -- Menüzeile mit Kennung: zu lang (X18RS deckt das Auswahlfeld ab ca. 31 Zeichen ab), darum entfällt die Klammer der Bezeichnung
+  zeilen = {}
+  local wl = { cfg = F.standard(), uebers = nil, sp = 1 }
+  wl.cfg.rssi = vfr
+  dofile(dir .. "menue.lua")(wl, F, function() end, function() end, function() end, function() end)
+  local zl
+  for _, z in ipairs(zeilen) do if z:find("Empfang VFR", 1, true) then zl = z end end
+  pruefe(o, "Menüzeile «Empfang VFR» mit Kennung bleibt unter 32 Zeichen: " .. tostring(zl), zl ~= nil and #zl <= 31 and zl:find("%[") ~= nil)
+
   -- 3. Anzeige
   lcd = setmetatable({}, { __index = function() return function() return 0 end end })
   ZK = dofile(dir .. "zeichnen.lua")
@@ -137,6 +146,17 @@ for _, o in ipairs({ "gas_ecu", "gas_carb" }) do
   w2s.cfg = { rx1R24 = r24 }; w2s.v.rx1Vfr = nil
   okS, eS = pcall(S2.zeichne, w2s, L, Z)
   pruefe(o, "Seite 2 ohne VFR: «80 dB» " .. tostring(not okS and eS or ""), okS and hat("80 dB") and not hat("VFR 9"))
+  -- VFR erkennt man an der AppID: VFR-Sensor mit Einheit dB im Feld «RSSI 2,4 GHz» wird als «VFR 55 %» gezeigt
+  Z = stift()
+  local vfrDb = quelle(0xF010, 55); vfrDb.stringUnit = function() return "dB" end
+  w2s.cfg = { rx1R24 = vfrDb }; w2s.v.rx1R24 = 55; w2s.vfrFeld = { rx1R24 = true }
+  okS, eS = pcall(S2.zeichne, w2s, L, Z)
+  pruefe(o, "Seite 2: VFR-AppID im RSSI-Feld: Beschriftung VFR und «55 %» statt «55 dB» " .. tostring(not okS and eS or ""), okS and hat("55 %") and hat("VFR") and not hat("dB"))
+  -- Ungültiger VFR-Wert (-1): Kopfleiste zeigt Strich, nicht «-1 %»
+  Z = stift()
+  local wn = sicht("VFR", nil, "%", nil); wn.cfg.kf1, wn.cfg.kf2, wn.cfg.kf3 = 1, 0, 0
+  K.zeichne(wn, L, Z)
+  pruefe(o, "Kopfleiste VFR ohne gültigen Wert: Strich, nicht «-1 %»", hat("--") and not hat("-1") and not hat("%"))
   local Zk = ZK
   pruefe(o, "Z.empfang: «VFR 97 %» und «RSSI 80 dB»", Zk.empfang("VFR", 97, "%") == "VFR 97 %" and Zk.empfang("RSSI", 80, "dB") == "RSSI 80 dB")
 end

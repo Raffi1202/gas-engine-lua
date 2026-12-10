@@ -82,7 +82,14 @@ return function(w, F, fertig, suche, zurueck, waehlen)
     for _, f in ipairs(g[2]) do
       if not f.still and (not f.versteckt or c[f[1]] ~= nil) then   -- versteckt nur, solange nicht belegt
       local name, art = f[1], f[2]
-      local line = form.addLine(T(f[3]) .. (art == "q" and kennung(c[name]) or ""), panel)
+      local bez, kn = T(f[3]), (art == "q" and kennung(c[name]) or "")
+      -- Zu lange Zeile (X18RS: ab rund 31 Zeichen deckt das Auswahlfeld den Rest): erst die Klammer der Bezeichnung weglassen,
+      -- damit die Kennung [Phys.-ID/AppID] sichtbar bleibt
+      if kn ~= "" and (utf8.len(bez) or #bez) + #kn > 31 then
+        local kurz = bez:match("^(.-)%s*%b()$")
+        if kurz and kurz ~= "" then bez = kurz end
+      end
+      local line = form.addLine(bez .. kn, panel)
       local function get() return c[name] end
       if f.alle then   -- «alle»: an, wenn jeder Haken der Gruppe an ist; setzt alle Haken der Gruppe
         get = function() for _, h in ipairs(g[2]) do if h.studio and c[h[1]] == false then return false end end return true end

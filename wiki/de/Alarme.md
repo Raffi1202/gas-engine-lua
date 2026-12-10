@@ -4,7 +4,7 @@
 
 > **Stabile Version:** Gas Engine ECU 1.17.0 / Carb 0.17.0.
 
-Jeder überwachte Wert hat **zwei Schwellen**: **Warnung** (orange, Ansage) und **Alarm** (rot, Ansage und, wenn eingeschaltet, Vibration). Die Ansage wiederholt sich alle «Wiederholung alle» Sekunden (Standard 30 s), solange der Zustand dauert, und hört auf, sobald der Wert wieder gut ist. Der Stumm-Schalter schaltet alle Ansagen stumm; die Farben bleiben. Eine 0 schaltet eine Grenze aus.
+Jeder überwachte Wert hat **zwei Schwellen**: **Warnung** (orange, Ansage) und **Alarm** (rot, Ansage und, wenn eingeschaltet, Vibration). Die Ansage wiederholt sich alle «Wiederholung alle» Sekunden (Standard 30 s), solange der Zustand dauert, und hört auf, sobald der Wert wieder gut ist (die Meldung steht danach noch 3 s auf der Anzeige, aber ohne Ansage und Vibration). Ohne Drehzahlwert (Quelle fehlt oder gelöscht) kommt nie «MOTOR AUS». Bei mehreren gleichzeitigen Meldungen erscheint die Meldezeile in der gewählten Sprache. Zahlen sagt Ethos in der Sprache des Senders an (Einschränkung von `system.playNumber`), der Text in der Sprache des Widgets. Der Stumm-Schalter schaltet alle Ansagen stumm; die Farben bleiben. Eine 0 schaltet eine Grenze aus.
 
 ## Meldungen, die immer kommen
 Diese schaltet weder der Motorschalter noch «Alarm auch bei Motor aus» stumm:

@@ -8,7 +8,7 @@
 
 **Geht es ohne Berührung?** Ja, das Drehrad blättert die Seiten. Rückfragen, VOLLGETANKT und die Flugliste brauchen in dieser Version Berührung.
 
-**Wo sind meine Einstellungen?** Sensoren, Kanäle und Schalter im Modell; alle übrigen Werte in `daten/<Modellname>.txt` im Skriptordner. Sie bleiben beim Aktualisieren erhalten.
+**Wo sind meine Einstellungen?** Sensoren, Kanäle und Schalter im Modell; alle übrigen Werte in `daten/<Modelldatei>.txt` im Skriptordner (benannt nach der Modelldatei, z. B. `model01.txt`). Sie bleiben beim Aktualisieren erhalten.
 
 **Welche Sprache?** Einstellung «Sprache / Language»: wie Sender, Deutsch oder English. Anzeige, Menü und Ansagen folgen ihr.
 

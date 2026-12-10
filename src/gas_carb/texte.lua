@@ -141,9 +141,27 @@ for _, m in ipairs(MUSTER) do
 end
 
 local cache, n = {}, 0
+local uebersetze
+-- Meldezeile mit mehreren Meldungen («A  |  B»): jede Meldung einzeln übersetzen, dann wieder zusammensetzen
+local TRENN = "  |  "
 -- Übersetzt einen Text der Anzeige ins Englische.
-return function(t)
+uebersetze = function(t)
   if type(t) ~= "string" or t == "" then return t end
+  if t:find(TRENN, 1, true) then
+    local r = cache[t]
+    if r then return r end
+    local teile, pos = {}, 1
+    while true do
+      local a, b = t:find(TRENN, pos, true)
+      teile[#teile + 1] = uebersetze(t:sub(pos, (a or #t + 1) - 1))
+      if not a then break end
+      pos = b + 1
+    end
+    r = table.concat(teile, TRENN)
+    if n > 300 then cache, n = {}, 0 end
+    cache[t], n = r, n + 1
+    return r
+  end
   if not t:find("%a") then return t end   -- nur Zahlen und Zeichen (z. B. «128°»): nichts zu übersetzen, Cache bleibt frei
   -- Zahl mit kurzer Einheit («88.00 V», «62:05», «+1.2 m/s»): nichts zu übersetzen; spart beim ersten Bild und bei
   -- wechselnden Werten Muster und Wortsuche (Befehlsgrenze, ab 1.17.0). Längere Wörter («6850 U/min») gehen weiter unten.
@@ -174,3 +192,4 @@ return function(t)
   cache[t], n = r, n + 1
   return r
 end
+return uebersetze

@@ -47,6 +47,14 @@ local function gut(v)
   return v
 end
 
+-- Gelöschte Quelle: Ethos 26.2 liefert für eine gemerkte, danach gelöschte Quelle name() == "---" und value() == 0.
+-- Der Wert 0 zählt deshalb nur, wenn die Quelle nicht «---» heisst (Namensprüfung nur bei Wert 0, das ist billig).
+-- So gilt eine gelöschte Quelle sofort als «kein Wert», auch bevor die gedrosselte Prüfung das Feld leert.
+local function geloescht(q)
+  local ok, nm = pcall(q.name, q)
+  return ok and type(nm) == "string" and nm:match("^%-+$") ~= nil
+end
+
 -- Wert einer Quelle als Zahl, sonst nil. Fehler der Quelle werden geschluckt.
 local function zahl(q, opt)
   if q == nil then return nil end
@@ -55,7 +63,9 @@ local function zahl(q, opt)
   -- (gemessen, Simulator 26.1.2), q:value({ options = OPTION_… }) den gewünschten Wert.
   if opt ~= nil then ok, v = pcall(q.value, q, { options = opt }) else ok, v = pcall(q.value, q) end
   if not ok then return nil end
-  return gut(v)
+  v = gut(v)
+  if v == 0 and geloescht(q) then return nil end
+  return v
 end
 
 -- Rohwert einer Quelle (Zahl oder Text), nil ohne Quelle oder bei Fehler.
@@ -64,7 +74,9 @@ local function roh(q)
   local ok, v = pcall(q.value, q)
   if not ok then return nil end
   if type(v) == "string" then return v end
-  return gut(v)
+  v = gut(v)
+  if v == 0 and geloescht(q) then return nil end
+  return v
 end
 
 -- Fehler der Stromweiche aus Empfänger- und Kanalzustand. Text: alles ausser «OK» ist ein Fehler, nur einzelne
@@ -98,6 +110,15 @@ local function bereich(q)
   lo, hi = ok1 and gut(lo), ok2 and gut(hi)
   if lo and hi and hi > lo then return lo, hi end
   return nil
+end
+
+-- Empfang in Prozent (VFR): nur 0 bis 100 sind Werte, alles andere (z. B. -1) gilt als «kein Wert» (Strich).
+-- k = Feldname; ein VFR-Feld ist ein Vfr-Feld der Empfänger oder ein Feld, dessen Quelle die AppID 0xF010/0xF011 hat
+-- (w.vfrFeld, gesetzt in liesEinheiten).
+local function vfrWert(w, k, x)
+  if x == nil then return nil end
+  if (x < 0 or x > 100) and (k:sub(-3) == "Vfr" or (w.vfrFeld and w.vfrFeld[k])) then return nil end
+  return x
 end
 
 -- Stellung einer Quelle in Prozent ihres Bereichs (Kanal, Geber).
@@ -473,7 +494,7 @@ local function liesSchnell(w, now, dt)
     v.zuend = st ~= g.swAus
     v.choke = st == g.swChoke and st ~= g.swAus
   end
-  v.hoehe, v.vario, v.speed, v.rssi = zahl(c.hoehe), zahl(c.vario), zahl(c.speed), zahl(c.rssi)
+  v.hoehe, v.vario, v.speed, v.rssi = zahl(c.hoehe), zahl(c.vario), zahl(c.speed), vfrWert(w, "rssi", zahl(c.rssi))
 
   if v.tele then
     for _, k in ipairs({ "cht1", "cht2", "cht3", "cht4", "cht5", "rpm", "hoehe" }) do
@@ -489,12 +510,13 @@ local function liesSchnell(w, now, dt)
     w.motorAus = false
   elseif w.lauf and not laeuft then
     -- Motor steht, obwohl der Schalter auf Ein steht: Alarm (erst nach der Startsperre)
-    if v.tele and v.zuend == true and (now - w.laufSeit) >= g.sperre then w.motorAus = true end
+    -- Ohne Drehzahlwert (Quelle fehlt oder gelöscht) lässt sich «Motor steht» nicht feststellen: kein «MOTOR AUS»
+    if v.tele and v.rpm ~= nil and v.zuend == true and (now - w.laufSeit) >= g.sperre then w.motorAus = true end
     sichern(w)
   end
   w.lauf = laeuft
   if laeuft then w.laufSumme = w.laufSumme + dt end
-  if w.motorAus and (laeuft or v.zuend ~= true) then w.motorAus = false end
+  if w.motorAus and (laeuft or v.zuend ~= true or v.rpm == nil) then w.motorAus = false end
 end
 
 -- Akku lesen. S = Zellenzahl aus dem Menü (0 = automatisch). Ein echter Zellensensor (FLVS) liefert die Zellen
@@ -559,8 +581,12 @@ local function liesLangsam(w)
       if x > rb.spitze then rb.spitze = x end
     end
   end
-  v.rx1R24, v.rx1R900, v.rx1Vfr = zahl(c.rx1R24), zahl(c.rx1R900), zahl(c.rx1Vfr)
-  v.rx2R24, v.rx2R900, v.rx2Vfr = zahl(c.rx2R24), zahl(c.rx2R900), zahl(c.rx2Vfr)
+  for i = 1, 2 do
+    for _, b in ipairs({ "R24", "R900", "Vfr" }) do
+      local k = "rx" .. i .. b
+      v[k] = vfrWert(w, k, zahl(c[k]))
+    end
+  end
   v.winde = aktiv(c.winde, c.windeInv)
   v.bremse = aktiv(c.bremse, c.bremseInv)
   local stumm = aktiv(c.stumm) == true
@@ -582,7 +608,11 @@ local function liesEinheiten(w)
   local c, eh, dz = w.cfg, w.eh, w.dz
   eh.druck, eh.hoehe, eh.vario, eh.speed = einheit(c.druck), einheit(c.hoehe), einheit(c.vario), einheit(c.speed)
   -- Empfang: Ist die Quelle VFR (0xF010 / 0xF011), gilt «VFR» in %, sonst «RSSI» in dB (nie «%» für RSSI)
-  w.rssiArt = istVfr(c.rssi) and "VFR" or "RSSI"
+  local vf = w.vfrFeld or {}
+  w.vfrFeld = vf
+  vf.rssi = istVfr(c.rssi)                               -- VFR erkennt man an der AppID, nicht an der Einheit
+  for i = 1, 2 do vf["rx" .. i .. "R24"], vf["rx" .. i .. "R900"] = istVfr(c["rx" .. i .. "R24"]), istVfr(c["rx" .. i .. "R900"]) end
+  w.rssiArt = vf.rssi and "VFR" or "RSSI"
   local eRssi = einheit(c.rssi)
   eh.rssi = w.rssiArt == "VFR" and "%" or ((eRssi ~= "" and eRssi ~= "%") and eRssi or "dB")
   dz.druck, dz.ecuV, dz.vario = stellen(c.druck, 1), stellen(c.ecuV, 1), stellen(c.vario, 1)
@@ -828,7 +858,7 @@ local function warnungen(w, now)
       local q = stu.q[k]
       if q and not k:find("^lua:") then
         local ok, x = pcall(q.value, q)
-        if ok and type(x) == "number" and x == x then
+        if ok and type(x) == "number" and x == x and not (x == 0 and geloescht(q)) then
           if k:find("^kanal:") then x = x / 10.24 end
           local a = stu.st.werte[k]
           if a then x = x * a.faktor + a.versatz end
@@ -885,7 +915,8 @@ local function ansagen(w, now)
   local wahl = nil
   for i = 1, w.nAktiv do
     local m = w.aktiv[i]
-    if (m.tAns == nil or now - m.tAns >= w.g.pause) and (wahl == nil or m.stufe > wahl.stufe) and not still(w, m) then wahl = m end
+    -- m.weg ~= nil: die Ursache ist weg, die Meldung läuft nur noch 3 s auf der Anzeige nach: kein Ton, keine Vibration
+    if m.weg == nil and (m.tAns == nil or now - m.tAns >= w.g.pause) and (wahl == nil or m.stufe > wahl.stufe) and not still(w, m) then wahl = m end
   end
   if wahl == nil then return end
   wahl.tAns, w.tAnsage = now, now
@@ -893,7 +924,11 @@ local function ansagen(w, now)
   if c.ansage and system.playFile and wahl.wav then
     pcall(system.playFile, AUDIO[w.sp or 1] .. wahl.wav .. ".wav")
     if c.zahl and wahl.wert and wahl.einh and system.playNumber then
-      pcall(system.playNumber, wahl.wert, wahl.einh, wahl.dez or 0)
+      -- Auf die angesagten Stellen runden (Ethos schneidet ab: 3,3999 V würde «3,39» gesagt); das winzige Plus
+      -- verhindert, dass ein gerundeter Wert wie 3,4 durch die Gleitkommadarstellung wieder darunter fällt
+      local m = 10 ^ (wahl.dez or 0)
+      local x = floor(wahl.wert * m + 0.5) / m + 0.001 / m
+      pcall(system.playNumber, x, wahl.einh, wahl.dez or 0)
     end
   end
   if c.vibration and wahl.stufe == 2 and not wahl.keinVib and system.playHaptic then pcall(system.playHaptic, "- . -") end
@@ -1207,6 +1242,17 @@ function K.wecke(w)
     if dt > 1 or dt < 0 then dt = DT_SCHNELL end      -- nach einer Pause nichts nachrechnen
     -- Datei schreiben in zwei eigenen Aufrufen (Befehlsgrenze): 1. felder.lua laden und Verzeichnis bauen,
     -- 2. schreiben. Diese Aufrufe machen sonst nichts (ein ausgelassener schneller Durchgang von 0,1 s schadet nicht).
+    if not w.gelesen and not w.dateiVersucht then
+      -- Neues Widget ohne Widget-Speicher (Ethos ruft kein read): die vorhandene Datei dieses Modells zuerst lesen,
+      -- sonst überschreibt das erste Speichern sie mit Werkwerten. Eigener Aufruf (Befehlsgrenze).
+      w.dateiVersucht = true
+      local ok, F = pcall(lade, "felder.lua")
+      if ok then
+        local ok2, da = pcall(F.lies, w, true)
+        if ok2 and da then grenzen(w) end
+      end
+      return
+    end
     if w.listeRoh then                 -- Flüge in Häppchen zerlegen, nie zusammen mit Schreiben (Befehlsgrenze)
       local ok, F = pcall(lade, "felder.lua")
       if ok then pcall(F.flugHappen, w, FLUG_HAPPEN) else w.listeRoh = nil end

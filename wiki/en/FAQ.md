@@ -8,7 +8,7 @@
 
 **Can I use it without touch?** Yes, the rotary encoder changes pages. Questions, REFUELLED and the flight list need touch in this version.
 
-**Where are my settings?** Sensors, channels and switches in the model; all other values in `daten/<model name>.txt` in the script folder. They stay when you update.
+**Where are my settings?** Sensors, channels and switches in the model; all other values in `daten/<model file>.txt` in the script folder (named after the model file, e.g. `model01.txt`). They stay when you update.
 
 **Which language?** Setting «Sprache / Language»: as radio, Deutsch or English. Display, menu and announcements follow it.
 

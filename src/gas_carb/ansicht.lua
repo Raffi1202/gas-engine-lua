@@ -65,8 +65,12 @@ function A.wert(w, k)
     end
     -- Empfang: VFR in %, ohne VFR RSSI in dB (die Einheit der Liste gilt nur für VFR)
     if s == "rssi" then einh = (w.rssiArt == "VFR") and "%" or ((w.eh and w.eh.rssi ~= "" and w.eh.rssi ~= "%") and w.eh.rssi or "dB")
-    elseif s == "rx1_rssi" then einh = w.v.rx1Vfr and "%" or "dB"
-    elseif s == "rx2_rssi" then einh = w.v.rx2Vfr and "%" or "dB" end
+    elseif s == "rx1_rssi" then
+      local vf = w.vfrFeld or {}
+      einh = (w.v.rx1Vfr or (w.v.rx1R24 and vf.rx1R24) or (w.v.rx1R900 and vf.rx1R900)) and "%" or "dB"
+    elseif s == "rx2_rssi" then
+      local vf = w.vfrFeld or {}
+      einh = (w.v.rx2Vfr or (w.v.rx2R24 and vf.rx2R24) or (w.v.rx2R900 and vf.rx2R900)) and "%" or "dB" end
   elseif art == "sensor" or art == "kanal" then
     local q = st.q[k]
     if q then
@@ -77,6 +81,7 @@ function A.wert(w, k)
         local okE, e = pcall(q.stringUnit, q); if okE and type(e) == "string" then einh = e end
         local okD, dz = pcall(q.decimals, q); if okD and type(dz) == "number" then stellen = dz end
         local okN, n = pcall(q.name, q); if okN and type(n) == "string" then name = n end
+        if roh == 0 and name == "---" then roh = nil end                -- gelöschter Sensor: kein Wert
       else
         einh, stellen, name = "%", 0, "CH" .. s
       end
