@@ -80,7 +80,7 @@ return function(w, F, fertig, suche, zurueck, waehlen)
     local panel = form.addExpansionPanel(T(g[1]))
     pcall(panel.open, panel, false)
     for _, f in ipairs(g[2]) do
-      if not f.versteckt or c[f[1]] ~= nil then   -- versteckt nur, solange nicht belegt
+      if not f.still and (not f.versteckt or c[f[1]] ~= nil) then   -- versteckt nur, solange nicht belegt
       local name, art = f[1], f[2]
       local line = form.addLine(T(f[3]) .. (art == "q" and kennung(c[name]) or ""), panel)
       local function get() return c[name] end
@@ -94,6 +94,7 @@ return function(w, F, fertig, suche, zurueck, waehlen)
         end
         if art == "q" and leer(v) then v = nil end
         c[name] = v
+        if name == "rssi" then c.rssiAuto = false end   -- von Hand gewählt: die Suche ersetzt die Quelle nie mehr
         -- Akkuart gewechselt: Grenzen dieses Akkus auf die Werte der Art setzen
         if f.art and F.ART_GRENZE and F.ART_GRENZE[v] then
           c["z" .. f.art .. "Warn"], c["z" .. f.art .. "Alarm"] = F.ART_GRENZE[v][1], F.ART_GRENZE[v][2]

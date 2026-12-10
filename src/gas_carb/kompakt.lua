@@ -23,7 +23,7 @@ local function leiste(w, L, Z, sb)
   Z.text(L, x, sb / 2, zt, 22, C.text, LEFT)
   x = x + Z.breite(L, zt, 22) + 12 * s
   -- Empfang rechts
-  local rt = v.rssi and ((L.klein and "" or "Empfang ") .. Z.zahl(v.rssi, 0) .. " " .. (w.eh.rssi or "")) or nil
+  local rt = v.rssi and Z.empfang(w.rssiArt or "RSSI", v.rssi, w.eh.rssi) or nil
   local rb = 0
   if rt then
     rb = Z.breite(L, rt, 16)

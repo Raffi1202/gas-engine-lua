@@ -238,6 +238,11 @@ function Z.zahl(x, dez)
   return t
 end
 
+-- Empfang als Text: «VFR 97 %» oder «RSSI 80 dB» (art «VFR» oder «RSSI», eh = Einheit)
+function Z.empfang(art, x, eh)
+  return art .. " " .. Z.zahl(x, 0) .. " " .. (eh or "")
+end
+
 -- Ganze Zahl, ab 10 000 deutsch mit Tausender-Hochkomma: 12500 -> 12'500, 6850 -> 6850.
 function Z.tausend(x)
   if x == nil then return "--" end

@@ -265,7 +265,7 @@ local function einstellung(z, k, v, quelle)
   local st, F = z.st, z.F
   if z.idx == nil then
     z.idx = {}
-    for _, g in ipairs(F.gruppen) do for _, f in ipairs(g[2]) do if f[2] ~= "q" and not f.studio and not f.alle then z.idx[snake(f[1])] = f end end end
+    for _, g in ipairs(F.gruppen) do for _, f in ipairs(g[2]) do if f[2] ~= "q" and not f.studio and not f.alle and not f.still then z.idx[snake(f[1])] = f end end end
   end
   local f = type(k) == "string" and z.idx[k]
   if not f then return end                    -- unbekannte Schlüssel ohne Hinweis überlesen

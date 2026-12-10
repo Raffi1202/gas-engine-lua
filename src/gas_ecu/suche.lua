@@ -78,12 +78,13 @@ return function(w)
     if not (system.getSources and CATEGORY_TELEMETRY_SENSOR) then return 0 end
     local ok, liste = pcall(system.getSources, CATEGORY_TELEMETRY_SENSOR)
     if not ok or type(liste) ~= "table" then return 0 end
-    w.suchZ = { liste = liste, i = 1, kand = {}, ohne = {}, schritt = 1, n = 0, belegt = {}, hinweise = {}, rssiLeer = leer(c.rssi) }
+    w.suchZ = { liste = liste, i = 1, kand = {}, ohne = {}, schritt = 1, n = 0, belegt = {}, hinweise = {} }
     return nil
   end
   local function setze(feld, q)
     if leer(c[feld]) and not z.belegt[feld] then
       c[feld] = q
+      if feld == "rssi" then c.rssiAuto = true end   -- RSSI von der Suche: später durch VFR ersetzbar
       z.belegt[feld] = true
       z.n = z.n + 1
       return true
@@ -215,10 +216,15 @@ return function(w)
   end
   z.i = bis + 1
   if z.i <= #z.ohne then return nil end
-  -- Ende. Empfang in der Statusleiste: ohne eigenen Sensor den 2,4-GHz-Wert von Empfänger 1 nehmen
-  -- Empfang VFR zuerst: war die Statusleiste vor der Suche leer, gilt VFR von Empfänger 1 statt RSSI
-  if z.rssiLeer and c.rx1Vfr ~= nil then c.rssi = c.rx1Vfr end
-  if leer(c.rssi) and c.rx1R24 ~= nil then setze("rssi", c.rx1R24) end
+  -- Ende. Empfang in der Statusleiste: VFR (0xF010, sonst 0xF011) zuerst, sonst RSSI.
+  -- Hat die Suche RSSI eingetragen (Merker rssiAuto, gespeichert), ersetzt sie es durch VFR, sobald ein VFR-Sensor da ist.
+  -- Von Hand gewählte Quellen bleiben (das Menü löscht den Merker).
+  local vfr = (not leer(c.rx1Vfr) and c.rx1Vfr) or (not leer(c.rx2Vfr) and c.rx2Vfr) or nil
+  if vfr and (c.rssiAuto or leer(c.rssi)) then
+    if c.rssi ~= vfr and not z.belegt.rssi then z.n = z.n + 1 end
+    c.rssi, c.rssiAuto = vfr, false
+  end
+  if leer(c.rssi) and not leer(c.rx1R24) then setze("rssi", c.rx1R24) end
   for _, h in ipairs(z.hinweise) do print(NAME .. ": " .. h[1] .. ": " .. h[2] .. " Sensoren passen, gewählt: " .. h[3]) end
   if #z.hinweise > 0 then w.suchHinweise = z.hinweise end
   w.suchZ = nil

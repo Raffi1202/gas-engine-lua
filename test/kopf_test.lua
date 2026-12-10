@@ -1,12 +1,13 @@
 -- Kopfleiste wählbar (ab ECU 1.17.0 / Carb 0.17.0), Update-Test ohne Simulator.
 -- Aufruf aus dem Projektordner:
---   /opt/homebrew/opt/lua@5.4/bin/lua test/kopf_test.lua <felder.lua der Vorversion ECU> <felder.lua der Vorversion Carb>
+--   /opt/homebrew/opt/lua@5.4/bin/lua test/kopf_test.lua [<felder.lua der Vorversion ECU> <felder.lua der Vorversion Carb>]
 -- Vorversion: gas-ecu-v1.16.1 / gas-carb-v0.16.1. Der Widget-Speicher wird nachgebildet wie Ethos ihn liest: nach
 -- Reihenfolge der Aufrufe, nicht nach Namen.
 -- 1. Update: Die Vorversion schreibt Widget-Speicher und Datei, jede Einstellung ungleich Werk; die neue Version liest:
 --    nichts verloren, Kopfleiste kp1..kp3 / kf1..kf3 auf Werk (Zustand · Motor | VFR · Flugzeit).
 -- 2. Rundlauf: Kopfleiste ungleich Werk schreiben und wieder lesen.
 -- 3. Rückweg: Die Vorversion liest, was die neue Version geschrieben hat: keine Quelle verloren.
+local vorversion = dofile("test/vorversion.lua")   -- vor den Attrappen laden
 local fehler, faelle = 0, 0
 local function pruefe(name, ok)
   faelle = faelle + 1
@@ -52,10 +53,12 @@ local function belege(F, cfg)
   return erwartet
 end
 
+-- Vorversion (Tag im Git-Verlauf; ohne Argument holt der Test sie selbst, vollen Clone mit Tags vorausgesetzt)
+local VORVERSION = { gas_ecu = "gas-ecu-v1.16.1", gas_carb = "gas-carb-v0.16.1" }
 for i, d in ipairs({ "gas_ecu", "gas_carb" }) do
   DATEI = {}
   neuerSpeicher()
-  local alt, neu = dofile(arg[i]), dofile("src/" .. d .. "/felder.lua")
+  local alt, neu = dofile(vorversion(arg[i], VORVERSION[d], d)), dofile("src/" .. d .. "/felder.lua")
   -- 1. Update
   local wa = { tk = { verbr = 77.5 }, ue = {}, schlepps = {}, nSchlepp = 0, wahl = "1:Test" }
   wa.cfg = alt.standard()
@@ -103,7 +106,8 @@ for i, d in ipairs({ "gas_ecu", "gas_carb" }) do
   end
   local hinten = true
   for j, k in ipairs(KOPF) do if neu.folge[#alt.folge + j] ~= k then hinten = false end end
-  pruefe(d .. " Kopfleiste hinten an der Speicherfolge", hinten and #neu.folge == #alt.folge + 6)
+  -- danach folgt höchstens der Merker «rssiAuto» (Empfang, Unveröffentlicht), sonst nichts
+  pruefe(d .. " Kopfleiste hinten an der Speicherfolge", hinten and (#neu.folge == #alt.folge + 6 or (#neu.folge == #alt.folge + 7 and neu.folge[#neu.folge] == "rssiAuto")))
   pruefe(d .. " FORMAT unverändert (keine Quelle)", neu.FORMAT == alt.FORMAT)
 end
 print(("kopf_test: %d Fälle, %d Fehler"):format(faelle, fehler))

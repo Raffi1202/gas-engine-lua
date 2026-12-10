@@ -32,11 +32,16 @@ M.status = nil
 local ZUSTAND_FARBE = { ok = "gruen", warnung = "orange", alarm = "rot" }
 local KURZ = { [1] = "VFR", [2] = "RSSI", [3] = "LQ", [4] = "RX", [7] = "", [10] = "#" }
 
--- Feldtext ohne Zeichen: Beschriftung (klein, Nebentext) und Wert; nil-Wert = Strich
+-- Feldtext ohne Zeichen: Wert und Beschriftung; nil-Wert = Strich.
+-- Empfang: Feld «VFR» zeigt VFR in %, ohne VFR-Sensor den Empfang der Statusleiste (RSSI in dB, oder VFR, wenn die
+-- Quelle VFR ist). Feld «RSSI» zeigt die Quelle der Statusleiste. Nie RSSI in %.
 local function feldText(w, code, punkt)
   local v = w.v
-  if code == 1 then return v.vfr and string.format("%.0f %%", v.vfr)
-  elseif code == 2 then return v.rssi and string.format("%.0f %%", v.rssi)
+  if code == 1 and v.vfr then return string.format("%.0f %%", v.vfr), "VFR"
+  elseif code == 1 or code == 2 then
+    local art = w.rssiArt or "RSSI"
+    if v.rssi == nil and code == 1 then return nil, "VFR" end
+    return v.rssi and string.format("%.0f %s", v.rssi, (w.eh and w.eh.rssi) or "dB"), art
   elseif code == 3 then return v.lq and string.format("%.0f %%", v.lq)
   elseif code == 4 then return v.rx and (string.format("%.1f", v.rx):gsub("%.", punkt and "." or ",") .. " V")
   elseif code == 7 then
@@ -136,12 +141,12 @@ function M.zeichne(w, L, Z)
       elseif code == 6 then
         x = balken(Z, L, v, x, mitte) - 14 * s
       else
-        local t = feldText(w, code, Z.punkt)
+        local t, kz = feldText(w, code, Z.punkt)
         local bw
         if t then bw = Z.text(L, x, mitte, t, 16, C.text, RIGHT, x - grenze)
         else bw = Z.strich(L, x, mitte, 16, C.grau, RIGHT) end
         x = x - bw
-        local k = KURZ[code]
+        local k = kz or KURZ[code]
         if k and k ~= "" then x = x - 4 * s - Z.text(L, x - 4 * s, mitte, k, 12, C.dim, RIGHT) end
         x = x - 16 * s
       end

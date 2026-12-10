@@ -147,25 +147,37 @@ local function empfang(w, L, Z, x0, y0, b, h)
     local ym = y0 + 40 * s + rh * (r - 0.5)
     Z.text(L, x0 + 14 * s, ym + 6 * s, "RX" .. i, 22, C.text, LEFT)
     local x = x0 + 70 * s
-    local vfrB = klein and 0 or 110 * s
-    local feld = (b - (x - x0) - vfrB - 10 * s) / 2
-    for _, band in ipairs({ { "R24", "2,4 GHz" }, { "R900", "900 MHz" } }) do
-      if c[p .. band[1]] then
-        local wert = v[p .. band[1]]
-        local f = C.gruen
-        if wert and g.rssiAlarm and wert < g.rssiAlarm then f = C.rot elseif wert and g.rssiWarn and wert < g.rssiWarn then f = C.orange end
-        if not (g.rssiWarn or g.rssiAlarm) then f = C.hblau end
-        Z.text(L, x, ym - 14 * s, band[2], 13, C.dim, LEFT)
-        local bw = feld - Z.breite(L, "100", 22) - 14 * s     -- Platz für drei Stellen, sonst überlappt «100» den Balken
-        Z.feld(x, ym + 1 * s, bw, 14 * s, 3 * s, C.grau, C.leer)
-        if wert then Z.rechteck(x + 2, ym + 1 * s + 2, (bw - 4) * min(1, max(0, wert / 100)), 14 * s - 4, f) end
-        Z.wert(L, x + feld - 8 * s, ym + 8 * s, wert and Z.zahl(wert, 0), 22, f, RIGHT)
-      end
-      x = x + feld
+    local function farbe(wert)           -- Grenzen gelten für den angezeigten Wert (VFR in %, sonst RSSI in dB)
+      if not (g.rssiWarn or g.rssiAlarm) then return C.hblau end
+      if wert and g.rssiAlarm and wert < g.rssiAlarm then return C.rot end
+      if wert and g.rssiWarn and wert < g.rssiWarn then return C.orange end
+      return C.gruen
     end
-    if not klein and c[p .. "Vfr"] then
-      local vf = v[p .. "Vfr"]
-      Z.wert(L, x0 + b - 12 * s, ym + 8 * s, vf and ("VFR " .. Z.zahl(vf, 0) .. " %"), 16, C.text, RIGHT, vfrB)
+    if c[p .. "Vfr"] then
+      -- VFR-Sensor da: VFR in %, kein RSSI
+      local wert = v[p .. "Vfr"]
+      local f = farbe(wert)
+      local tb = Z.breite(L, "VFR 100 %", 22) + 8 * s
+      local bw = b - (x - x0) - tb - 24 * s
+      Z.feld(x, ym - 7 * s, bw, 14 * s, 3 * s, C.grau, C.leer)
+      if wert then Z.rechteck(x + 2, ym - 7 * s + 2, (bw - 4) * min(1, max(0, wert / 100)), 14 * s - 4, f) end
+      Z.wert(L, x0 + b - 12 * s, ym + 2 * s, wert and Z.empfang("VFR", wert, "%"), 22, f, RIGHT, tb)
+    else
+      -- ohne VFR: RSSI je Band in dB
+      local feld = (b - (x - x0) - 10 * s) / 2
+      for _, band in ipairs({ { "R24", "RSSI 2,4 GHz" }, { "R900", "RSSI 900 MHz" } }) do
+        if c[p .. band[1]] then
+          local wert = v[p .. band[1]]
+          local f = farbe(wert)
+          Z.text(L, x, ym - 14 * s, band[2], 13, C.dim, LEFT, feld - 8 * s)
+          local tb = Z.breite(L, "100 dB", 20)
+          local bw = feld - tb - 14 * s            -- Platz für «100 dB», sonst überlappt der Text den Balken
+          Z.feld(x, ym + 1 * s, bw, 14 * s, 3 * s, C.grau, C.leer)
+          if wert then Z.rechteck(x + 2, ym + 1 * s + 2, (bw - 4) * min(1, max(0, wert / 100)), 14 * s - 4, f) end
+          Z.wert(L, x + feld - 8 * s, ym + 8 * s, wert and (Z.zahl(wert, 0) .. " " .. (w.eh.rssi ~= "%" and w.eh.rssi or "dB")), 20, f, RIGHT, tb + 4 * s)
+        end
+        x = x + feld
+      end
     end
   end
 end

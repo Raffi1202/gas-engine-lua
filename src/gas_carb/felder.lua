@@ -59,6 +59,7 @@ M.gruppen = {
     { "vario", "q", "Steigen" },
     { "speed", "q", "Geschwindigkeit" },
     { "rssi", "q", "Empfang VFR (Statusleiste)" },
+    { "rssiAuto", "b", "Empfang: von der Suche gesetzt", false, still = true },   -- Merker, nicht im Menü
   } },
   { "Akkus (Zellen- oder Spannungssensor)", {
     { "lipo1", "q", "Akku 1 Sensor" },
@@ -207,6 +208,8 @@ M.folge = {
   "design",
   -- ab ECU 1.17.0: Kopfleiste (Auswahl, Datei nach Namen; keine Quelle, FORMAT bleibt)
   "kp1", "kp2", "kp3", "kf1", "kf2", "kf3",
+  -- Unveröffentlicht: Merker «Empfang von der Suche gesetzt» (Ja/Nein, Datei nach Namen; keine Quelle, FORMAT bleibt)
+  "rssiAuto",
 }
 
 -- Feld zu einem Namen (Verzeichnis einmal aufbauen: Ethos begrenzt die Befehle je Aufruf).

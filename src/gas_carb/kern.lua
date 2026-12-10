@@ -319,7 +319,7 @@ local function menueTexte(w)
   if not g then w.menueTi = "ok"; return end
   mt[g[1]] = tr(g[1])
   for _, f in ipairs(g[2]) do
-    mt[f[3]] = tr(f[3])
+    if not f.still then mt[f[3]] = tr(f[3]) end
     if f[2] == "w" then for _, a in ipairs(f[5]) do mt[a[1]] = tr(a[1]) end end
   end
   w.menueTi = i
@@ -570,11 +570,21 @@ local function liesLangsam(w)
   w.stummAlt, v.stumm = stumm, stumm
 end
 
+-- VFR-Sensor: AppID 0xF010 (VFR) oder 0xF011 (RX VFR)
+local function istVfr(q)
+  if q == nil then return false end
+  local ok, id = pcall(q.appId, q)
+  return ok and (id == 0xF010 or id == 0xF011)
+end
+
 -- Einheiten und Kommastellen der Sensoren (alle 2 s).
 local function liesEinheiten(w)
   local c, eh, dz = w.cfg, w.eh, w.dz
-  eh.druck, eh.hoehe, eh.vario, eh.speed, eh.rssi = einheit(c.druck), einheit(c.hoehe), einheit(c.vario),
-    einheit(c.speed), einheit(c.rssi)
+  eh.druck, eh.hoehe, eh.vario, eh.speed = einheit(c.druck), einheit(c.hoehe), einheit(c.vario), einheit(c.speed)
+  -- Empfang: Ist die Quelle VFR (0xF010 / 0xF011), gilt «VFR» in %, sonst «RSSI» in dB (nie «%» für RSSI)
+  w.rssiArt = istVfr(c.rssi) and "VFR" or "RSSI"
+  local eRssi = einheit(c.rssi)
+  eh.rssi = w.rssiArt == "VFR" and "%" or ((eRssi ~= "" and eRssi ~= "%") and eRssi or "dB")
   dz.druck, dz.ecuV, dz.vario = stellen(c.druck, 1), stellen(c.ecuV, 1), stellen(c.vario, 1)
 end
 
@@ -1113,7 +1123,7 @@ local SEITENTEXTE = {
     "im Menü setzen", "Restzeit", "VOLLGETANKT", "Höhe", "Steigen", "Speed", "KEINE DATEN" },
   { "STROMWEICHE (KANALSTRÖME)", "STROMWEICHE", "Zellenzahl im Menü wählen", "Keine Akkus gewählt",
     "Keine Kanalströme gewählt", "Zustand FEHLER", "Zustand OK", "K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8",
-    "EMPFANG", "RX1", "RX2", "2,4 GHz", "900 MHz", "RXBATT", "ZÜNDAKKU", "AKKU 1", "AKKU 2", "AKKU 3" },
+    "EMPFANG", "RX1", "RX2", "RSSI 2,4 GHz", "RSSI 900 MHz", "RXBATT", "ZÜNDAKKU", "AKKU 1", "AKKU 2", "AKKU 3" },
   { "GESAMT", "Max Höhe", "Verbrauch gesamt", "Max Steigen", "Max Durchfluss", "Max Sinken", "Mittl. Durchfluss",
     "Max Zylinder", "Min Zelle", "Max Drehzahl", "Min ECU-Spannung", "FLÜGE", "antippen = Werte", "läuft",
     "Max- und Min-Werte und Flüge seit dem letzten Zurücksetzen", "ÜBERSICHT ZURÜCKSETZEN" },
