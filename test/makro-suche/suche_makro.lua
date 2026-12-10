@@ -6,9 +6,9 @@ local function melde(t) aus[#aus + 1] = t end
 local function pruefe(name, ok) if not ok then fehler = fehler + 1; melde("FEHLER " .. name) else melde("ok " .. name) end end
 
 local echt = loadfile
-local function suche(ordner, cfg)
+local function suche(ordner, cfg, art)   -- art: Suchart wie in kern.lua («auto», «nach», «menue»)
   loadfile = function(n) return echt("/scripts/" .. ordner .. "/" .. n) or echt("scripts/" .. ordner .. "/" .. n) end
-  local w = { cfg = cfg or { zylAnz = 2 } }
+  local w = { cfg = cfg or { zylAnz = 2 }, suchArt = art }
   -- in Schritten wie im Widget: je Aufruf ein Schritt, bis eine Zahl kommt
   local ok, n, k = true, nil, 0
   repeat
@@ -75,8 +75,10 @@ do
   end
   neu(0xF010, 0x18)
   for _, o in ipairs({ "gas_ecu", "gas_carb" }) do
-    suche(o, cfgs[o])
-    pruefe("(i) " .. o .. " VFR erscheint: Statusleiste VFR, Merker aus", app(cfgs[o].rssi) == 0xF010 and cfgs[o].rssiAuto == false)
+    suche(o, cfgs[o], "nach")
+    pruefe("(i) " .. o .. " Hintergrundsuche, VFR erscheint: Statusleiste bleibt RSSI", app(cfgs[o].rssi) == 0xF101 and cfgs[o].rssiAuto == true)
+    suche(o, cfgs[o], "menue")
+    pruefe("(i) " .. o .. " «Suchen», VFR erscheint: Statusleiste VFR, Merker aus", app(cfgs[o].rssi) == 0xF010 and cfgs[o].rssiAuto == false)
   end
 end
 

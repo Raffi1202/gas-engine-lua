@@ -15,10 +15,10 @@ end
 local liste = {}
 system = { getSources = function() return liste end }
 print = function() end   -- Protokollzeilen der Suche ausblenden
-local function suche(sensoren, cfg, sp)
+local function suche(sensoren, cfg, sp, art)   -- art: Suchart wie in kern.lua («auto», «nach», «menue»)
   liste = sensoren
   loadfile = function(n) return echtLoad(ordner .. "/" .. n) end
-  local w = { cfg = cfg or {}, sp = sp }
+  local w = { cfg = cfg or {}, sp = sp, suchArt = art }
   -- Die Suche läuft in Schritten: wie kern.lua je Aufruf suche.lua neu laden und einen Schritt machen, bis eine Zahl kommt.
   -- Je Aufruf werden die Lua-Befehle gezählt (Ethos bricht bei zu vielen ab: «Max instructions count reached»).
   local n, aufrufe = nil, 0
@@ -108,8 +108,21 @@ for _, o in ipairs({ "src/gas_ecu", "src/gas_carb" }) do
   -- von Hand gewählt (Merker aus) -> bleibt; 0xF010 vor 0xF011
   local w1 = suche({ r24 })
   pruefe("(i) Suche setzt RSSI und merkt es", ist(w1, "rssi", r24) and w1.cfg.rssiAuto == true)
-  local w2 = suche({ r24, vfr }, w1.cfg)
-  pruefe("(i) später VFR: ersetzt das gemerkte RSSI", ist(w2, "rssi", vfr) and w2.cfg.rssiAuto == false)
+  local w2 = suche({ r24, vfr }, w1.cfg, nil, "menue")
+  pruefe("(i) «Suchen», später VFR: ersetzt das gemerkte RSSI", ist(w2, "rssi", vfr) and w2.cfg.rssiAuto == false)
+  -- Im Betrieb wechselt die Quelle nie: Hintergrundsuche (einmal nach dem Lesen, bei jedem Modellladen) füllt nur leere Felder
+  local wn = suche({ r24, vfr }, { rssi = r24, rssiAuto = true }, nil, "nach")
+  pruefe("(i) Hintergrundsuche «nach»: RSSI mit Merker bleibt RSSI", ist(wn, "rssi", r24) and wn.cfg.rssiAuto == true and ist(wn, "rx1Vfr", vfr))
+  local wn2 = suche({ r24, vfr }, { rssi = r24, rssiAuto = true })
+  pruefe("(i) Suche ohne Art (Hintergrund): RSSI mit Merker bleibt RSSI", ist(wn2, "rssi", r24))
+  local wa = suche({ r24, vfr }, { rssi = r24, rssiAuto = true }, nil, "auto")
+  pruefe("(i) Ersteinrichtung «auto»: VFR statt RSSI", ist(wa, "rssi", vfr) and wa.cfg.rssiAuto == false)
+  local wl = suche({ r24, vfr }, nil, nil, "nach")
+  pruefe("(i) leere Statusleiste, Hintergrundsuche: füllt mit VFR", ist(wl, "rssi", vfr))
+  local wh2 = suche({ r24, vfr }, { rssi = r24, rssiAuto = false }, nil, "menue")
+  pruefe("(i) «Suchen»: von Hand gewähltes RSSI bleibt", ist(wh2, "rssi", r24))
+  local wf = suche({ r24, vfr }, { cht1 = r24 }, nil, "nach")
+  pruefe("(i) Hintergrundsuche ersetzt kein belegtes Feld (cht1)", ist(wf, "cht1", r24))
   pruefe("(i) RX1 behält RSSI 2,4 GHz und bekommt VFR", ist(w2, "rx1R24", r24) and ist(w2, "rx1Vfr", vfr))
   local w3 = suche({ r24, vfr }, { rssi = r24, rssiAuto = false })
   pruefe("(i) von Hand gewähltes RSSI bleibt trotz VFR", ist(w3, "rssi", r24) and w3.cfg.rssiAuto == false)
@@ -120,7 +133,7 @@ for _, o in ipairs({ "src/gas_ecu", "src/gas_carb" }) do
   pruefe("(i) 0xF010 vor 0xF011", ist(w5, "rssi", vfr) and ist(w5, "rx1Vfr", vfr) and ist(w5, "rx2Vfr", rvfr))
   local w6 = suche({ r24, vfr }, { rssi = r24 })
   pruefe("(i) altes Modell ohne Merker: RSSI bleibt", ist(w6, "rssi", r24))
-  local w7 = suche({ vfr, r24 }, { rssiAuto = true, rssi = r24 })
+  local w7 = suche({ vfr, r24 }, { rssiAuto = true, rssi = r24 }, nil, "menue")
   pruefe("(i) Merker an, VFR da: VFR, Merker aus, zählt als zugewiesen", ist(w7, "rssi", vfr) and w7.cfg.rssiAuto == false)
   pruefe("(g) Drehzahl: " .. (ecu and "0x0500" or "Gas Suite 0x0D20"), ist(w, "rpm", ecu and rpm or gas))
   pruefe("(g) nur 2 Zylinder belegt (Vorgabe 2 Zylinder)", w.cfg.cht1 ~= nil and w.cfg.cht2 ~= nil and w.cfg.cht3 == nil)

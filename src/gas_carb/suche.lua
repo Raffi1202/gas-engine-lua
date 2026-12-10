@@ -84,7 +84,7 @@ return function(w)
   local function setze(feld, q)
     if leer(c[feld]) and not z.belegt[feld] then
       c[feld] = q
-      if feld == "rssi" then c.rssiAuto = true end   -- RSSI von der Suche: später durch VFR ersetzbar
+      if feld == "rssi" then c.rssiAuto, z.rssiNeu = true, true end   -- RSSI von der Suche: bei Ersteinrichtung und «Suchen» durch VFR ersetzbar
       z.belegt[feld] = true
       z.n = z.n + 1
       return true
@@ -217,10 +217,13 @@ return function(w)
   z.i = bis + 1
   if z.i <= #z.ohne then return nil end
   -- Ende. Empfang in der Statusleiste: VFR (0xF010, sonst 0xF011) zuerst, sonst RSSI.
-  -- Hat die Suche RSSI eingetragen (Merker rssiAuto, gespeichert), ersetzt sie es durch VFR, sobald ein VFR-Sensor da ist.
+  -- Im Betrieb wechselt die Quelle nie: Ein von der Suche gesetztes RSSI (Merker rssiAuto, gespeichert) ersetzt die Suche
+  -- nur bei der Ersteinrichtung (Art «auto») und bei «Suchen» (Art «menue»), oder wenn sie das RSSI in diesem Lauf selbst
+  -- erst eingetragen hat. Die einmalige Suche nach dem Lesen («nach», bei jedem Modellladen) füllt nur leere Felder.
   -- Von Hand gewählte Quellen bleiben (das Menü löscht den Merker).
   local vfr = (not leer(c.rx1Vfr) and c.rx1Vfr) or (not leer(c.rx2Vfr) and c.rx2Vfr) or nil
-  if vfr and (c.rssiAuto or leer(c.rssi)) then
+  local art = w.suchArt
+  if vfr and (leer(c.rssi) or (c.rssiAuto and (art == "auto" or art == "menue" or z.rssiNeu))) then
     if c.rssi ~= vfr and not z.belegt.rssi then z.n = z.n + 1 end
     c.rssi, c.rssiAuto = vfr, false
   end
