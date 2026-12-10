@@ -78,7 +78,7 @@ return function(w)
     if not (system.getSources and CATEGORY_TELEMETRY_SENSOR) then return 0 end
     local ok, liste = pcall(system.getSources, CATEGORY_TELEMETRY_SENSOR)
     if not ok or type(liste) ~= "table" then return 0 end
-    w.suchZ = { liste = liste, i = 1, kand = {}, ohne = {}, schritt = 1, n = 0, belegt = {}, hinweise = {} }
+    w.suchZ = { liste = liste, i = 1, kand = {}, ohne = {}, schritt = 1, n = 0, belegt = {}, hinweise = {}, rssiLeer = leer(c.rssi) }
     return nil
   end
   local function setze(feld, q)
@@ -216,6 +216,8 @@ return function(w)
   z.i = bis + 1
   if z.i <= #z.ohne then return nil end
   -- Ende. Empfang in der Statusleiste: ohne eigenen Sensor den 2,4-GHz-Wert von Empfänger 1 nehmen
+  -- Empfang VFR zuerst: war die Statusleiste vor der Suche leer, gilt VFR von Empfänger 1 statt RSSI
+  if z.rssiLeer and c.rx1Vfr ~= nil then c.rssi = c.rx1Vfr end
   if leer(c.rssi) and c.rx1R24 ~= nil then setze("rssi", c.rx1R24) end
   for _, h in ipairs(z.hinweise) do print(NAME .. ": " .. h[1] .. ": " .. h[2] .. " Sensoren passen, gewählt: " .. h[3]) end
   if #z.hinweise > 0 then w.suchHinweise = z.hinweise end

@@ -780,6 +780,8 @@ local function warnungen(w, now)
     local r24, r900 = v["rx" .. i .. "R24"], v["rx" .. i .. "R900"]
     local r = r24
     if r900 and (r == nil or r900 < r) then r = r900 end
+    local vf = v["rx" .. i .. "Vfr"]                 -- VFR zuerst: mit VFR-Sensor gelten die Grenzen für VFR
+    if vf then r = vf end
     local al = d and g.rssiAlarm and r and r < g.rssiAlarm
     melde(w, now, "rxA" .. i, 2, al, "RX" .. i .. " SCHWACH", "rx" .. i .. "_schwach")
     melde(w, now, "rxW" .. i, 1, d and not al and g.rssiWarn and r and r < g.rssiWarn, "RX" .. i .. " SCHWACH",

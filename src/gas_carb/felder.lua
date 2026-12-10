@@ -58,7 +58,7 @@ M.gruppen = {
     { "hoehe", "q", "Höhe" },
     { "vario", "q", "Steigen" },
     { "speed", "q", "Geschwindigkeit" },
-    { "rssi", "q", "Empfang (Statusleiste)" },
+    { "rssi", "q", "Empfang VFR (Statusleiste)" },
   } },
   { "Akkus (Zellen- oder Spannungssensor)", {
     { "lipo1", "q", "Akku 1 Sensor" },
@@ -110,8 +110,8 @@ M.gruppen = {
     { "rx2R900", "q", "RX2 RSSI 900 MHz" },
     { "rx2Vfr", "q", "RX2 VFR" },
     { "rxBatt", "q", "Empfängerspannung (RxBatt)" },
-    { "rssiWarn", "z", "RSSI Warnung unter", 0, 0, 100, 0 },
-    { "rssiAlarm", "z", "RSSI Alarm unter", 0, 0, 100, 0 },
+    { "rssiWarn", "z", "Empfang Warnung unter", 0, 0, 100, 0 },
+    { "rssiAlarm", "z", "Empfang Alarm unter", 0, 0, 100, 0 },
   } },
   { "Motor: Grenzwerte (0 = aus)", {
     { "laeuftAb", "z", "Motor läuft ab", 0, 0, 5000, 0, " U/min", 50 },

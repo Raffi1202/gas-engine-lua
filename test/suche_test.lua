@@ -95,6 +95,15 @@ for _, o in ipairs({ "src/gas_ecu", "src/gas_carb" }) do
   w = suche(viele, { zylAnz = 2 })
   pruefe("(g) RSSI in Statusleiste und RX1", ist(w, "rssi", f101) and ist(w, "rx1R24", f101))
   pruefe("(g) Zellensensor auf Akku 1", ist(w, "lipo1", zz))
+  -- (h) Empfang VFR zuerst: mit VFR 0xF010 steht VFR in der Statusleiste, RSSI bleibt bei RX1 2.4; ohne VFR RSSI;
+  -- eine von Hand gesetzte Statusleiste bleibt
+  local vfr, r24 = sensor(0xF010, 0x1A, "VFR 2.4G", 99), sensor(0xF101, 0x18, "RSSI 2.4G", 80)
+  local wh = suche({ r24, vfr })
+  pruefe("(h) VFR in der Statusleiste", ist(wh, "rssi", vfr) and ist(wh, "rx1Vfr", vfr) and ist(wh, "rx1R24", r24))
+  wh = suche({ r24 })
+  pruefe("(h) ohne VFR: RSSI in der Statusleiste", ist(wh, "rssi", r24))
+  wh = suche({ r24, vfr }, { rssi = r24 })
+  pruefe("(h) gesetzte Statusleiste bleibt", ist(wh, "rssi", r24))
   pruefe("(g) Drehzahl: " .. (ecu and "0x0500" or "Gas Suite 0x0D20"), ist(w, "rpm", ecu and rpm or gas))
   pruefe("(g) nur 2 Zylinder belegt (Vorgabe 2 Zylinder)", w.cfg.cht1 ~= nil and w.cfg.cht2 ~= nil and w.cfg.cht3 == nil)
   -- Von Hand gesetzte Felder bleiben
