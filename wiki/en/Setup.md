@@ -3,22 +3,26 @@
 # Setup
 
 ## Screen
-1. Select the model, press **DISP** and add a new screen with the layout **full screen**.
+1. Select the model, press **DISP** and add a new screen with the layout **full screen** (the tile labelled «Full screen»; the single unlabelled area shows Ethos' own top and bottom bar and so the compact view).
 2. Tap the empty area and choose **Gas Engine ECU** or **Gas Engine Carb**. Without sensors there are dashes everywhere, which is correct.
 3. In the layout with top and bottom bar (one widget) the widget shows a **compact view** by itself. In an even smaller area it shows «full screen only».
 
 ## Sensors
 1. Let Ethos find the sensors first: Model › Telemetry › **Discover sensors**.
-2. Long-press the widget › **Configure widget** › **Search** next to «Find sensors automatically». The search runs a few seconds and only fills empty fields.
+2. Tap the widget (short press) or long-press it, depending on the screen › **Configure widget** › **Search** next to «Find sensors automatically». The search runs a few seconds and only fills empty fields.
 3. Close the menu. The widget briefly shows «n sensors newly assigned».
 4. If several sensors match a field, the top of the menu shows «Several sensors match, please check:». Check these fields and choose by hand if needed.
 
 The search recognises sensors by their FrSky ID (application ID) and by known names. A deleted sensor («---») counts as empty and is filled again.
 
+## Reception
+**Reception rule:** the search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. If the search has entered RSSI and a VFR sensor appears later, the widget switches to VFR by itself (on the automatic search and on «Search»). A source you chose by hand in the menu stays. The alarm limits apply to the displayed value (VFR in %).
+
 ## By hand
 - **Engine switch (3 positions)** with «Position off (kill)» and «Position choke»: off → ignition starts a flight, ignition → off asks «Flight finished?».
 - **Throttle (channel)**, **Mute (switch)** and the two status bar switches (name max. 12 characters, «reverse» if the pill lights the wrong way round).
 - **Reverse throttle** (directly below «Throttle (channel)»): switch on if you fly throttle reverse (full throttle = stick back). Off by default.
+- **Fuel pressure** (ECU only): the search never assigns it (no sensor with a known ID), choose the sensor by hand.
 - **Number of cylinders**, **Tank capacity**, **ml per pulse** of the flow sensor (0.100 ml for the FrSky flow meter).
 - For each battery: **role** (receiver, ignition, starter, ECU, battery), **cells** (needed for a plain voltage sensor) and **type** (LiPo, LiFe, NiMH; changing it sets the two cell limits).
 

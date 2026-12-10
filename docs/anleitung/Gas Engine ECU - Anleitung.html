@@ -53,13 +53,13 @@
 </ol><div class='kasten'>Die X18RS mit Ethos 26.2 lädt Skripte nur von der SD-Karte. Liegt der Ordner im internen Speicher (RADIO), erscheint das Widget nicht in der Auswahl.</div>
 <h2>3 Bildschirm einrichten</h2><ol>
 <li>Wähle das Modell, in dem du das Widget willst.</li>
-<li>Drücke die Taste <b>DISP</b> und lege einen neuen Bildschirm an. Wähle das Layout <b>Vollbild</b> (ein Widget über den ganzen Bildschirm, ohne Titel).</li>
+<li>Drücke die Taste <b>DISP</b> und lege einen neuen Bildschirm an. Wähle das Layout <b>Vollbild</b> (die Kachel mit der Beschriftung «Full screen»: ein Widget über den ganzen Bildschirm, ohne Titel; die einzelne unbeschriftete Fläche zeigt Ethos' eigene Kopf- und Fussleiste und damit die Kompaktansicht).</li>
 <li>Tippe auf das leere Feld und wähle <b>Gas Engine ECU</b>.</li>
 <li>Du siehst jetzt Seite 1. Ohne Sensoren stehen überall Striche, das ist richtig.</li>
 </ol><div class='kasten blau'>Kompaktansicht: Wählst du statt «Vollbild» das Layout mit Kopf- und Fussleiste (ein Widget), zeigt das Widget von selbst eine kompakte Seite (Kapitel 5). In einem noch kleineren Feld steht «nur im Vollbild».</div>
 <h2>4 Sensoren zuweisen</h2><ol>
 <li>Lass im Modell zuerst Ethos die Sensoren finden: Modell › Telemetrie › <b>Sensoren suchen</b>.</li>
-<li>Halte auf dem Widget lange gedrückt und wähle <b>Widget konfigurieren</b>.</li>
+<li>Tippe auf das Widget oder halte es lange gedrückt (je nach Bildschirm) und wähle <b>Widget konfigurieren</b>.</li>
 <li>Drücke oben bei <b>Sensoren automatisch suchen</b> auf <b>Suchen</b>. Die Suche läuft einige Sekunden in Schritten und füllt nur leere Felder.</li>
 <li>Schliesse das Menü. Nach einigen Sekunden zeigt das Widget kurz «n Sensoren neu zugewiesen». Öffne das Menü danach wieder.</li>
 <li>Passen für ein Feld mehrere Sensoren, steht oben «Mehrere Sensoren passen, bitte prüfen:», darunter das Feld, die Anzahl und welcher Sensor gewählt ist. Prüfe diese Felder in ihrer Gruppe und wähle bei Bedarf von Hand.</li>
@@ -93,7 +93,7 @@
 <p><b>Alarm auch bei Motor aus.</b> Steht der Motorschalter auf Aus, kommen alle Warnungen und Alarme weiter (Werkeinstellung). In der Menügruppe <b>Alarm auch bei Motor aus</b> kannst du je Grenzwert den Haken entfernen; der Schalter <b>alle</b> setzt alle Haken auf einmal. Ohne Haken schweigen bei Motorschalter Aus nur Ton, Ansage und Vibration dieses Werts; die Anzeige bleibt orange bzw. rot. Steht der Schalter wieder auf Zündung, kommt die Ansage wieder. Ohne zugewiesenen Motorschalter wirkt die Einstellung nicht. <b>MOTOR AUS</b>, <b>STROMWEICHE FEHLER</b>, <b>TELEMETRIE WEG</b> und <b>CHOKE AUS!</b> kommen immer.</p>
 <h2>7 Bedienen</h2>
 <table><tr><td style='width:22%'><b>Flug starten</b></td><td>Motorschalter von Aus auf Zündung. Ein pausierter Flug läuft weiter («Flug geht weiter»).</td></tr><tr><td style='width:22%'><b>Flug beenden</b></td><td>Motorschalter auf Aus. Rückfrage «Flug beendet?»: <b>JA, BEENDET</b> speichert den Flug, <b>NEIN, NUR PAUSE</b> lässt ihn offen.</td></tr><tr><td style='width:22%'><b>Vollgetankt</b></td><td>Knopf <b>VOLLGETANKT</b> auf Seite 1, dann <b>JA, VOLLGETANKT</b>. Der Verbrauch geht auf 0, der Tank auf 100 %.</td></tr><tr><td style='width:22%'><b>Ohne Berührung</b></td><td>Das Drehrad wechselt die Seiten. Rückfragen, VOLLGETANKT und die Flugliste brauchen in dieser Version Berührung.</td></tr><tr><td style='width:22%'><b>Ansagen stumm</b></td><td>Stumm-Schalter umlegen.</td></tr></table>
-<h2 class='neu'>8 Alle Einstellungen</h2><p>Widget lange drücken › <b>Widget konfigurieren</b>. Die Gruppen lassen sich aufklappen. Zahlen mit 0 schalten eine Grenze ab. Sensoren, Kanäle und Schalter stehen im Modell, alle anderen Werte in der Datei <b>daten/Modellname.txt</b> im Skriptordner.</p>
+<h2 class='neu'>8 Alle Einstellungen</h2><p>Widget antippen bzw. lange drücken (je nach Bildschirm) › <b>Widget konfigurieren</b>. Die Gruppen lassen sich aufklappen. Zahlen mit 0 schalten eine Grenze ab. Sensoren, Kanäle und Schalter stehen im Modell, alle anderen Werte in der Datei <b>daten/Modellname.txt</b> im Skriptordner.</p>
 <h3>Motor</h3>
 <table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>
 <tr><td>Anzahl Zylinder</td><td>2</td><td>1 / 2 / 3 / 4 / 5</td><td>Wie viele Zylinderbalken Seite 1 zeigt.</td></tr>
@@ -102,7 +102,7 @@
 <tr><td>Zylinder 3 Temp.</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Temperatursensor des Zylinders (°C).</td></tr>
 <tr><td>Zylinder 4 Temp.</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Temperatursensor des Zylinders (°C).</td></tr><tr><td>Zylinder 5 Temp.</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Temperatursensor des Zylinders (°C).</td></tr>
 <tr><td>Drehzahl</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Drehzahlsensor. Über «Motor läuft ab» erkennt das Widget, ob der Motor läuft.</td></tr>
-<tr><td>Kraftstoffdruck</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Kraftstoffdruck der ECU (bar).</td></tr>
+<tr><td>Kraftstoffdruck</td><td>leer, von Hand wählen</td><td>Sensor, Kanal oder Schalter</td><td>Kraftstoffdruck der ECU (bar). Die Suche weist ihn nie zu (kein Sensor mit bekannter ID).</td></tr>
 <tr><td>ECU-Spannung</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Versorgungsspannung der ECU, erscheint oben in der Statusleiste.</td></tr>
 <tr><td>Gas (Kanal)</td><td>leer</td><td>Sensor, Kanal oder Schalter</td><td>Gaskanal des Senders (keine Telemetrie). Zeigt den Gasbalken und dient der Choke-Warnung.</td></tr>
 <tr><td>Gas umkehren</td><td>aus</td><td>Ja/Nein</td><td>Für Gas Reverse (Vollgas = Knüppel hinten): Gas % = 100 − Kanal %. Gilt für den Gasbalken, die Choke-Warnung «ab Gas» und Lua-Studio.</td></tr>
@@ -149,7 +149,7 @@
 <tr><td>Höhe</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Höhe für die Fussleiste und die Flugliste.</td></tr>
 <tr><td>Steigen</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Steigen für die Fussleiste und die Flugliste.</td></tr>
 <tr><td>Geschwindigkeit</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Geschwindigkeit für die Fussleiste.</td></tr>
-<tr><td>Empfang (Statusleiste)</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Empfangswert oben in der Statusleiste. Ohne eigenen Sensor nimmt die Suche RSSI von Empfänger 1.</td></tr>
+<tr><td>Empfang VFR (Statusleiste)</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Empfangswert oben in der Statusleiste. Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Angezeigt wird VFR in %, ohne VFR RSSI in dB. Hat die Suche RSSI eingetragen und erscheint später VFR, wechselt das Widget selbst auf VFR; von Hand gewählte Quellen bleiben.</td></tr>
 </table>
 <h3>Akkus (Zellen- oder Spannungssensor)</h3>
 <table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>
@@ -203,8 +203,8 @@
 <tr><td>RX2 RSSI 2,4 GHz</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Empfangswert des Empfängers für das Feld «Empfang» auf Seite 2.</td></tr>
 <tr><td>RX2 RSSI 900 MHz</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Empfangswert des Empfängers für das Feld «Empfang» auf Seite 2.</td></tr>
 <tr><td>RX2 VFR</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Empfangswert des Empfängers für das Feld «Empfang» auf Seite 2.</td></tr>
-<tr><td>RSSI Warnung unter</td><td>0 (aus)</td><td>0 – 100</td><td>Empfang darunter: Warnung «Empfänger Nummer n, Empfang schwach».</td></tr>
-<tr><td>RSSI Alarm unter</td><td>0 (aus)</td><td>0 – 100</td><td>Empfang darunter: Alarm.</td></tr>
+<tr><td>Empfang Warnung unter</td><td>0 (aus)</td><td>0 – 100</td><td>Empfang darunter (VFR in %, ohne VFR RSSI): Warnung «Empfänger Nummer n, Empfang schwach».</td></tr>
+<tr><td>Empfang Alarm unter</td><td>0 (aus)</td><td>0 – 100</td><td>Empfang darunter: Alarm.</td></tr>
 </table>
 <h3>Schalter in der Statusleiste</h3>
 <table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>

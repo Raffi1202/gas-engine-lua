@@ -16,6 +16,8 @@ The steps are the same for both widgets; replace the file and folder name (`Gas-
 3. On a Mac, run `dot_clean -m` on the folder afterwards, otherwise hidden files get in the way.
 4. Restart the radio.
 
+**From the source code (repository):** copy the folder `src/gas_ecu` (or `src/gas_carb`) to `scripts/gas_ecu` (or `scripts/gas_carb`) on the SD card, restart the radio and choose the widget (Model › DISP › screen with the «Full screen» layout).
+
 > The X18RS with Ethos 26.2 loads scripts from the **SD card only**. If the folder is in the internal memory (RADIO), the widget does not appear in the list.
 
 ## Update and remove

@@ -6,6 +6,7 @@ Full list: [CHANGELOG.md](../../CHANGELOG.md) (older entries in German).
 
 | Version | Date | Main points |
 |---|---|---|
+| Unreleased | – | Reception VFR first (search switches RSSI to VFR later, hand choice stays), «VFR 97 %» / «RSSI 80 dB» everywhere, header field falls back to RSSI without a VFR sensor, docs and tests. See CHANGELOG.md. |
 | Gas Engine ECU 1.17.0 / Carb 0.17.0 | 30.11.2026 | Selectable header bar: widget menu › Display › «Header pill 1–3» and «Header field 1–3»; default: status · engine \| VFR · flight time, the page number is always on the right. Stable release since 05.12.2026. |
 | Gas Engine ECU 1.16.1 / Carb 0.16.1 | 30.11.2026 | Less load (flight list in chunks, English menu translated in advance), safe saving, «HIGH» translated, Lua-Studio «Min»/«Max». |
 | Gas Engine ECU 1.16.0 / Carb 0.16.0 | 30.11.2026 | Common look: colours like Ethos 26.2 (accent instead of blue), Max/Min, value and unit with a space, thousands from 10,000, new menu order (storage unchanged). |

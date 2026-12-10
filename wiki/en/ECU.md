@@ -10,7 +10,7 @@
 
 | | |
 |---|---|
-| Version | 1.16.1 |
+| Version | 1.17.0 |
 | Package | `Gas-Engine-ECU-1.17.0.zip` (release) |
 | Folder on the SD card | `SD:/scripts/gas_ecu/` |
 | Manual (PDF) | [English](../../docs/Gas%20Engine%20ECU%20-%20Manual.pdf) · [German](../../docs/Gas%20Engine%20ECU%20-%20Anleitung.pdf) |

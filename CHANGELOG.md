@@ -2,6 +2,13 @@
 
 Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 
+## Unreleased (Gas Engine ECU and Gas Engine Carb)
+- **Reception, VFR first:** the search takes VFR (0xF010), then RX VFR (0xF011), otherwise RSSI. If the search entered RSSI in «Signal VFR (status bar)» and a VFR sensor appears later, the widget replaces it by VFR (automatic search and «Search»). A source chosen by hand in the menu stays. New remembered flag `rssiAuto` (settings file, by name, at the end of the storage order; no new source, so the storage FORMAT stays and a rollback to the previous version still reads everything).
+- **Display:** VFR everywhere as «VFR 97 %», without VFR as «RSSI 80 dB» (was «%» for RSSI): header bar, compact view, page 2 reception tile (VFR row or RSSI per band), Lua-Studio places. The header field «VFR» (factory default) falls back to «RSSI xx dB» when there is no VFR sensor (was «VFR –»). Limits and alarms apply to the displayed value (VFR in %).
+- Lua-Studio places `rx1_rssi` / `rx2_rssi` take VFR first like the alarms.
+- Docs: wiki versions 1.17.0 / 0.17.0, reception rule, install from source, «Full screen» tile, «tap or long-press» for Configure widget, menu names «Signal VFR (status bar)» / «Signal warning below» / «Signal alarm below», fuel pressure is never assigned by the search (choose by hand).
+- Tests: `test/simulator/` (Ethos simulator driver, telemetry macro, base state), `test/LIESMICH.md` rewritten, old-version tests fetch their tag themselves (`test/vorversion.lua`), new `test/empfang_test.lua`.
+
 ## Gas Engine ECU 1.17.0 – 30.11.2026 (stable release since 05.12.2026)
 - **Selectable header bar** (same `kopf.lua` in all our widgets): widget menu › Display › «Header pill 1–3» and «Header field 1–3». Left up to 3 pills, right up to 3 fields, the page number (n/3) always on the far right; warnings and hints in the line below as before.
 - Pills: state, engine (ignition switch: off green, on orange, running accent), choke, switch 1, switch 2, ECU voltage (red on alarm, orange on warning). Fields: VFR (lower of RX1/RX2), RSSI, receiver battery (own sensor or battery with role receiver), radio battery and signal bars (symbols), flight time (engine time of the current flight), clock, model name, flight number.

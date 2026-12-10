@@ -3,22 +3,26 @@
 # Einrichten
 
 ## Bildschirm
-1. Modell wählen, **DISP** drücken und einen neuen Bildschirm im Layout **Vollbild** anlegen.
+1. Modell wählen, **DISP** drücken und einen neuen Bildschirm im Layout **Vollbild** anlegen (die Kachel mit der Beschriftung «Full screen»; die einzelne unbeschriftete Fläche zeigt Ethos' eigene Kopf- und Fussleiste und damit die Kompaktansicht).
 2. Die leere Fläche antippen und **Gas Engine ECU** oder **Gas Engine Carb** wählen. Ohne Sensoren stehen überall Striche, das ist richtig.
 3. Im Layout mit Kopf- und Fussleiste (ein Widget) zeigt das Widget von selbst die **Kompaktansicht**. In einem noch kleineren Feld steht «nur im Vollbild».
 
 ## Sensoren
 1. Zuerst Ethos die Sensoren finden lassen: Modell › Telemetrie › **Sensoren suchen**.
-2. Widget lange drücken › **Widget konfigurieren** › **Suchen** neben «Sensoren automatisch suchen». Die Suche läuft einige Sekunden und füllt nur leere Felder.
+2. Widget antippen bzw. lange drücken (je nach Bildschirm) › **Widget konfigurieren** › **Suchen** neben «Sensoren automatisch suchen». Die Suche läuft einige Sekunden und füllt nur leere Felder.
 3. Menü schliessen. Das Widget zeigt kurz «n Sensoren neu zugewiesen».
 4. Passen mehrere Sensoren auf ein Feld, steht oben im Menü «Mehrere Sensoren passen, bitte prüfen:». Diese Felder prüfen und bei Bedarf von Hand wählen.
 
 Die Suche erkennt Sensoren an ihrer FrSky-ID (Application-ID) und an bekannten Namen. Ein gelöschter Sensor («---») gilt als leer und wird neu gefüllt.
 
+## Empfang
+**Empfangsregel:** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB. Hat die Suche RSSI eingetragen und erscheint später VFR, wechselt das Widget selbst auf VFR (bei der automatischen Suche und bei «Suchen»). Von Hand im Menü gewählte Quellen bleiben. Die Alarmgrenzen gelten für den angezeigten Wert (VFR in %).
+
 ## Von Hand
 - **Motorschalter (3 Stufen)** mit «Stellung Aus (Kill)» und «Stellung Choke»: Aus → Zündung beginnt einen Flug, Zündung → Aus fragt «Flug beendet?».
 - **Gas (Kanal)**, **Stumm (Schalter)** und die zwei Schalter der Statusleiste (Name höchstens 12 Zeichen, «umkehren», wenn die Pille verkehrt leuchtet).
 - **Gas umkehren** (direkt unter «Gas (Kanal)»): einschalten, wenn du Gas Reverse fliegst (Vollgas = Knüppel hinten). Ab Werk aus.
+- **Kraftstoffdruck** (nur ECU): die Suche weist ihn nie zu (kein Sensor mit bekannter ID), den Sensor von Hand wählen.
 - **Anzahl Zylinder**, **Tankinhalt**, **ml pro Impuls** des Durchflusssensors (0,100 ml für das FrSky-Flowmeter).
 - Je Akku: **Rolle** (Empfänger, Zündung, Anlasser, ECU, Akku), **Zellen** (nötig bei reinem Spannungssensor) und **Art** (LiPo, LiFe, NiMH; ein Wechsel setzt die zwei Zellgrenzen).
 

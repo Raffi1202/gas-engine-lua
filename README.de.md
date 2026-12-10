@@ -46,11 +46,16 @@ Lua-Studio-Grenze ohne Zahl behält die Werkgrenze; Speicher wird beim Modellwec
 1. Aus dem neusten **Release** `Gas-Engine-ECU-1.17.0.zip` oder `Gas-Engine-Carb-0.17.0.zip` laden.
 2. Sender per USB anschliessen, am Sender **Ethos Suite** wählen, am Computer die **FrSky Suite** öffnen.
 3. Suite › **Lua-Bibliothek** › **Von lokaler ZIP installieren** › die ZIP wählen (nicht entpacken). Sender neu starten.
-4. Modell › **DISP** › neuer Bildschirm im Layout **Vollbild** › Widget wählen.
-5. Widget lange drücken › **Widget konfigurieren** › **Suchen**. Dann Motorschalter, Gaskanal, Zylinder, Tank und Akkus einstellen.
+4. Modell › **DISP** › neuer Bildschirm im Layout **Vollbild** (die Kachel mit der Beschriftung «Full screen») › Widget wählen.
+5. Widget antippen bzw. lange drücken (je nach Bildschirm) › **Widget konfigurieren** › **Suchen**. Dann Motorschalter, Gaskanal, Zylinder, Tank und Akkus einstellen.
 
-Ohne Suite: den Ordner aus der ZIP nach `SD:/scripts/` kopieren. Die X18RS mit Ethos 26.2 lädt Skripte nur von der
+Ohne Suite: den Ordner aus der ZIP nach `SD:/scripts/` kopieren. Aus dem Quellcode (Repository): Ordner `src/gas_ecu` (bzw. `src/gas_carb`) auf der SD-Karte nach `scripts/gas_ecu` (bzw. `scripts/gas_carb`) kopieren, Sender neu starten und das Widget in der Bildschirmeinrichtung wählen. Die X18RS mit Ethos 26.2 lädt Skripte nur von der
 SD-Karte. Beim Aktualisieren bleiben Einstellungen, Tank, Flüge und Zuweisungen erhalten. Umstieg von Motoren ECU / Vergaser: siehe [Wiki › Installation](wiki/de/Installation.md#umstieg-von-motoren-ecu--vergaser).
+
+## Empfang (VFR zuerst)
+
+**Empfangsregel:** Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Die Anzeige ist VFR in %, ohne VFR der RSSI in dB. Hat die Suche RSSI eingetragen und erscheint später VFR, wechselt das Widget selbst auf VFR (bei der automatischen Suche und bei «Suchen»). Von Hand im Menü gewählte Quellen bleiben. Die Alarmgrenzen gelten für den angezeigten Wert (VFR in %).
+Der Kraftstoffdruck wird von der Suche nicht zugewiesen (kein Sensor mit bekannter ID); von Hand wählen.
 
 ## Anleitungen
 
@@ -93,6 +98,10 @@ Ohne Datei bleibt alles wie bisher. Was die Widgets anbieten, steht in
 3. Andere Fenstergrösse (z. B. mit Kopf- und Fussleiste 784 × 316 oder kleinere Funke): Das Widget rechnet die ähnlichste Ansicht um und zeigt 5 s lang «Studio: Ansicht 800x480 angepasst». Zu kleine Plätze werden Zahl oder fallen weg.
 4. Eine Zeile unten «Studio: Datei fehlerhaft (…)» oder «Studio: keine passende Ansicht» nennt den Grund für die Standardanzeige. Datei im Lua-Studio neu exportieren.
 5. Die Info-Datei `SCRIPTS:/studio/<Modell>.<lua>.info.json` zeigt `studioQuelle`, `studioWahl`, `ansichtGenutzt`, `angepasst` und `hinweis`; Lua-Studio liest sie.
+
+## Tests
+
+Alle Tests mit genauem Aufruf, Argumenten und Voraussetzungen: [test/LIESMICH.md](test/LIESMICH.md) (Deutsch, kurzer englischer Absatz am Ende).
 
 ## Wo liegt was
 

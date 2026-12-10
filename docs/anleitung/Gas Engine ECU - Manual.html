@@ -53,13 +53,13 @@
 </ol><div class='kasten'>The X18RS with Ethos 26.2 loads scripts from the SD card only. If the folder is in the internal memory (RADIO), the widget does not appear in the list.</div>
 <h2>3 Set up the screen</h2><ol>
 <li>Select the model you want the widget in.</li>
-<li>Press <b>DISP</b> and add a new screen. Choose the layout <b>full screen</b> (one widget across the whole screen, no title).</li>
+<li>Press <b>DISP</b> and add a new screen. Choose the layout <b>full screen</b> (the tile labelled «Full screen»: one widget across the whole screen, no title; the single unlabelled area shows Ethos' own top and bottom bar and so the compact view).</li>
 <li>Tap the empty area and choose <b>Gas Engine ECU</b>.</li>
 <li>You now see page 1. Without sensors there are dashes everywhere, which is correct.</li>
 </ol><div class='kasten blau'>Compact view: if you choose the layout with top and bottom bar (one widget) instead of «full screen», the widget shows a compact page by itself (chapter 5). In an even smaller area it shows «full screen only».</div>
 <h2>4 Assign sensors</h2><ol>
 <li>Let Ethos find the sensors first: Model › Telemetry › <b>Discover sensors</b>.</li>
-<li>Long-press the widget and choose <b>Configure widget</b>.</li>
+<li>Tap the widget or long-press it (depending on the screen) and choose <b>Configure widget</b>.</li>
 <li>At the top, press <b>Search</b> next to <b>Find sensors automatically</b>. The search runs for a few seconds in steps and only fills empty fields.</li>
 <li>Close the menu. After a few seconds the widget briefly shows «n sensors newly assigned». Then open the menu again.</li>
 <li>If several sensors match a field, the top shows «Several sensors match, please check:», below it the field, the count and which sensor was chosen. Check these fields in their group and choose by hand if needed.</li>
@@ -93,7 +93,7 @@
 <p><b>Alarm also with motor off.</b> With the motor switch at Off, all warnings and alarms still come (factory setting). In the menu group <b>Alarm also with motor off</b> you can clear the tick per limit; the switch <b>all</b> sets every tick at once. Without the tick, only tone, announcement and vibration of that value are silent while the motor switch is at Off; the display stays orange or red. When the switch is back at ignition, the announcement comes again. Without an assigned motor switch the setting has no effect. <b>ENGINE OFF</b>, <b>POWER SWITCH FAULT</b>, <b>TELEMETRY LOST</b> and <b>CHOKE OFF!</b> always come.</p>
 <h2>7 Operation</h2>
 <table><tr><td style='width:22%'><b>Start a flight</b></td><td>Engine switch from off to ignition. A paused flight continues («Flight resumed»).</td></tr><tr><td style='width:22%'><b>End a flight</b></td><td>Engine switch to off. Question «Flight finished?»: <b>YES, FINISHED</b> saves the flight, <b>NO, ONLY A PAUSE</b> keeps it open.</td></tr><tr><td style='width:22%'><b>Refuelled</b></td><td>Button <b>REFUELLED</b> on page 1, then <b>YES, REFUELLED</b>. Fuel used goes to 0, the tank to 100 %.</td></tr><tr><td style='width:22%'><b>Without touch</b></td><td>The rotary encoder changes pages. Questions, REFUELLED and the flight list need touch in this version.</td></tr><tr><td style='width:22%'><b>Mute</b></td><td>Flip the mute switch.</td></tr></table>
-<h2 class='neu'>8 All settings</h2><p>Long-press the widget › <b>Configure widget</b>. Groups can be expanded. A 0 switches a limit off. Sensors, channels and switches are stored in the model, all other values in the file <b>daten/modelname.txt</b> in the script folder.</p>
+<h2 class='neu'>8 All settings</h2><p>Tap the widget or long-press it (depending on the screen) › <b>Configure widget</b>. Groups can be expanded. A 0 switches a limit off. Sensors, channels and switches are stored in the model, all other values in the file <b>daten/modelname.txt</b> in the script folder.</p>
 <h3>Engine</h3>
 <table><tr><th style='width:27%'>Setting</th><th style='width:15%'>Default</th><th style='width:17%'>Range</th><th>Effect</th></tr>
 <tr><td>Number of cylinders</td><td>2</td><td>1 / 2 / 3 / 4 / 5</td><td>How many cylinder bars page 1 shows.</td></tr>
@@ -102,7 +102,7 @@
 <tr><td>Cylinder 3 temp.</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Temperature sensor of the cylinder (°C).</td></tr>
 <tr><td>Cylinder 4 temp.</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Temperature sensor of the cylinder (°C).</td></tr><tr><td>Cylinder 5 temp.</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Temperature sensor of the cylinder (°C).</td></tr>
 <tr><td>RPM</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>RPM sensor. With «Engine running from» the widget knows whether the engine runs.</td></tr>
-<tr><td>Fuel pressure</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Fuel pressure from the ECU (bar).</td></tr>
+<tr><td>Fuel pressure</td><td>empty, choose by hand</td><td>sensor, channel or switch</td><td>Fuel pressure from the ECU (bar). The search never assigns it (no sensor with a known ID).</td></tr>
 <tr><td>ECU voltage</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Supply voltage of the ECU, shown in the status bar.</td></tr>
 <tr><td>Throttle (channel)</td><td>empty</td><td>sensor, channel or switch</td><td>Throttle channel of the radio (no telemetry). Drives the throttle bar and the choke warning.</td></tr>
 <tr><td>Reverse throttle</td><td>off</td><td>yes/no</td><td>For throttle reverse (full throttle = stick back): throttle % = 100 − channel %. Applies to the throttle bar, the choke warning «from throttle» and Lua-Studio.</td></tr>
@@ -149,7 +149,7 @@
 <tr><td>Altitude</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Altitude for the bottom row and the flight list.</td></tr>
 <tr><td>Climb</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Climb rate for the bottom row and the flight list.</td></tr>
 <tr><td>Speed</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Speed for the bottom row.</td></tr>
-<tr><td>Reception (status bar)</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Reception value in the status bar. Without its own sensor the search uses RSSI of receiver 1.</td></tr>
+<tr><td>Signal VFR (status bar)</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Reception value in the status bar. The search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. If the search has entered RSSI and a VFR sensor appears later, the widget switches to VFR by itself; sources chosen by hand stay.</td></tr>
 </table>
 <h3>Batteries (cell or voltage sensor)</h3>
 <table><tr><th style='width:27%'>Setting</th><th style='width:15%'>Default</th><th style='width:17%'>Range</th><th>Effect</th></tr>
@@ -203,8 +203,8 @@
 <tr><td>RX2 RSSI 2.4 GHz</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Signal value of the receiver for the «Reception» field on page 2.</td></tr>
 <tr><td>RX2 RSSI 900 MHz</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Signal value of the receiver for the «Reception» field on page 2.</td></tr>
 <tr><td>RX2 VFR</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Signal value of the receiver for the «Reception» field on page 2.</td></tr>
-<tr><td>RSSI warning below</td><td>0 (off)</td><td>0 – 100</td><td>Signal below: warning «Receiver n, weak signal».</td></tr>
-<tr><td>RSSI alarm below</td><td>0 (off)</td><td>0 – 100</td><td>Signal below: alarm.</td></tr>
+<tr><td>Signal warning below</td><td>0 (off)</td><td>0 – 100</td><td>Signal below (VFR in %, without VFR RSSI): warning «Receiver n, weak signal».</td></tr>
+<tr><td>Signal alarm below</td><td>0 (off)</td><td>0 – 100</td><td>Signal below: alarm.</td></tr>
 </table>
 <h3>Switches in the status bar</h3>
 <table><tr><th style='width:27%'>Setting</th><th style='width:15%'>Default</th><th style='width:17%'>Range</th><th>Effect</th></tr>

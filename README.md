@@ -46,13 +46,18 @@ a Lua-Studio limit without a number keeps the factory limit; memory is freed on 
 1. Download `Gas-Engine-ECU-1.17.0.zip` or `Gas-Engine-Carb-0.17.0.zip` from the latest **release**.
 2. Connect the radio by USB, choose **Ethos Suite** on the radio and open **FrSky Suite** on the computer.
 3. Suite › **Lua library** › **Install from local ZIP** › choose the ZIP (do not unzip it). Restart the radio.
-4. Model › **DISP** › new screen with layout **full screen** › choose the widget.
-5. Long-press the widget › **Configure widget** › **Search**. Then set engine switch, throttle channel, cylinders, tank and batteries.
+4. Model › **DISP** › new screen with layout **full screen** (the tile labelled «Full screen») › choose the widget.
+5. Tap the widget (short press) or long-press it, depending on the screen › **Configure widget** › **Search**. Then set engine switch, throttle channel, cylinders, tank and batteries.
 
-Without the Suite: copy the folder from the ZIP to `SD:/scripts/`. The X18RS with Ethos 26.2 loads scripts from the
+Without the Suite: copy the folder from the ZIP to `SD:/scripts/`. From the source code (repository): copy the folder `src/gas_ecu` (or `src/gas_carb`) to `SD:/scripts/gas_ecu` (or `scripts/gas_carb`) on the SD card, restart the radio and choose the widget in the screen setup. The X18RS with Ethos 26.2 loads scripts from the
 SD card only. Updating keeps settings, tank, flights and assignments.
 **Upgrading from Motoren ECU / Vergaser (breaking):** choose the widget again on each model and search the sensors
 again, see [Wiki › Installation](wiki/en/Installation.md#upgrading-from-motoren-ecu--vergaser).
+
+## Reception (VFR first)
+
+**Reception rule:** the search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. If the search has entered RSSI and a VFR sensor appears later, the widget switches to VFR by itself (on the automatic search and on «Search»). A source you chose by hand in the menu stays. The alarm limits apply to the displayed value (VFR in %).
+Fuel pressure is not assigned by the search (no sensor with a known ID); choose it by hand.
 
 ## Documentation
 
@@ -95,6 +100,10 @@ everything works as before. What the widgets offer is described in
 3. Other window size (e.g. with top and bottom bar, 784 × 316, or a smaller radio): the widget scales the closest view and shows «Studio: view 800x480 adapted» for 5 s. Boxes too small for their type become numbers or are left out.
 4. A line at the bottom «Studio: file faulty (…)» or «Studio: no matching view» tells why the default display is shown. Export the file again from Lua-Studio.
 5. The info file `SCRIPTS:/studio/<model>.<lua>.info.json` shows `studioQuelle`, `studioWahl`, `ansichtGenutzt`, `angepasst` and `hinweis`; Lua-Studio reads it.
+
+## Tests
+
+All tests with exact calls, arguments and requirements: [test/LIESMICH.md](test/LIESMICH.md) (German, short English paragraph at the end).
 
 ## Repository layout
 

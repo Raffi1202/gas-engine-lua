@@ -16,6 +16,8 @@ Für beide Widgets gleich; Datei- und Ordnernamen entsprechend ersetzen (`Gas-En
 3. Am Mac danach `dot_clean -m` auf den Ordner ausführen, sonst stören versteckte Dateien.
 4. Sender neu starten.
 
+**Aus dem Quellcode (Repository):** Ordner `src/gas_ecu` (bzw. `src/gas_carb`) auf der SD-Karte nach `scripts/gas_ecu` (bzw. `scripts/gas_carb`) kopieren, Sender neu starten und das Widget wählen (Modell › DISP › Bildschirm im Layout «Full screen»).
+
 > Die X18RS mit Ethos 26.2 lädt Skripte **nur von der SD-Karte**. Liegt der Ordner im internen Speicher (RADIO), fehlt das Widget in der Auswahl.
 
 ## Aktualisieren und entfernen
