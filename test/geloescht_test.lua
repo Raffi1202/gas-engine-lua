@@ -110,6 +110,20 @@ for _, ordner in ipairs({ "gas_ecu", "gas_carb" }) do
     liste = {}
   end
 
+  -- 3b. Nachprüfung 11.12.: gelöschter Drehzahlsensor setzt das «Max» unter der Kachel zurück
+  do
+    local w = neu()
+    local c = w.cfg
+    local rpm = Q(0x0500, "RPM", "da")
+    c.rpm = rpm
+    w.hoch.rpm, w.hoch.hoehe = 2100, 120
+    rpm.zustand = "geloescht"
+    lauf(w, 60)
+    pruefe(P .. "gelöschter RPM: Feld leer", c.rpm, nil)
+    pruefe(P .. "gelöschter RPM: Max zurück", w.hoch.rpm, nil)
+    pruefe(P .. "anderes Max (Höhe) bleibt", w.hoch.hoehe, 120)
+  end
+
   -- 4. Last: Prüfung belastet einen Aufruf nur wenig (Befehlsgrenze 10'000)
   do
     local w = neu()

@@ -85,7 +85,8 @@ return function(w, F, fertig, suche, zurueck, waehlen)
       local bez, kn = T(f[3]), (art == "q" and kennung(c[name]) or "")
       -- Zu lange Zeile (X18RS: ab rund 31 Zeichen deckt das Auswahlfeld den Rest): erst die Klammer der Bezeichnung weglassen,
       -- damit die Kennung [Phys.-ID/AppID] sichtbar bleibt
-      if kn ~= "" and (utf8.len(bez) or #bez) + #kn > 31 then
+      -- Zeichen zählen ohne utf8-Bibliothek (gibt es unter Ethos nicht): Folgebytes 0x80–0xBF nicht mitzählen
+      if kn ~= "" and #bez + #kn > 31 and select(2, bez:gsub("[^\128-\191]", "")) + #kn > 31 then
         local kurz = bez:match("^(.-)%s*%b()$")
         if kurz and kurz ~= "" then bez = kurz end
       end

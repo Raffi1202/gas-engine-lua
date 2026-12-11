@@ -1221,6 +1221,7 @@ function K.pruefeGeloescht(w)
     if q ~= nil then
       if sensorGeloescht(q) then
         c[f] = nil
+        if w.hoch then w.hoch[f] = nil end           -- Max unter der Kachel zurück (wie Heli; Nachprüfung 11.12.)
         if f == "rssi" then c.rssiAuto = false end
         w.dateiOffen = true
         if model and model.dirty then pcall(model.dirty) end

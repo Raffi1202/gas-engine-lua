@@ -93,6 +93,15 @@ for _, o in ipairs({ "gas_ecu", "gas_carb" }) do
   local zl
   for _, z in ipairs(zeilen) do if z:find("Empfang VFR", 1, true) then zl = z end end
   pruefe(o, "Menüzeile «Empfang VFR» mit Kennung bleibt unter 32 Zeichen: " .. tostring(zl), zl ~= nil and #zl <= 31 and zl:find("%[") ~= nil)
+  -- Ethos hat keine utf8-Bibliothek (gemessen 26.2.0, Nachprüfung 11.12.): Menü muss auch ohne sie vollständig aufgebaut werden
+  zeilen = {}
+  local u8 = utf8
+  utf8 = nil
+  local okU, eU = pcall(dofile(dir .. "menue.lua"), wl, F, function() end, function() end, function() end, function() end)
+  utf8 = u8
+  local zl2
+  for _, z in ipairs(zeilen) do if z:find("Empfang VFR", 1, true) then zl2 = z end end
+  pruefe(o, "Menü ohne utf8 (wie Ethos) ohne Fehler, Zeile gekürzt wie mit utf8: " .. tostring(okU and zl2 or eU), okU and zl2 == zl)
 
   -- 3. Anzeige
   lcd = setmetatable({}, { __index = function() return function() return 0 end end })

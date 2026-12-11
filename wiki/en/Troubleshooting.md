@@ -14,7 +14,7 @@
 | No announcements | «Announcements» on? Mute switch off? Radio volume? `audio/` folder copied? |
 | An alarm does not come with the motor off | «Alarm also with motor off» is cleared for this value (menu or Lua-Studio). |
 | No flight in the list | Engine switch not assigned or «Position off» wrong. |
-| A field shows «---» or a dash after sensors were deleted or searched again | The widget empties fields whose sensor was deleted (losing telemetry empties nothing). Press «Search» at «Sensoren automatisch suchen» in the menu: the search fills the empty fields again. |
+| A field shows «---» or a dash after sensors were deleted or searched again | The widget empties fields whose sensor was deleted (losing telemetry empties nothing). Press «Search» at «Find sensors automatically» in the menu: the search fills the empty fields again. |
 | Small red error text bottom left | A script error. Take a screenshot and report it as a GitHub issue with the log (FrSky Suite › Debug log). |
 
 ## Lua memory («too much RAM»)
