@@ -141,7 +141,7 @@
 <tr><td>Altitude</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Altitude for the bottom row and the flight list.</td></tr>
 <tr><td>Climb</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Climb rate for the bottom row and the flight list.</td></tr>
 <tr><td>Speed</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Speed for the bottom row.</td></tr>
-<tr><td>Signal VFR (status bar)</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Reception value in the status bar. The search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. On first setup and on «Search» the widget takes VFR instead of an RSSI set by the search; during operation the source never changes. Sources chosen by hand stay.</td></tr>
+<tr><td>Signal VFR (status bar)</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Reception value in the status bar. The search takes VFR (0xF010) first, then RX VFR (0xF011), otherwise RSSI. The display shows VFR in %, without VFR the RSSI in dB. On first setup and on «Search» the widget takes VFR instead of an RSSI set by the search; during operation the source never changes. Sources chosen by hand stay. If the status bar source is RSSI (chosen by hand or by the search, no VFR AppID), the header field «VFR», the receiver page and the reception alarms show RSSI too; the receivers' VFR then only counts where a receiver has no RSSI.</td></tr>
 </table>
 <h3>Batteries (cell or voltage sensor)</h3>
 <table><tr><th style='width:27%'>Setting</th><th style='width:15%'>Default</th><th style='width:17%'>Range</th><th>Effect</th></tr>

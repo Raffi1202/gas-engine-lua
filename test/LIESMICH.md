@@ -13,7 +13,7 @@ Lua 5.4 heisst unten `lua` (macOS Homebrew: `/opt/homebrew/opt/lua@5.4/bin/lua`)
 | `lauf.py` | Ein Simulator-Ablauf für ein Widget: Vollbild öffnen, auf die gewünschte Seite wischen, warten, optional ein Bild speichern | Python 3, Node.js, Simulator, Testmodell (unten) |
 | `haken_einspritzer.lua`, `haken_vergaser.lua` | Testhaken: werden nur im Simulator an `kern.lua` angehängt, liefern künstliche Sensorwerte je Szenario und schreiben `TEST`-Zeilen | nur über `lauf.py` |
 | `zufallstest.lua` | Zufallstest ohne Simulator (Unsinn-Werte, Berührungen, Neustarts, kaputter Speicher) | Lua 5.4 |
-| `suche_test.lua`, `standard_test.lua`, `motor_aus_test.lua`, `empfang_test.lua`, `geloescht_test.lua` | Sensorsuche, Standard-Layout, Alarme bei Motor aus, Empfang (VFR zuerst, Merker, Anzeige) | Lua 5.4 |
+| `suche_test.lua`, `standard_test.lua`, `motor_aus_test.lua`, `empfang_test.lua`, `empfang_hand_test.lua`, `geloescht_test.lua` | Sensorsuche, Standard-Layout, Alarme bei Motor aus, Empfang (VFR zuerst, Merker, Anzeige, Handwahl RSSI) | Lua 5.4 |
 | `korrektur_live_test.lua` | Korrekturen aus dem Live-Test: gelöschte Quelle gilt sofort als «kein Wert» (kein «Motor aus», keine Ansage), kein Nachlauf-Ton nach Alarm-Ende, englische Sammelzeile, VFR an der AppID und Bereich 0–100, Rundung der Ansage, vorhandene Einstellungsdatei bei neuem Widget | Lua 5.4 |
 | `update_test.lua` | Update-Test des Widget-Speichers: Vorversion schreibt, aktuelle Fassung liest | Lua 5.4, `felder.lua` der Vorversion als Argument |
 | `design_test.lua`, `gas_umkehr_test.lua`, `zyl5_test.lua`, `kopf_test.lua` | Update-Tests je Funktion (Vorversion siehe unten) | Lua 5.4, **voller Git-Clone mit Tags** (`git fetch --tags`) und `git` im Pfad, oder die `felder.lua` der Vorversionen als Argumente |
@@ -69,6 +69,12 @@ stehen nach Namen in der Datei, am Ende von `M.folge`; `M.FORMAT` bleibt dann, d
 
 `lua test/empfang_test.lua`: Merker `rssiAuto` (Datei, Menü löscht ihn bei Handwahl, keine Menüzeile), Anzeige «VFR 97 %» bzw. «RSSI 80 dB»
 in Kopfleiste, Kompaktansicht und Seite 2 (Zeichenstift-Attrappe). Die Suche selbst prüft `suche_test.lua` (Fälle (h) und (i)).
+Seite 2 zusätzlich mit Statusleiste RSSI (`w.nurRssi`): RSSI statt VFR.
+
+`lua test/empfang_hand_test.lua`: Statusleiste von Hand auf RSSI und «RX1 VFR» belegt (Befund B4): Kopfleistenfeld «VFR» ohne
+VFR-Wert (zeigt RSSI), Alarm «RX1 SCHWACH» nach RSSI, Lua-Studio-Wert «RX1 Empfang» in dB; Empfänger nur mit VFR: VFR bleibt
+Ersatz; Statusleiste VFR oder leer: VFR zuerst wie bisher. Beide Widgets, ganzer Kern (`K.neu`, `K.wecke`), ohne Simulator.
+
 Erwartet «ERGEBNIS: kein Fehler». Auf echter Firmware: Fall (i) im Simulator-Makro (`suche_ablauf.json`, siehe unten).
 
 ## Simulator
@@ -113,7 +119,7 @@ Beispiel: `python3 test/lauf.py einspritzer alarm /tmp/alarm.png 8 1 1`
 ## English summary
 
 Tests for the Gas Engine ECU and Carb widgets. Run everything from the repository root. Pure Lua tests (`suche_test`, `standard_test`, `motor_aus_test`,
-`empfang_test`, `zufallstest`, `last-test`, `update_test`) need only Lua 5.4. The update tests `design_test`, `gas_umkehr_test`, `zyl5_test` and
+`empfang_test`, `empfang_hand_test`, `zufallstest`, `last-test`, `update_test`) need only Lua 5.4. The update tests `design_test`, `gas_umkehr_test`, `zyl5_test` and
 `kopf_test` fetch the previous `felder.lua` themselves with `git show <tag>` and therefore need a full clone with tags (`git fetch --tags`), or you pass
 the two files as arguments. Simulator tests (`lauf.py`, `suche_ablauf.json`) use the headless driver `test/simulator/sim.cjs` (Node.js 18+ and the Ethos 26.2
 simulator, see `test/simulator/LIESMICH.md`); `lauf.py` also needs a saved simulator state with the widget set up (`MOTOREN_TESTMODELL`).

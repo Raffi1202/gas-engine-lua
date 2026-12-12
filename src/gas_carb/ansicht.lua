@@ -6,6 +6,18 @@ local floor, max, min, abs = math.floor, math.max, math.min, math.abs
 
 -- Lua-Wert nach Schlüssel (lua:<s>); Status-Werte geben die Nummer des Zustands zurück
 local ZUSTAND = { ["KEINE DATEN"] = 0, ["WARMLAUF"] = 1, ["LÄUFT"] = 2, ["WARNUNG"] = 3, ["ALARM"] = 4 }
+-- Empfang je Empfänger (Studio-Platz rx1_rssi/rx2_rssi) wie die Alarme im Kern: VFR zuerst; ist die Statusleiste RSSI
+-- (w.nurRssi), RSSI zuerst und VFR nur, wo der Empfänger kein RSSI hat.
+local function rxIstVfr(w, i)
+  local v = w.v
+  return v["rx" .. i .. "Vfr"] ~= nil and (not w.nurRssi or (v["rx" .. i .. "R24"] or v["rx" .. i .. "R900"]) == nil)
+end
+local function rxWert(w, i)
+  local v = w.v
+  if rxIstVfr(w, i) then return v["rx" .. i .. "Vfr"] end
+  return v["rx" .. i .. "R24"] or v["rx" .. i .. "R900"]
+end
+
 local function luaWert(w, s)
   local v, tk = w.v, w.tk
   if s == "rpm" then return v.rpm
@@ -27,8 +39,8 @@ local function luaWert(w, s)
   elseif s == "vario" then return v.vario
   elseif s == "speed" then return v.speed
   elseif s == "rssi" then return v.rssi
-  elseif s == "rx1_rssi" then return v.rx1Vfr or v.rx1R24 or v.rx1R900       -- VFR zuerst (wie die Alarme im Kern)
-  elseif s == "rx2_rssi" then return v.rx2Vfr or v.rx2R24 or v.rx2R900
+  elseif s == "rx1_rssi" then return rxWert(w, 1)       -- wie die Alarme im Kern
+  elseif s == "rx2_rssi" then return rxWert(w, 2)
   elseif s == "rx_batt" then return v.rxBatt
   elseif s == "akku_diff" then
     local m
@@ -67,10 +79,10 @@ function A.wert(w, k)
     if s == "rssi" then einh = (w.rssiArt == "VFR") and "%" or ((w.eh and w.eh.rssi ~= "" and w.eh.rssi ~= "%") and w.eh.rssi or "dB")
     elseif s == "rx1_rssi" then
       local vf = w.vfrFeld or {}
-      einh = (w.v.rx1Vfr or (w.v.rx1R24 and vf.rx1R24) or (w.v.rx1R900 and vf.rx1R900)) and "%" or "dB"
+      einh = (rxIstVfr(w, 1) or (w.v.rx1R24 and vf.rx1R24) or (w.v.rx1R900 and vf.rx1R900)) and "%" or "dB"
     elseif s == "rx2_rssi" then
       local vf = w.vfrFeld or {}
-      einh = (w.v.rx2Vfr or (w.v.rx2R24 and vf.rx2R24) or (w.v.rx2R900 and vf.rx2R900)) and "%" or "dB" end
+      einh = (rxIstVfr(w, 2) or (w.v.rx2R24 and vf.rx2R24) or (w.v.rx2R900 and vf.rx2R900)) and "%" or "dB" end
   elseif art == "sensor" or art == "kanal" then
     local q = st.q[k]
     if q then

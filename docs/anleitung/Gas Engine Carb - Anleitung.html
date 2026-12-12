@@ -141,7 +141,7 @@
 <tr><td>Höhe</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Höhe für die Fussleiste und die Flugliste.</td></tr>
 <tr><td>Steigen</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Steigen für die Fussleiste und die Flugliste.</td></tr>
 <tr><td>Geschwindigkeit</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Geschwindigkeit für die Fussleiste.</td></tr>
-<tr><td>Empfang VFR (Statusleiste)</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Empfangswert oben in der Statusleiste. Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Angezeigt wird VFR in %, ohne VFR RSSI in dB. Beim Einrichten und bei «Suchen» nimmt das Lua VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Von Hand gewählte Quellen bleiben.</td></tr>
+<tr><td>Empfang VFR (Statusleiste)</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Empfangswert oben in der Statusleiste. Die Suche nimmt zuerst VFR (0xF010), dann RX VFR (0xF011), sonst RSSI. Angezeigt wird VFR in %, ohne VFR RSSI in dB. Beim Einrichten und bei «Suchen» nimmt das Lua VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Von Hand gewählte Quellen bleiben. Ist die Quelle der Statusleiste RSSI (von Hand oder von der Suche, keine VFR-AppID), zeigen auch das Kopfleistenfeld «VFR», die Empfängerseite und die Empfangsalarme RSSI; das VFR der Empfänger gilt dann nur, wo ein Empfänger kein RSSI hat.</td></tr>
 </table>
 <h3>Akkus (Zellen- oder Spannungssensor)</h3>
 <table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>

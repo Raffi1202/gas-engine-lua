@@ -613,6 +613,9 @@ local function liesEinheiten(w)
   vf.rssi = istVfr(c.rssi)                               -- VFR erkennt man an der AppID, nicht an der Einheit
   for i = 1, 2 do vf["rx" .. i .. "R24"], vf["rx" .. i .. "R900"] = istVfr(c["rx" .. i .. "R24"]), istVfr(c["rx" .. i .. "R900"]) end
   w.rssiArt = vf.rssi and "VFR" or "RSSI"
+  -- Statusleiste mit RSSI (von Hand oder von der Suche gesetzt): RSSI gilt dann auch für Kopfleiste, Empfängerseite und
+  -- Empfangsalarme, die VFR der Empfänger nur noch, wo ein Empfänger kein RSSI hat (eine Grenze für beide Arten)
+  w.nurRssi = c.rssi ~= nil and not vf.rssi
   local eRssi = einheit(c.rssi)
   eh.rssi = w.rssiArt == "VFR" and "%" or ((eRssi ~= "" and eRssi ~= "%") and eRssi or "dB")
   dz.druck, dz.ecuV, dz.vario = stellen(c.druck, 1), stellen(c.ecuV, 1), stellen(c.vario, 1)
@@ -821,7 +824,7 @@ local function warnungen(w, now)
     local r = r24
     if r900 and (r == nil or r900 < r) then r = r900 end
     local vf = v["rx" .. i .. "Vfr"]                 -- VFR zuerst: mit VFR-Sensor gelten die Grenzen für VFR
-    if vf then r = vf end
+    if vf and (not w.nurRssi or r == nil) then r = vf end   -- Statusleiste RSSI: RSSI zuerst, VFR nur ersatzweise
     local al = d and g.rssiAlarm and r and r < g.rssiAlarm
     melde(w, now, "rxA" .. i, 2, al, "RX" .. i .. " SCHWACH", "rx" .. i .. "_schwach")
     melde(w, now, "rxW" .. i, 1, d and not al and g.rssiWarn and r and r < g.rssiWarn, "RX" .. i .. " SCHWACH",
@@ -1179,6 +1182,7 @@ local function kopfWerte(w)
   local v, c = w.v, w.cfg
   local r1, r2 = v.rx1Vfr, v.rx2Vfr                -- VFR: der tiefere der beiden Empfänger
   v.vfr = (r1 and r2) and min(r1, r2) or r1 or r2
+  if w.nurRssi then v.vfr = nil end                -- Statusleiste RSSI: Feld «VFR» zeigt deren RSSI (kopf.lua)
   local rx = v.rxBatt                              -- Empfängerakku: eigener Sensor, sonst Akku mit Rolle Empfänger
   if rx == nil then
     for i = 1, 3 do
