@@ -156,6 +156,12 @@ for _, o in ipairs({ "gas_ecu", "gas_carb" }) do
   w2s.nurRssi = true
   okS, eS = pcall(S2.zeichne, w2s, L, Z)
   pruefe(o, "Seite 2 bei Statusleiste RSSI: «80 dB» statt VFR " .. tostring(not okS and eS or ""), okS and hat("80 dB") and not hat("VFR 97 %"))
+  -- RSSI-Sensor gewählt, aber ohne Wert: VFR als Ersatz wie Alarm und Studio-Wert
+  Z = stift()
+  w2s.v.rx1R24 = nil
+  okS, eS = pcall(S2.zeichne, w2s, L, Z)
+  pruefe(o, "Seite 2 bei Statusleiste RSSI, RSSI ohne Wert: «VFR 97 %» als Ersatz " .. tostring(not okS and eS or ""), okS and hat("VFR 97 %"))
+  w2s.v.rx1R24 = 80
   w2s.nurRssi = nil
   Z = stift()
   w2s.cfg = { rx1R24 = r24 }; w2s.v.rx1Vfr = nil

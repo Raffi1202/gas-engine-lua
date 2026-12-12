@@ -153,7 +153,8 @@ local function empfang(w, L, Z, x0, y0, b, h)
       if wert and g.rssiWarn and wert < g.rssiWarn then return C.orange end
       return C.gruen
     end
-    if c[p .. "Vfr"] and not (w.nurRssi and (c[p .. "R24"] or c[p .. "R900"])) then   -- Statusleiste RSSI: RSSI zeigen
+    -- Statusleiste RSSI: RSSI zeigen, solange der Empfänger einen RSSI-Wert hat (gleich wie Alarm und Studio-Wert)
+    if c[p .. "Vfr"] and not (w.nurRssi and (v[p .. "R24"] or v[p .. "R900"])) then
       -- VFR-Sensor da: VFR in %, kein RSSI
       local wert = v[p .. "Vfr"]
       local f = farbe(wert)
