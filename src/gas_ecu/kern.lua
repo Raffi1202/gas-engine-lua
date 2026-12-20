@@ -1580,7 +1580,10 @@ local function knopf(w, id, now, arg)
       for i, e in ipairs(s) do
         if e.nr == nr then
           table.remove(s, i)                   -- nur dieser Eintrag; Tank und Gesamtwerte bleiben
-          for k, e2 in ipairs(s) do e2.nr = k end   -- neu durchnummerieren
+          for k, e2 in ipairs(s) do                -- neu durchnummerieren, auch in der gemerkten Dateizeile
+            e2.nr = k
+            if e2.txt then e2.txt = (e2.txt:gsub("^s=%-?%d+", "s=" .. k, 1)) end
+          end
           w.nSchlepp = #s
           w.dateiOffen, w.dateiJetzt = true, true
           break
@@ -1727,7 +1730,10 @@ function K.schreibe(w)
   if w.dateiOffen or w.dateiF or w.speicherAlt then
     w.dateiOffen, w.dateiJetzt, w.dateiF = false, false, nil
     local ok, erfolg = pcall(F.schreibeDatei, w)
-    if not (ok and erfolg) then print("Gas Engine ECU: Datei konnte nicht geschrieben werden") end
+    if not (ok and erfolg) then
+      w.dateiOffen = true                            -- im wakeup nochmals versuchen (wie DLG)
+      print("Gas Engine ECU: Datei konnte nicht geschrieben werden")
+    end
   end
   F.schreibe(w)
 end

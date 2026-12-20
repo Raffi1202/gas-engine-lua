@@ -19,12 +19,12 @@ end
 -- Vorversion aus dem Git-Tag holen
 local TAG = { gas_ecu = "gas-ecu-v1.17.0", gas_carb = "gas-carb-v0.17.0" }
 local TEMP = {}
-local function vorversion(widget, pfad)
+local function vorversion(widget, pfad, ref)
   if pfad and pfad ~= "" then return pfad end
   local d = tmpname()
   TEMP[#TEMP + 1] = d
   echtRemove(d)
-  local p = echtPopen(string.format("mkdir -p '%s' && git archive %s src/%s | tar -x -C '%s' && echo ok", d, TAG[widget], widget, d))
+  local p = echtPopen(string.format("mkdir -p '%s' && git archive %s src/%s | tar -x -C '%s' && echo ok", d, ref or TAG[widget], widget, d))
   local r = p and p:read("a") or ""
   if p then p:close() end
   if not r:find("ok") then io.stderr:write("Vorversion aus dem Git-Tag fehlt (git archive)\n") os.exit(2) end
@@ -260,7 +260,14 @@ local function lauf(widget, alt)
   ersatz = nil
 end
 
-for i, widget in ipairs({ "gas_ecu", "gas_carb" }) do lauf(widget, vorversion(widget, arg[i])) end
+-- Vorversion: ohne Argument der letzte Tag und der Stand auf main (beide), sonst der angegebene Ordner
+for i, widget in ipairs({ "gas_ecu", "gas_carb" }) do
+  if arg[i] and arg[i] ~= "" then lauf(widget, arg[i])
+  else
+    lauf(widget, vorversion(widget, nil, TAG[widget]))
+    lauf(widget, vorversion(widget, nil, "main"))
+  end
+end
 for _, d in ipairs(TEMP) do os.execute("rm -rf '" .. d .. "'") end   -- eigene Temp-Ordner wegräumen
 ausgabe(string.format("kern_speicher_test: %d Fälle, %d Fehler\n", faelle, fehler))
 ausgabe(fehler == 0 and "ERGEBNIS: kein Fehler\n" or "ERGEBNIS: FEHLER\n")
