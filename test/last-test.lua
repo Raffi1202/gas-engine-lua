@@ -241,6 +241,48 @@ for _, gr in ipairs({ { 800, 480 }, { 640, 360 }, { 480, 320 }, { 480, 272 }, { 
     end
   end
 end
+-- 10 Ethos speichert das Modell (write) bei offener Datei (ab ECU 1.18.0 / Carb 0.18.0): K.schreibe lädt felder.lua neu,
+-- schreibt zuerst die ganze Datei (50 Flüge, Kanal- und Schalterfelder, Studio-Wahl), dann den Widget-Speicher, alles in
+-- einem Aufruf. Die neu geladene felder.lua schreibt nach «daten/…», hier in den Temp-Ordner umgeleitet.
+do
+  local echtOpen, echtRemove, echtRename = io.open, os.remove, os.rename
+  local function um(p) if type(p) == "string" and p:sub(1, 6) == "daten/" then return TMP .. "/" .. p end return p end
+  io.open = function(p, m) return echtOpen(um(p), m) end
+  os.remove = function(p) return echtRemove(um(p)) end
+  os.rename = function(a, b) return echtRename(um(a), um(b)) end
+  os.execute('mkdir -p "' .. TMP .. '/daten"')
+  local band2 = {}
+  storage = { write = function(_, v) band2[#band2 + 1] = v end }
+  local k = K.neu()
+  for kk, v in pairs(rw.cfg) do k.cfg[kk] = v end
+  for name in pairs(F.KANAL) do k.cfg[name] = kq(15) end
+  for i = 1, 50 do k.schlepps[i] = r.schlepps[i] end
+  k.nSchlepp, k.sl, k.wahl = 51, { ml = 10, t = 3725 }, w.wahl
+  k.tk.verbr = 1234.5
+  for _, x in ipairs({ "t", "n", "ml", "cht", "zel", "rpm", "ecu", "fl", "sink", "h", "steig" }) do k.ue[x] = 123.45 end
+  k.dateiOffen = true
+  zaehle("write (K.schreibe) mit offener Datei, 50 Flüge", 10000, K.schreibe, k)
+  local g = echtOpen(TMP .. "/" .. F.datei():gsub("^.*/daten/", "daten/"), "r")
+  local d = g and g:read("a") or ""
+  if g then g:close() end
+  assert(not k.dateiOffen and #band2 > 1 and band2[1] == F.FORMAT and d:find("q_gas=3,15,0", 1, true),
+    "write mit offener Datei: Datei oder Widget-Speicher fehlt")
+  -- dasselbe gleich nach dem Update von einer Vorversion: Widget-Speicher noch im vorigen FORMAT (mit Studio-Wahl)
+  band2 = {}
+  k.dateiOffen, k.speicherAlt = true, true
+  k.cfg.sw1Name, k.cfg.sw2Name = "Rauch Pumpe", "Schlepp-Kupplung"
+  zaehle("write (K.schreibe) nach Update, offene Datei", 10000, K.schreibe, k)
+  assert(not k.speicherAlt and band2[1] == F.FORMAT, "write nach Update: speicherAlt nicht zurückgesetzt")
+  -- gleich nach dem Update und Datei nicht schreibbar: ganze Datei aufgebaut, Öffnen scheitert, Widget-Speicher im vorigen
+  -- FORMAT (mehr Werte, mit Studio-Wahl): der teuerste Weg
+  band2 = {}
+  io.open = function(p, m) if type(p) == "string" and p:sub(1, 6) == "daten/" and m == "w" then return nil end return echtOpen(um(p), m) end
+  k.dateiOffen, k.speicherAlt = true, true
+  zaehle("write (K.schreibe) nach Update, Datei gesperrt", 10000, K.schreibe, k)
+  assert(k.speicherAlt and band2[1] ~= F.FORMAT, "write nach Update, Datei gesperrt: Widget-Speicher nicht im vorigen FORMAT")
+  io.open, os.remove, os.rename = echtOpen, echtRemove, echtRename
+  storage = { write = nichts }
+end
 os.clock = echteUhr
 
 F.datei = ALT

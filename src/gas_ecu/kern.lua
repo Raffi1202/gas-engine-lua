@@ -1289,9 +1289,13 @@ function K.wecke(w)
       if ok then pcall(F.flugHappen, w, FLUG_HAPPEN) else w.listeRoh = nil end
       return
     elseif w.dateiF then
+      local alt = w.speicherAlt
       local okS, erfolg = pcall(w.dateiF.schreibeDatei, w)
       w.dateiF = nil
       if not (okS and erfolg) then print("Gas Engine ECU: Datei konnte nicht geschrieben werden") end
+      -- erstes Schreiben im neuen Aufbau nach einem Update: Ethos soll das Modell speichern, damit der Widget-Speicher
+      -- ins neue FORMAT wechselt (sonst bleibt bis zum nächsten Speichern das vorige FORMAT stehen)
+      if alt and not w.speicherAlt and model and model.dirty then pcall(model.dirty) end
       return
     elseif w.dateiOffen and (w.dateiJetzt or now - (w.tDatei or -100) >= 2) then
       w.dateiOffen, w.dateiJetzt, w.tDatei = false, false, now
@@ -1674,7 +1678,7 @@ function K.menue(w)
   local okL, l = pcall(function() return lade("studio.lua").liste() end)
   w.studioListe = okL and l or {}
   lade("menue.lua")(w, F, function()
-    grenzen(w); w.dateiOffen = true
+    grenzen(w); w.dateiOffen, w.dateiJetzt = true, true   -- sofort sichern (Kanäle und Schalter stehen in der Datei)
     if w.studio and w.studio.st then w.funkeOffen, w.tFunke = true, os.clock() end
   end, function()
     -- Suche starten; sie läuft in den nächsten Aufrufen von wecke weiter (Ergebnis als Hinweis auf dem Bildschirm)
@@ -1688,12 +1692,12 @@ function K.menue(w)
     else
       local std = F.standard()
       for k, v in pairs(std) do w.cfg[k] = v end
-      grenzen(w); w.dateiOffen = true
+      grenzen(w); w.dateiOffen, w.dateiJetzt = true, true
     end
   end, function(wahl)
     if wahl == w.wahl then return end
     w.wahl = wahl
-    w.dateiOffen = true                  -- die Wahl steht in der Datei des Modells (ab ECU 1.18.0 / Carb 0.18.0)
+    w.dateiOffen, w.dateiJetzt = true, true   -- die Wahl steht in der Datei des Modells (ab ECU 1.18.0 / Carb 0.18.0)
     studioNeu(w)
   end)
 end
@@ -1715,8 +1719,16 @@ function K.lies(w)
   studioNeu(w)
 end
 
+-- Ethos speichert das Modell (Menü zu, Modellwechsel, Ausschalten): eine offene oder angefangene Datei zuerst
+-- vollständig schreiben (Kanäle, Schalter, Studio-Wahl und Zahlen stehen dort), dann den Widget-Speicher. Nach einem
+-- Update (w.speicherAlt) bleibt der Widget-Speicher im vorigen FORMAT mit allem, bis die Datei geschrieben ist.
 function K.schreibe(w)
   local F = lade("felder.lua")
+  if w.dateiOffen or w.dateiF or w.speicherAlt then
+    w.dateiOffen, w.dateiJetzt, w.dateiF = false, false, nil
+    local ok, erfolg = pcall(F.schreibeDatei, w)
+    if not (ok and erfolg) then print("Gas Engine ECU: Datei konnte nicht geschrieben werden") end
+  end
   F.schreibe(w)
 end
 

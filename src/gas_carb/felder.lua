@@ -392,6 +392,7 @@ M.SZUSATZ = { "sink", "fl", "t", "cht", "zel", "rpm", "ecu" }
 function M.lies(w, nurDatei)
   local c
   if nurDatei and type(w.cfg) == "table" then c = w.cfg else c = M.standard(); w.cfg = c end
+  if not nurDatei then w.speicherAlt = nil end   -- gilt nur für den Widget-Speicher, der jetzt gelesen wird
   local gefunden = false
   local altFormat = false   -- älteres FORMAT gelesen: Kanäle, Schalter und Studio-Wahl gelten aus dem Widget-Speicher
   -- Quellen aus dem Widget-Speicher
