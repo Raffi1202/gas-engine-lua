@@ -183,8 +183,9 @@ do
       end
     end
     if SZ:sub(1, 7) == "schlepp" then
-      local function tippe(id)
-        for i = 1, w.nZiele do if w.ziele[i].id == id then local z = w.ziele[i]
+      -- ab 1.18.0 (Seite «Flüge»): Zeile antippen = Ziel «wahl» mit der Flugnummer, GESAMT statt SCHLIESSEN
+      local function tippe(id, arg)
+        for i = 1, w.nZiele do if w.ziele[i].id == id and (arg == nil or w.ziele[i].arg == arg) then local z = w.ziele[i]
           local x, y = math.floor(z.x + z.b / 2), math.floor(z.y + z.h / 2)
           K.ereignis(w, EVT_TOUCH, TOUCH_START, x, y); K.ereignis(w, EVT_TOUCH, TOUCH_END, x, y); return true end end
         return false
@@ -205,7 +206,7 @@ do
       elseif schritt == 11 and t > 21.2 and (SZ == "schleppx" or SZ == "schleppy" or SZ == "schleppz") then schritt = 31
         w.schlepps = { { nr = 1, ml = 5 }, { nr = 2, ml = 7, h = 300 }, { nr = 3, ml = 9 } }; w.nSchlepp = 3
         print("TEST x vorher tank", math.floor(w.tk.verbr), "ue", w.ue.verbr and math.floor(w.ue.verbr))
-      elseif schritt == 31 and t > 21.6 then schritt = 32; print("TEST x zeile2", tippe("zs2"), w.dialog, w.detail)
+      elseif schritt == 31 and t > 21.6 then schritt = 32; print("TEST x zeile2", tippe("wahl", 2), w.dialog, w.flugWahl)
       elseif schritt == 32 and t > 22.0 then schritt = 33; print("TEST x laufend loeschbar?", "-")
         print("TEST x loeschen", tippe("loeschen"), w.dialog)
       elseif schritt == 33 and t > 22.4 then schritt = 34
@@ -214,20 +215,19 @@ do
         print("TEST x ja", tippe("ja_loeschen"), w.dialog)
         local n = {} for _, e in ipairs(w.schlepps) do n[#n + 1] = e.nr .. ":" .. e.ml end
         print("TEST x nachher", table.concat(n, " "), "nSchlepp", w.nSchlepp, "tank", math.floor(w.tk.verbr), "ue", w.ue.verbr and math.floor(w.ue.verbr))
-      elseif schritt == 34 and t > 22.8 then schritt = 35; print("TEST x zsl", tippe("zsl"), w.dialog, w.detail)
+      elseif schritt == 34 and t > 22.8 then schritt = 35; print("TEST x zsl", tippe("wahl", w.nSchlepp + 1), w.dialog, w.flugWahl)
       elseif schritt == 35 and t > 23.2 and SZ ~= "schleppz" then schritt = 36; print("TEST x loeschen laufend", tippe("loeschen"), w.dialog)
       elseif schritt == 36 and t > 23.6 then schritt = 37; print("TEST x ja laufend", tippe("ja_loeschen"), w.dialog, "sl", w.sl, "liste", #w.schlepps, "nSchlepp", w.nSchlepp, "tank", math.floor(w.tk.verbr))
       elseif schritt == 11 and t > 21.2 and SZ ~= "schleppl" then schritt = 21
         local s1 = w.schlepps[1]
         print("TEST schlepp1", s1 and s1.nr, s1 and s1.ml, s1 and s1.h, s1 and s1.steig, s1 and s1.sink, s1 and s1.fl, s1 and s1.t, s1 and s1.cht, s1 and s1.zel, s1 and s1.rpm, s1 and s1.ecu)
-        print("TEST tippe zeile1", tippe("zs1"), "dialog", w.dialog, "detail", w.detail)
+        print("TEST tippe zeile1", tippe("wahl", 1), "dialog", w.dialog, "flugWahl", w.flugWahl)
       elseif schritt == 21 and t > 21.6 and SZ ~= "schleppd" then schritt = 22
-        print("TEST tippe reset hinter detail", tippe("zuruecksetzen"), "dialog", w.dialog)
-        print("TEST tippe schliessen", tippe("schliessen"), "dialog", w.dialog)
+        print("TEST tippe gesamt", tippe("gesamt"), "dialog", w.dialog, "flugWahl", w.flugWahl)
       elseif schritt == 22 and t > 22 then schritt = 23
-        print("TEST tippe laufend", tippe("zsl"), "dialog", w.dialog, "detail", w.detail)
+        print("TEST tippe laufend", tippe("wahl", w.nSchlepp + 1), "dialog", w.dialog, "flugWahl", w.flugWahl)
       elseif schritt == 23 and t > 22.4 and SZ ~= "schleppd" then schritt = 11.5
-        print("TEST tippe schliessen", tippe("schliessen"), "dialog", w.dialog)
+        print("TEST tippe gesamt", tippe("gesamt"), "dialog", w.dialog, "flugWahl", w.flugWahl)
       elseif schritt == 11.5 and t > 22.8 then schritt = 12; print("TEST tippe reset", tippe("zuruecksetzen")); zeig("Reset gefragt")
       elseif schritt == 12 and t > 23.5 then schritt = 13; print("TEST tippe ja reset", tippe("ja_reset")); zeig("nach Reset")
       end

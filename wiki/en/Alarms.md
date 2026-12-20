@@ -2,7 +2,7 @@
 
 # Alarms
 
-> **Stable release:** Gas Engine ECU 1.17.0 / Carb 0.17.0.
+> **Stable release:** Gas Engine ECU 1.18.0 / Carb 0.18.0.
 
 Every monitored value has **two thresholds**: **warning** (orange, announcement) and **alarm** (red, announcement and, if switched on, vibration). The announcement repeats every «Repeat every» seconds (default 30 s) while the condition lasts and stops when the value is good again (the message then stays on the display for 3 s, without announcement or vibration). Without an RPM value (source missing or deleted) «ENGINE OFF» never appears. With several messages at once the message line appears in the chosen language. Ethos speaks numbers in the radio's language (a limit of `system.playNumber`), the text in the widget's language. The mute switch silences all announcements; the colours stay. A 0 switches a limit off.
 

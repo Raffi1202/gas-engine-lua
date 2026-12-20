@@ -263,7 +263,8 @@ function K.neu()
     meld = {}, aktiv = {}, nAktiv = 0, stufe = 0, zustand = "keine", zustandT = "KEINE DATEN", meldText = "",
     seite = 1, seiten = 3, ziele = {},
     -- Texte der Kopfleiste (kopf.lua) zu den Schlüsseln von w.zustand und w.v.motor; Z.text übersetzt sie
-    T = { alarm = "ALARM", warnung = "WARNUNG", ok = "LÄUFT", keine = "KEINE DATEN", aus = "AUS",
+    -- Zustandspille OK wie in allen Luas (Linie, Entscheid 8 A); WARMLAUF steht in der Motor-Pille (motorLaeuft)
+    T = { alarm = "ALARM", warnung = "WARNUNG", ok = "OK", keine = "KEINE DATEN",
       motorAus = "ZÜNDUNG AUS", motorAusK = "ZÜND. AUS", motorEin = "ZÜNDUNG EIN", motorEinK = "ZÜND. EIN",
       motorLaeuft = "MOTOR LÄUFT", motorLaeuftK = "LÄUFT" },
     tk = { verbr = 0, pt = {}, pv = {}, pn = 0 },
@@ -275,6 +276,9 @@ function K.neu()
     schlepps = {},          -- abgeschlossene Flüge { ml, h, steig } (dauerhaft, höchstens MAX_SCHLEPPS)
     sl = nil,               -- laufender oder pausierter Flug { ml, h, steig, pause } (dauerhaft)
     nSchlepp = 0,           -- Nummer des letzten abgeschlossenen Flugs
+    flugWahl = nil,         -- Seite 3: gewählter Flug (Nummer; nil = GESAMT), oben = Rollstand der Liste
+    oben = 0,
+    minA = {}, minE = {},   -- Seite 2: MIN je Akku (tiefste Zelle) und je Empfangszeile seit Start bzw. Zurücksetzen
   }
   grenzen(w)
   if CATEGORY_SYSTEM_EVENT and SYSTEM_EVENT_TELEMETRY_ACTIVE then
@@ -441,6 +445,7 @@ local function schleppEnde(w, ja)
     s[#s + 1] = neu
     while #s > MAX_SCHLEPPS do table.remove(s, 1) end
     w.sl = nil
+    w.flugWahl, w.oben = w.nSchlepp, 0                -- Linie, Entscheid 7 A: der beendete Flug ist gewählt
     spiele(w, "flug_beendet")
     if w.cfg.ansage and w.cfg.zahl and not w.v.stumm and system.playNumber then
       pcall(system.playNumber, floor((sl.ml or 0) + 0.5), UNIT_MILLILITER, 0)
@@ -456,6 +461,7 @@ end
 local FLUG_HAPPEN = 10   -- Flüge je wakeup-Häppchen (gemessen im Lasttest)
 local function uebersichtZurueck(w, now)
   w.ue, w.schlepps, w.nSchlepp, w.listeRoh = {}, {}, 0, nil
+  w.flugWahl, w.oben, w.minA, w.minE = nil, 0, {}, {}   -- GESAMT; MIN auf Seite 2 neu
   if w.sl then w.sl = { ml = 0, pause = w.sl.pause } end
   hinweis(w, "Übersicht zurückgesetzt", now)
   spiele(w, "uebersicht_geloescht")
@@ -581,11 +587,19 @@ local function liesLangsam(w)
       if x > rb.spitze then rb.spitze = x end
     end
   end
+  local mE = w.minE
   for i = 1, 2 do
     for _, b in ipairs({ "R24", "R900", "Vfr" }) do
       local k = "rx" .. i .. b
-      v[k] = vfrWert(w, k, zahl(c[k]))
+      local x = vfrWert(w, k, zahl(c[k]))
+      v[k] = x
+      if x and v.tele and (mE[k] == nil or x < mE[k]) then mE[k] = x end   -- MIN auf Seite 2 (nicht gespeichert)
     end
+  end
+  local mA = w.minA
+  for i = 1, 3 do
+    local z = w.akku[i].tief
+    if z and v.tele and z >= 0.5 and (mA[i] == nil or z < mA[i]) then mA[i] = z end
   end
   v.winde = aktiv(c.winde, c.windeInv)
   v.bremse = aktiv(c.bremse, c.bremseInv)
@@ -894,7 +908,15 @@ local function warnungen(w, now)
     w.meldText = t
   end
 
-  -- w.zustandT = Anzeigetext (Seiten, Kompaktansicht, Studio), w.zustand = Schlüssel für kopf.lua (Farbe, Text w.T)
+  -- w.zustandT = Zustand für Lua-Studio (lua:zustand: KEINE DATEN, WARMLAUF, LÄUFT, WARNUNG, ALARM; AUS ohne
+  -- Studio-Wert), w.zustand = Schlüssel für kopf.lua und die Kompaktleiste (Farbe, Text w.T: OK, WARNUNG, ALARM,
+  -- KEINE DATEN). WARMLAUF steht in der Motor-Pille an Stelle von MOTOR LÄUFT, solange ein Zylinder unter «kalt» ist
+  -- (Linie, Entscheid 8 A; gleiche Farbe, Akzent gefüllt).
+  local kalt = false
+  if w.lauf and g.chtKalt then
+    for i = 1, 5 do local x = v["cht" .. i]; if x and x < g.chtKalt then kalt = true end end
+  end
+  w.T.motorLaeuft, w.T.motorLaeuftK = kalt and "WARMLAUF" or "MOTOR LÄUFT", kalt and "WARMLAUF" or "LÄUFT"
   if st == 2 then
     w.zustandT, w.zustand = "ALARM", "alarm"
   elseif st == 1 then
@@ -902,12 +924,9 @@ local function warnungen(w, now)
   elseif not d or v.rpm == nil then
     w.zustandT, w.zustand = "KEINE DATEN", "keine"
   elseif w.lauf then
-    local kalt = false
-    for i = 1, 5 do local x = v["cht" .. i]; if g.chtKalt and x and x < g.chtKalt then kalt = true end end
     w.zustandT, w.zustand = kalt and "WARMLAUF" or "LÄUFT", "ok"
-    w.T.ok = w.zustandT                               -- Warmlauf und Läuft: beide grün (Entscheid 30.11.2026)
   else
-    w.zustandT, w.zustand = "AUS", "aus"
+    w.zustandT, w.zustand = "AUS", "ok"               -- Linie, Entscheid 8 A: Zustandspille OK (statt AUS)
   end
 end
 
@@ -1157,16 +1176,18 @@ end
 -- damit schon das erste Bild der Seite unter der Befehlsgrenze bleibt (ab 1.17.0). Fehlt ein Text, kostet er nur im
 -- ersten Bild etwas mehr.
 local SEITENTEXTE = {
-  { "ZYLINDER", "DREHZAHL", "KRAFTSTOFF", "Z1", "Z2", "Z3", "Z4", "Z5", "U/min", "Gas", "Druck", "Tankinhalt",
-    "im Menü setzen", "Restzeit", "VOLLGETANKT", "Höhe", "Steigen", "Speed", "KEINE DATEN" },
+  { "ZYLINDER", "DREHZAHL", "KRAFTSTOFF", "Z1", "Z2", "Z3", "Z4", "Z5", "U/min", "GAS", "Druck", "Tankinhalt",
+    "im Menü setzen", "Restzeit", "VOLLGETANKT", "HÖHE", "STEIGEN", "SPEED", "KEINE DATEN",
+    "ZYLINDER MAX", "TANK", "VERBRAUCH", "AKKU 1", "AKKU 2", "AKKU 3", "RXBATT", "DRUCK", "ECU", "ZYL.-DIFF",
+    "DURCHFLUSS" },
   { "STROMWEICHE (KANALSTRÖME)", "STROMWEICHE", "Zellenzahl im Menü wählen", "Keine Akkus gewählt",
-    "Keine Kanalströme gewählt", "Zustand FEHLER", "Zustand OK", "K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8",
-    "EMPFANG", "RX1", "RX2", "RSSI 2,4 GHz", "RSSI 900 MHz", "RXBATT", "ZÜNDAKKU", "AKKU 1", "AKKU 2", "AKKU 3" },
-  { "GESAMT", "Max Höhe", "Verbrauch gesamt", "Max Steigen", "Max Durchfluss", "Max Sinken", "Mittl. Durchfluss",
-    "Max Zylinder", "Min Zelle", "Max Drehzahl", "Min ECU-Spannung", "FLÜGE", "antippen = Werte", "läuft",
-    "Max- und Min-Werte und Flüge seit dem letzten Zurücksetzen", "ÜBERSICHT ZURÜCKSETZEN" },
+    "Zustand FEHLER", "Zustand OK", "K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8",
+    "EMPFANG", "RX1", "RX2", "VFR", "2,4 GHz", "900 MHz", "RXBATT", "ZÜNDAKKU" },
+  { "GESAMT", "Dauer", "Verbrauch", "Ø Durchfluss", "Max. Zylinder", "Max. Drehzahl", "Max. Durchfluss", "Max. Höhe",
+    "Max. Steigen", "Max. Sinken", "Min. Zelle", "Min. ECU-Akku", "FLÜGE", "Nr", "Noch kein Flug", "FLUG LÖSCHEN",
+    "ÜBERSICHT ZURÜCKSETZEN", "Keine Sensoren gewählt", "ml", "Max °C" },
 }
-local KOPFTEXTE = { "VFR", "RSSI", "RX", "CHOKE", "CHOKE AUS!", "ECU" }
+local KOPFTEXTE = { "VFR", "RSSI", "RX", "CHOKE", "CHOKE AUS!", "ECU", "WARMLAUF", "MOTOR LÄUFT", "LÄUFT" }
 local function seitenTexte(w)
   local tr, g = Z.vorab, w.g                     -- übersetzt und merkt in zeichnen.lua (Z.tr = w.uebers)
   w.vorS, w.vorTr = w.seite, w.uebers
@@ -1191,7 +1212,8 @@ local function kopfWerte(w)
   end
   v.rx = rx
   v.sender = w.qSender and zahl(w.qSender) or nil
-  if v.zuend == nil then v.motor = nil             -- Motor-Pille = Zündschalter
+  if v.zuend == nil then                           -- ohne Zündschalter: Motor-Pille aus der Drehzahl (Entscheid 8 A)
+    v.motor = w.lauf and "laeuft" or nil
   elseif v.zuend == false then v.motor = "aus"
   else v.motor = w.lauf and "laeuft" or "ein" end
   w.kopfZeit = w.sl and w.sl.t or 0                -- Motorlaufzeit des laufenden Flugs
@@ -1238,6 +1260,8 @@ end
 
 function K.wecke(w)
   local now = os.clock()
+  local langsam = false                           -- true: Elektrik in diesem Aufruf gelesen (teuer, 3 Akkus zu 8 Zellen)
+  local schritt = false                           -- true: Such- oder Studio-Schritt in diesem Aufruf
   if w.tS == nil then
     w.tS, w.tL, w.tE, w.tT, w.tB = now - 1, now - 1, now - 3, now, now - 1
   end
@@ -1283,6 +1307,7 @@ function K.wecke(w)
       if now - w.tL >= DT_LANGSAM then
         w.tL = now
         liesLangsam(w)
+        langsam = true
       end
       if now - w.tE >= 2 then
         w.tE = now
@@ -1323,15 +1348,18 @@ function K.wecke(w)
     if w.schwer then
       -- nichts weiter in diesem Aufruf
     elseif w.studioZ and not w.studioZ.fertig and not w.suchLaeuft then
+      schritt = true
       local ok, e = pcall(studioSchritt, w, now)
       if not ok then w.studioZ.fertig = true; print("Gas Engine ECU: Studio: " .. tostring(e)) end
     elseif w.funkeOffen and now - (w.tFunke or 0) >= 2 then
       w.funkeOffen = false
+      schritt = true
       local ok, e = pcall(studioFunke, w)
       if not ok then print("Gas Engine ECU: Studio: " .. tostring(e)) end
     end
     -- Die Suche läuft in Schritten, ein Schritt je Aufruf (Ethos begrenzt die Befehle je Aufruf)
     if w.suchLaeuft and not w.schwer then
+      schritt = true
       local ok, n = pcall(function() return lade("suche.lua")(w) end)
       if not ok then
         w.suchZ, w.suchLaeuft = nil, false
@@ -1394,14 +1422,19 @@ function K.wecke(w)
     end
     Z.tr, Z.punkt = w.uebers, w.sp == 2       -- Englisch: Texte übersetzen, Dezimalpunkt und Tausender-Komma
     local L = w.L
-    if L and L.kompakt then                       -- Kompaktansicht: nur kompakt.lua, die Seiten freigeben
-      if KOMPAKT == nil then
+    if L and L.kompakt then                       -- Kompaktansicht: kompakt.lua (Seite 1 und Leiste), Seiten 2 und 3
+      if KOMPAKT == nil then                      -- im Kompaktraster aus seite2.lua / seite3.lua
         for i = 1, SEITEN do SEITE[i] = nil end
         collectgarbage()
         KOMPAKT = lade("kompakt.lua")
       end
       -- Studio-Plätze «zylinder»/«tank» brauchen Seite 1 auch in der Kompaktansicht
-      if SEITE[1] == nil and stu and stu.st and stu.st.seite1 then SEITE[1] = lade("seite1.lua") end
+      local n = w.seite > 1 and w.seite or ((stu and stu.st and stu.st.seite1) and 1 or nil)
+      if n and SEITE[n] == nil then
+        for i = 1, SEITEN do SEITE[i] = nil end
+        collectgarbage()
+        SEITE[n] = lade("seite" .. n .. ".lua")
+      end
     elseif SEITE[w.seite] == nil then
       KOMPAKT = nil
       for i = 1, SEITEN do SEITE[i] = nil end
@@ -1410,7 +1443,28 @@ function K.wecke(w)
     end
     w.blink = floor(now * 2) % 2 == 0
     kopfWerte(w)
-    if w.uebers and (w.vorS ~= w.seite or w.vorTr ~= w.uebers) and not (L and L.kompakt) then pcall(seitenTexte, w) end
+    if w.uebers and (w.vorS ~= w.seite or w.vorTr ~= w.uebers) then pcall(seitenTexte, w) end
+    local Sv = SEITE[w.seite]                     -- Seiten 2 und 3: Texte und Farben im wakeup vorbereiten (Befehlsgrenze)
+    local kp = (L and L.kompakt) and true or false
+    if w.seite > 1 and Sv and Sv.vorbereiten then
+      if w.bS ~= w.seite or w.bK ~= kp then
+        -- Seitenwechsel: dieser Aufruf lädt die Seite und übersetzt ihre Texte; vorbereitet und gezeichnet wird im
+        -- nächsten Aufruf (Befehlsgrenze). Bis dahin bleibt das alte Bild stehen.
+        w.bS, w.bK, w.tB = w.seite, kp, now - DT_BILD
+        return
+      end
+      if langsam and not w.bAuf then
+        -- Elektrik eben gelesen: Vorbereiten auf den nächsten Aufruf schieben (höchstens einmal nacheinander)
+        w.bAuf, w.tB = true, now - DT_BILD
+        return
+      end
+      w.bAuf = nil
+      if not schritt then                         -- Such- oder Studio-Schritt: Bild mit den Texten von vorher
+        local ok, e = pcall(Sv.vorbereiten, w, Z)
+        if not ok then w.e2, w.e3 = nil, nil; print("Gas Engine ECU: Seite " .. w.seite .. ": " .. tostring(e)) end
+      end
+    end
+    w.bS, w.bK = w.seite, kp
     lcd.invalidate()
   end
 end
@@ -1438,7 +1492,7 @@ function K.zeichne(w)
     if KOMPAKT then KOMPAKT.leiste(w, L, Z, math.floor(36 * L.s)) end
     ANSICHT.zeichne(w, L, Z, an, nil, SEITE[1])
     ANSICHT.hinweis(w, L, Z)
-    if w.dialog and w.dialog ~= "detail" then Z.dialog(w, L) end   -- z. B. Rückfrage des Knopfs im Platz «tank»
+    if w.dialog then Z.dialog(w, L) end           -- z. B. Rückfrage des Knopfs im Platz «tank»
     studioZeile(w, L)
     if w.fehler then Z.fehlerZeichen(L) end
     return
@@ -1447,7 +1501,11 @@ function K.zeichne(w)
     if W < 400 or H < 180 then
       Z.zuKlein(L, K.modellName(24))
     elseif KOMPAKT then                          -- erstes Bild: kompakt.lua lädt erst im nächsten wakeup
-      KOMPAKT.zeichne(w, L, Z)
+      local S = SEITE[w.seite]
+      if w.seite == 1 then KOMPAKT.zeichne(w, L, Z)
+      elseif S then S.zeichne(w, L, Z) end
+      KOMPAKT.leiste(w, L, Z, L.kh)
+      if w.dialog then Z.dialog(w, L) end
     end
     studioZeile(w, L)
     if w.fehler then Z.fehlerZeichen(L) end
@@ -1461,16 +1519,14 @@ function K.zeichne(w)
   if an and w.seite == 1 then ANSICHT.zeichne(w, L, Z, an, nil, S)        -- Studio ersetzt nur Seite 1
   elseif S then S.zeichne(w, L, Z) end
   KOPF.zeichne(w, L, Z)
+  -- Seitenzähler antippbar (Linie, Entscheid 5 A), nie niedriger als 32 Pixel
+  if not w.dialog then Z.ziel(w, "weiter", W - 64 * L.s, 0, 64 * L.s, math.max(L.sb, L.tipp)) end
   local h = w.hinweis                              -- Studio-Hinweis in der Hinweiszeile (ab 1.17.0)
   if w.studioT and not h then w.hinweis = w.studioT end
   KOPF.meldung(w, L, Z)
   w.hinweis = h
   if ANSICHT then ANSICHT.hinweis(w, L, Z) end
-  if w.dialog == "detail" then
-    if S and S.detail then S.detail(w, L, Z) end
-  elseif w.dialog then
-    Z.dialog(w, L)
-  end
+  if w.dialog then Z.dialog(w, L) end
   studioZeile(w, L)
   if w.fehler then Z.fehlerZeichen(L) end
 end
@@ -1478,13 +1534,13 @@ end
 local function treffer(w, x, y)
   for i = w.nZiele or 0, 1, -1 do          -- zuletzt gezeichnet liegt oben (Rückfrage)
     local z = w.ziele[i]
-    if x >= z.x and x < z.x + z.b and y >= z.y and y < z.y + z.h then return z.id end
+    if x >= z.x and x < z.x + z.b and y >= z.y and y < z.y + z.h then return z.id, z.arg end
   end
   return nil
 end
 
 -- Ein Knopf wurde angetippt (Finger auf und ab auf demselben Knopf, ohne Wisch).
-local function knopf(w, id, now)
+local function knopf(w, id, now, arg)
   if id == "vollgetankt" and w.dialog == nil then
     w.dialog = "tank"
   elseif id == "abbrechen" then
@@ -1500,43 +1556,66 @@ local function knopf(w, id, now)
   elseif (id == "ja_schlepp" or id == "nein_schlepp") and w.dialog == "schlepp" then
     w.dialog = nil
     schleppEnde(w, id == "ja_schlepp")
-  elseif type(id) == "string" and id:sub(1, 2) == "zs" and w.dialog == nil then
-    w.detail = id == "zsl" and "sl" or tonumber(id:sub(3))   -- Zeile der Flugliste: Detailfenster
-    w.dialog = "detail"
-  elseif id == "schliessen" and w.dialog == "detail" then
-    w.dialog = nil
-  elseif id == "loeschen" and w.dialog == "detail" and ((w.detail == "sl" and w.sl) or (type(w.detail) == "number" and w.schlepps[w.detail])) then
+  elseif id == "weiter" and w.dialog == nil then    -- Linie, Entscheid 5 A: Seitenzähler antippen = nächste Seite
+    w.seite = w.seite % SEITEN + 1
+  elseif id == "wahl" and w.dialog == nil then      -- Zeile der Flugliste: ihre Werte links (Entscheid 3 A)
+    w.flugWahl = arg
+  elseif id == "gesamt" and w.dialog == nil then    -- Knopf GESAMT: wieder die Werte seit dem Zurücksetzen
+    w.flugWahl = nil
+  elseif id == "loeschen" and w.dialog == nil and w.flugWahl then
     w.dialog = "loeschen"
   elseif id == "ja_loeschen" and w.dialog == "loeschen" then
     w.dialog = nil
-    local s = w.schlepps
-    if w.detail == "sl" then
+    local s, nr = w.schlepps, w.flugWahl
+    if w.sl and nr == w.nSchlepp + 1 then
       w.sl = nil                               -- laufender/pausierter Eintrag: zählt nicht, Nummer bleibt frei
       w.dateiOffen, w.dateiJetzt = true, true
-    elseif type(w.detail) == "number" and s[w.detail] then
-      table.remove(s, w.detail)                -- nur dieser Eintrag; Tank und «Dieser Flug» bleiben
-      for i, e in ipairs(s) do e.nr = i end    -- neu durchnummerieren
-      w.nSchlepp = #s
-      w.dateiOffen, w.dateiJetzt = true, true
+    else
+      for i, e in ipairs(s) do
+        if e.nr == nr then
+          table.remove(s, i)                   -- nur dieser Eintrag; Tank und Gesamtwerte bleiben
+          for k, e2 in ipairs(s) do e2.nr = k end   -- neu durchnummerieren
+          w.nSchlepp = #s
+          w.dateiOffen, w.dateiJetzt = true, true
+          break
+        end
+      end
     end
+    w.flugWahl = nil                           -- danach GESAMT (Entscheid 7 A: nichts gewählt)
   end
   w.tB = 0
 end
 
 -- Wisch nach links/rechts blättert zwischen den Seiten. Am Rand (Seite 1 nach rechts, letzte Seite nach links)
 -- bleibt der Wisch bei Ethos, damit man wie gewohnt zum nächsten Bildschirm kommt (gemessen: Ethos blättert nur,
--- wenn das Widget die Bewegung nicht für sich behält). Bei offener Rückfrage wird nicht geblättert.
+-- wenn das Widget die Bewegung nicht für sich behält). Auf Seite 3 rollt ein Wisch auf/ab die Flugliste.
+-- Drehrad: Seite 1 -> 2 -> 3, auf Seite 3 wählt es den Flug (vor den ersten Flug = GESAMT, dann zurück zu Seite 2).
+-- Seitenzähler antippen: nächste Seite (Linie, Entscheid 5 A, nur im Vollbild). Bei offener Rückfrage wird nicht
+-- geblättert; das Ereignis bleibt beim Widget, damit Ethos es nicht verlässt.
 function K.ereignis(w, kat, wert, x, y)
-  -- Drehrad: rechts = nächste Seite, links = vorige Seite (auch für Sender ohne Touch). Bei offener Rückfrage
-  -- oder offenem Detailfenster nichts tun, das Ereignis aber behalten, damit Ethos das Widget nicht verlässt.
   if EVT_KEY and kat == EVT_KEY then
     local vor = KEY_ROTARY_RIGHT and wert == KEY_ROTARY_RIGHT
     local zur = KEY_ROTARY_LEFT and wert == KEY_ROTARY_LEFT
     if not (vor or zur) then return false end
-    if w.dialog == nil then
+    if w.dialog then return true end
+    if w.seite < SEITEN then
       w.seite = clamp(w.seite + (vor and 1 or -1), 1, SEITEN)
-      w.tB = 0
+    elseif SEITE[3] and SEITE[3].stelle then
+      local S3 = SEITE[3]
+      local i = S3.stelle(w, w.flugWahl)
+      if zur and i == 0 then
+        w.seite = SEITEN - 1
+      else
+        i = clamp(i + (vor and 1 or -1), 0, S3.anzahl(w))
+        w.flugWahl = i > 0 and S3.eintrag(w, i) or nil
+        local sicht = w.sicht or 6
+        if i > w.oben + sicht then w.oben = i - sicht end
+        if i > 0 and i <= w.oben then w.oben = i - 1 end
+      end
+    else
+      w.seite = clamp(w.seite + (vor and 1 or -1), 1, SEITEN)
     end
+    w.tB = 0
     return true
   end
   if kat ~= EVT_TOUCH then return false end
@@ -1544,17 +1623,20 @@ function K.ereignis(w, kat, wert, x, y)
   if x == nil or y == nil then return false end
   local t = w.touch
   if wert == TOUCH_START then
-    w.touch = { x = x, y = y, id = treffer(w, x, y) }
+    local id, arg = treffer(w, x, y)
+    w.touch = { x = x, y = y, id = id, arg = arg }
     return w.dialog ~= nil
   elseif wert == TOUCH_MOVE and t then
     local dx, dy = x - t.x, y - t.y
     if abs(dx) > SLOP or abs(dy) > SLOP then t.id = nil end
     if w.dialog then return true end
-    if not t.mein and not t.ethos and abs(dx) > SLOP and abs(dx) > abs(dy) then
+    if not t.mein and not t.ethos and not t.rollen and abs(dx) > SLOP and abs(dx) > abs(dy) then
       local hinein = (dx < 0 and w.seite < SEITEN) or (dx > 0 and w.seite > 1)
       if hinein then t.mein = true else t.ethos = true end
     end
-    t.dx = dx
+    if w.seite == 3 and not t.mein and not t.ethos and abs(dy) > SLOP and abs(dy) > abs(dx) then t.rollen = true end
+    t.dx, t.dy = dx, dy
+    if t.rollen then return true end
     return not t.ethos
   elseif wert == TOUCH_END and t then
     w.touch = nil
@@ -1565,8 +1647,18 @@ function K.ereignis(w, kat, wert, x, y)
       end
       return true
     end
-    if t.id and t.id == treffer(w, x, y) then
-      knopf(w, t.id, os.clock())
+    if t.rollen then
+      local schritte = floor(abs(t.dy or 0) / 40)
+      if schritte > 0 then
+        local n = (w.sl and 1 or 0) + #w.schlepps
+        w.oben = clamp((w.oben or 0) + ((t.dy < 0) and schritte or -schritte), 0, max(0, n - (w.sicht or 6)))
+        w.tB = 0
+      end
+      return true
+    end
+    local id, arg = treffer(w, x, y)
+    if t.id and t.id == id then
+      knopf(w, id, os.clock(), arg or t.arg)
       return true
     end
     return w.dialog ~= nil

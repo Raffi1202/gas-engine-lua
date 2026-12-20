@@ -27,7 +27,7 @@ The search recognises sensors by their FrSky ID (application ID) and by known na
 - For each battery: **role** (receiver, ignition, starter, ECU, battery), **cells** (needed for a plain voltage sensor) and **type** (LiPo, LiFe, NiMH; changing it sets the two cell limits).
 
 ## Menu groups
-Engine · Engine: limits (0 = off) · Engine: display scales · Fuel · Flight and reception · Batteries · Power switch (RB, if present) · Receiver · Switches in the status bar · Display (language) · Warnings · Alarm also with motor off.
+Engine · Fuel · Flight and reception · Batteries (cell or voltage sensor) · Power switch (RB, if present) · Receiver · Engine: limits (0 = off) · Warnings · Alarm also with motor off · Switches · Fields and scales · Display (language, theme, header bar). From ECU 1.18.0 / Carb 0.18.0 «Switches in the status bar» is just «Switches» and «Engine: display scales» is «Fields and scales»; the settings and their values stay.
 
 Sensors, channels and switches are stored in the model, all other values in `daten/<model file>.txt` in the script folder (named after the model file, e.g. `daten/model01.txt`, not after the model name). Every setting with default and range is listed in chapter 8 of the manual.
 

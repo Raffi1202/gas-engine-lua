@@ -6,7 +6,7 @@
 
 **Does the motor switch mute alarms?** No. By default every warning and alarm also comes with the motor switch at Off. You can silence single limits in «Alarm also with motor off»; the display keeps its colour.
 
-**Can I use it without touch?** Yes, the rotary encoder changes pages. Questions, REFUELLED and the flight list need touch in this version.
+**Can I use it without touch?** Yes, the rotary encoder changes pages and selects the flights on page 3. Questions, REFUELLED and the buttons on page 3 need touch.
 
 **Where are my settings?** Sensors, channels and switches in the model; all other values in `daten/<model file>.txt` in the script folder (named after the model file, e.g. `model01.txt`). They stay when you update.
 

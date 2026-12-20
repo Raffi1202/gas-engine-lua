@@ -1,6 +1,6 @@
 {
  "lua": "gas_ecu",
- "luaVersion": "1.17.0",
+ "luaVersion": "1.18.0",
  "formate": [
   1
  ],
@@ -102,8 +102,8 @@
   }
  ],
  "hinweis": {
-  "de": "Im Vollbild ersetzt eine Ansicht nur die Seite 1 (Motor). Die Seiten 2 (Elektrik) und 3 (Übersicht mit Flugliste) zeichnet das Lua weiter selbst. Die Grenze von «RX1 Empfang» gilt für beide Empfänger (RX1 und RX2).",
-  "en": "In full screen a view replaces page 1 (engine) only. Pages 2 (electrics) and 3 (summary with flight list) stay as drawn by the Lua. The limit of «RX1 signal» applies to both receivers (RX1 and RX2)."
+  "de": "Im Vollbild ersetzt eine Ansicht nur die Seite 1 (Motor). Die Seiten 2 (Elektrik) und 3 (Flüge) zeichnet das Lua weiter selbst. Die Grenze von «RX1 Empfang» gilt für beide Empfänger (RX1 und RX2).",
+  "en": "In full screen a view replaces page 1 (engine) only. Pages 2 (electrics) and 3 (flights) stay as drawn by the Lua. The limit of «RX1 signal» applies to both receivers (RX1 and RX2)."
  },
  "werte": [
   {

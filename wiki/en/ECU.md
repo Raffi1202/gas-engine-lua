@@ -2,7 +2,7 @@
 
 # Gas Engine ECU
 
-> **Stable release:** Gas Engine ECU 1.17.0 / Carb 0.17.0.
+> **Stable release:** Gas Engine ECU 1.18.0 / Carb 0.18.0.
 
 **Gas Engine ECU** is the widget for **fuel-injected engines with an ECU**. It shows cylinder temperatures (1–5 cylinders), RPM, fuel pressure, ECU voltage, tank, up to three batteries, power switch and reception, warns with colour, voice and vibration and keeps a list of your flights.
 
@@ -10,8 +10,8 @@
 
 | | |
 |---|---|
-| Version | 1.17.0 |
-| Package | `Gas-Engine-ECU-1.17.0.zip` (release) |
+| Version | 1.18.0 |
+| Package | `Gas-Engine-ECU-1.18.0.zip` (release) |
 | Folder on the SD card | `SD:/scripts/gas_ecu/` |
 | Manual (PDF) | [English](../../docs/Gas%20Engine%20ECU%20-%20Manual.pdf) · [German](../../docs/Gas%20Engine%20ECU%20-%20Anleitung.pdf) |
 

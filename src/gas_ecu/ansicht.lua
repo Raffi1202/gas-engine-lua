@@ -237,6 +237,15 @@ local function gruppe(w, L, Z, S1, pl, x, y, b, h)
   else S1.kraftstoff(w, Lp, Z, x, b, y, h, true) end
 end
 
+-- Ring nur in den zwei Grössen der Linie (Aussenradius 66 / Strich 12 oder 48 / 9). Rückgabe: Radius, Strich,
+-- Raum oben und unten; nil = keine passt (der Platz zeigt den Wert dann als Zahl)
+local function ringGroesse(L, b, h)
+  local s = L.s
+  if h - 60 * s >= 66 * s * 1.71 and b >= 144 * s then return 66 * s, 12 * s, 32 * s, 28 * s end
+  if h - 46 * s >= 48 * s * 1.71 and b >= 108 * s then return 48 * s, 9 * s, 24 * s, 22 * s end
+  return nil
+end
+
 function A.zeichne(w, L, Z, an, dy, S1)
   local C0, s = Z.C, L.s
   FK = Z.hell and "h" or "d"
@@ -259,7 +268,12 @@ function A.zeichne(w, L, Z, an, dy, S1)
       end
       if st == 1 then fb = rgb(pl.farbeWarn, C.sWarn) elseif st == 2 then fb = rgb(pl.farbeAlarm, C.sAlarm) end
       local titel = pl.titel or name
-      Z.feld(x, y, b, h, 6 * s, st == 2 and fb or C.rand, rgb(pl.hintergrund, C.panel), st == 2 and max(2, floor(3 * s)) or 1)
+      -- Linie: Kachel Radius 8, Rand 1 px, bei Alarm 3 px; Hintergrund aus der Studio-Datei
+      Z.rund(x, y, b, h, floor(8 * s), st == 2 and fb or C.rand)
+      Z.innen(x, y, b, h, st == 2 and max(2, floor(3 * s + 0.5)) or 1, rgb(pl.hintergrund, C.kachel))
+      -- Linie, Entscheid 2 A: Balken links bzw. Streifen oben in der Zustandsfarbe, wenn der Wert überwacht wird
+      -- (Grenze in der Studio-Datei), sonst in Akzent
+      local bf = w.studio.grenze[pl.w] and Z.stufenFarbe(st, C.gruen) or C.akzent
       local th = max(15, 16 * s)
       local mi, ma = pl.min or 0, pl.max or 100
       if not pl.min and pl.w:match("^lua:") then
@@ -277,42 +291,59 @@ function A.zeichne(w, L, Z, an, dy, S1)
       local zl = zt and (zt .. " " .. Z.zahl(zv, stellen)) or nil
       local d = pl.darstellung
       if zust then d = "status" end
+      local ra, sw, rob, run
+      if d == "ring" then
+        ra, sw, rob, run = ringGroesse(L, b, h)
+        if not ra then d = "zahl" end                  -- passt keine der zwei Ringgrössen: als Zahl
+      end
+      if d ~= "ring" and d ~= "balken_s" then
+        if L.kompakt then Z.rechteck(x + 3 * s, y + 8 * s, max(2, floor(3 * s + 0.5)), h - 16 * s, bf)
+        else Z.rechteck(x + 4 * s, y + 10 * s, max(2, floor(4 * s + 0.5)), h - 20 * s, bf) end
+      end
       if d == "zahl" or d == "status" then
         Z.text(L, x + b / 2, y + th * 0.6 + 2 * s, titel, 13, C.dim, CENTERED, b - 8 * s)
         local ym = y + (h + th) / 2 - (zl and 6 * s or 0)
         Z.wert(L, x + b / 2, ym, txt, d == "status" and 20 or 24, d == "status" and (zf or wf) or wf, CENTERED, b - 8 * s)
         if zl then Z.text(L, x + b / 2, y + h - 9 * s, zl, 12, C.dim, CENTERED, b - 8 * s) end
       elseif d == "ring" then
-        Z.text(L, x + b / 2, y + 4 * s + th / 2, titel, 13, C.dim, CENTERED, b - 10 * s)
-        local oben = y + 6 * s + th
-        local r2 = min(b * 0.36, (y + h - oben - 4 * s) * 0.56)
-        local r1 = r2 - max(5, floor(r2 * 0.16))
-        local cx, cy = x + b / 2, oben + r2 + 2 * s
-        Z.bogen(cx, cy, r1, r2, 225, 495, C.rand)
-        if anteil > 0 then Z.bogen(cx, cy, r1, r2, 225, 225 + 270 * anteil, fb) end
-        Z.wert(L, cx, cy - 2 * s, txt, 22, wf, CENTERED, r1 * 1.8)
-        if zl then Z.text(L, cx, cy + r1 * 0.55, zl, 12, C.dim, CENTERED, r1 * 1.6) end
+        -- Linie: feste Ringgrösse, Streifen oben, Titel mittig oben, Zahl 42/34 (kleiner Ring 24/20), Einheit 9
+        -- darunter, Zusatz mittig unten
+        local gross = ra > 60 * s
+        Z.rechteck(x + 10 * s, y + 3 * s, b - 20 * s, max(2, floor((gross and 4 or 3) * s + 0.5)), bf)
+        Z.text(L, x + b / 2, y + (gross and 19 or 14) * s, titel, gross and 14 or 12, st == 2 and C.titelAlarm or C.titel, CENTERED, b - 16 * s)
+        local cx = x + b / 2
+        local cy = y + rob + ra + (h - rob - run - ra * 1.71) / 2
+        Z.bogen(cx, cy, ra - sw, ra, 225, 495, C.spur)
+        if anteil > 0 then Z.bogen(cx, cy, ra - sw, ra, 225, 225 + 270 * anteil, fb) end
+        local zahl = (v ~= nil) and Z.zahl(v, stellen) or (txt ~= nil and txt or nil)
+        local lang = zahl and #zahl > 3
+        local zg = gross and (lang and 34 or 42) or (lang and 20 or 24)
+        local vy = cy - 4 * s
+        local _, hw = Z.wert(L, cx, vy, zahl, zg, st > 0 and wf or (zf or C.weiss), CENTERED, 2 * (ra - sw) - 6 * s, true)
+        if v ~= nil and einh ~= "" then
+          Z.text(L, cx, vy + max(hw or 0, 16 * s) / 2 + (gross and 9 or 7) * s, einh, 9, C.titel, CENTERED, 2 * (ra - sw) - 10 * s)
+        end
+        if zl then Z.text(L, cx, y + h - (gross and 16 or 12) * s, zl, gross and 12 or 10, C.titel, CENTERED, b - 16 * s) end
       elseif d == "balken_w" then
-        Z.text(L, x + 8 * s, y + th * 0.6 + 2 * s, titel, 13, C.dim, LEFT, b * 0.5)
+        Z.text(L, x + 16 * s, y + th * 0.6 + 2 * s, titel, 13, C.titel, LEFT, b * 0.5 - 12 * s)
         Z.wert(L, x + b - 8 * s, y + th * 0.6 + 2 * s, txt, 16, wf, RIGHT, b * 0.5)
         local by, bh = y + th + 6 * s, max(6, h - th - 12 * s - (zl and 12 * s or 0))
-        Z.feld(x + 8 * s, by, b - 16 * s, bh, 3 * s, C.grau, C.leer)
-        if anteil > 0 then Z.rechteck(x + 8 * s + 2, by + 2, (b - 16 * s - 4) * anteil, bh - 4, fb) end
+        Z.balken(L, x + 12 * s, by, b - 20 * s, bh, anteil, fb)
         if zl then Z.text(L, x + b / 2, y + h - 8 * s, zl, 12, C.dim, CENTERED, b - 8 * s) end
       elseif d == "balken_s" then
         Z.text(L, x + b / 2, y + th * 0.6 + 2 * s, titel, 13, C.dim, CENTERED, b - 6 * s)
         local unten = 18 * s + (zl and 12 * s or 0)
         local bw, by = min(b * 0.5, 40 * s), y + th + 6 * s
         local bh = max(6, h - th - 10 * s - unten)
-        Z.feld(x + (b - bw) / 2, by, bw, bh, 3 * s, C.grau, C.leer)
+        Z.rund(x + (b - bw) / 2, by, bw, bh, 3 * s, C.spur)
         if anteil > 0 then Z.rechteck(x + (b - bw) / 2 + 2, by + 2 + (bh - 4) * (1 - anteil), bw - 4, (bh - 4) * anteil, fb) end
         Z.wert(L, x + b / 2, by + bh + 9 * s, txt, 15, wf, CENTERED, b - 6 * s)
         if zl then Z.text(L, x + b / 2, y + h - 7 * s, zl, 12, C.dim, CENTERED, b - 6 * s) end
       elseif d == "kurve" then
-        Z.text(L, x + 8 * s, y + th * 0.6 + 2 * s, titel, 13, C.dim, LEFT, b * 0.5)
+        Z.text(L, x + 16 * s, y + th * 0.6 + 2 * s, titel, 13, C.titel, LEFT, b * 0.5 - 12 * s)
         Z.wert(L, x + b - 8 * s, y + th * 0.6 + 2 * s, txt, 16, wf, RIGHT, b * 0.5)
         local k = kurvePunkt(pl, v, now)
-        local gx, gy, gb, gh = x + 8 * s, y + th + 6 * s, b - 16 * s, h - th - 12 * s
+        local gx, gy, gb, gh = x + 14 * s, y + th + 6 * s, b - 22 * s, h - th - 12 * s
         lcd.color(fb)
         local vx, vy
         for j = 1, k.n do

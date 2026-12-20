@@ -9,22 +9,24 @@ This project is open source and free. If you like it, you can support it with a 
 > **Configure on your PC with [Lua-Studio](https://github.com/Raffi1202/lua-studio)** – arrange the screen, choose values, alarms and colours, then transfer to the radio. Download: [latest release](https://github.com/Raffi1202/lua-studio/releases/latest) · [Wiki](https://github.com/Raffi1202/lua-studio/tree/main/wiki)
 
 Two full-screen widgets for FrSky radios running **Ethos 26.1 or newer**. They show the telemetry of a gas engine on
-three pages (engine, electrics, summary with flight list) or in a compact view, and warn with colour, voice and
+three pages (engine, electrics, flights) or in a compact view, and warn with colour, voice and
 vibration. Display, menu and voice in German and English.
 
 | Widget | For | Version | Folder on the SD card |
 |---|---|---|---|
-| **Gas Engine ECU** | Fuel-injected engines with an ECU (RPM, cylinders, fuel pressure, ECU voltage) | 1.17.0 | `SD:/scripts/gas_ecu/` |
-| **Gas Engine Carb** | Carburettor engines, e.g. with FrSky AES / AES II | 0.17.0 | `SD:/scripts/gas_carb/` |
+| **Gas Engine ECU** | Fuel-injected engines with an ECU (RPM, cylinders, fuel pressure, ECU voltage) | 1.18.0 | `SD:/scripts/gas_ecu/` |
+| **Gas Engine Carb** | Carburettor engines, e.g. with FrSky AES / AES II | 0.18.0 | `SD:/scripts/gas_carb/` |
 
 |  | Dark | Light | Alarm |
 |---|---|---|---|
 | **Gas Engine ECU** | ![Gas Engine ECU, page 1, dark theme](docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2019%20Englisch%20Seite%201%20Normal.png) | ![Gas Engine ECU, page 1, light theme](docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2020%20Englisch%20Seite%201%20Design%20hell.png) | ![Gas Engine ECU, page 1 with an alarm](docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2012%20Englisch%20Seite%201%20Alarm.png) |
 | **Gas Engine Carb** | ![Gas Engine Carb, page 1, dark theme](docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2011%20Englisch%20Seite%201%20Motor.png) | ![Gas Engine Carb, page 1, light theme](docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2020%20Englisch%20Seite%201%20Design%20hell.png) | ![Gas Engine Carb, page 1 with an alarm](docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2019%20Englisch%20Seite%201%20Alarm.png) |
 
-Screenshots from the Ethos simulator (X18RS, 800 × 480), as of ECU 1.17.0 / Carb 0.17.0.
+Screenshots from the Ethos simulator (X18RS, 800 × 480), as of ECU 1.18.0 / Carb 0.18.0.
 
 **Status:** stable release. License: GPL-3.0, see below.
+
+**New in Gas Engine ECU 1.18.0 / Carb 0.18.0:** **one line for all our widgets** (same tiles with a stripe on the left, rings, buttons and confirmations, same grid on full screen and in the compact view). Three pages: 1 engine (cylinder columns, large RPM gauge with throttle bar, fuel with tank and REFUELLED), 2 electrics (batteries with one bar per cell, reception per receiver and band, power switch, RXBATT, ignition battery), 3 flights. Change pages by swiping, with the rotary encoder or by tapping the page counter «n/3»; the compact view now has pages 2 and 3 as well. Flights page without a detail window: a tapped flight shows its values on the left instead of TOTAL, buttons TOTAL, DELETE FLIGHT n and RESET SUMMARY; after a flight ends, that flight is selected. The state pill shows OK, WARM-UP is shown in the engine pill. Menu: «Switches» (was «Switches in the status bar»), «Fields and scales» (was «Engine: display scales») before «Display»; all settings are kept.
 
 **New in Gas Engine ECU 1.17.0 / Carb 0.17.0:** **selectable header bar** in the widget menu › Display › «Header pill 1–3» and «Header field 1–3» (pills: state, engine (ignition), choke, switch 1/2, ECU voltage; fields: VFR, RSSI, receiver battery, radio battery, signal bars, flight time, clock, model name, flight number). Default: state · engine | VFR · flight time; the page number is always on the right.
 
@@ -43,7 +45,7 @@ a Lua-Studio limit without a number keeps the factory limit; memory is freed on 
 
 ## Quick start
 
-1. Download `Gas-Engine-ECU-1.17.0.zip` or `Gas-Engine-Carb-0.17.0.zip` from the latest **release**.
+1. Download `Gas-Engine-ECU-1.18.0.zip` or `Gas-Engine-Carb-0.18.0.zip` from the latest **release**.
 2. Connect the radio by USB, choose **Ethos Suite** on the radio and open **FrSky Suite** on the computer.
 3. Suite › **Lua library** › **Install from local ZIP** › choose the ZIP (do not unzip it). Restart the radio.
 4. Model › **DISP** › new screen with layout **full screen** (the tile labelled «Full screen») › choose the widget.
@@ -82,7 +84,7 @@ Fuel pressure is not assigned by the search (no sensor with a known ID); choose 
 
 **X20 / X20 Pro:** the scripts may live in the internal memory (`SCRIPTS:/gas_ecu/`, `SCRIPTS:/gas_carb/`) instead of the SD card. The widgets and the Studio files work from both places (`SCRIPTS:/studio/` is searched first).
 
-Questions, «Refuelled» and the flight list need touch; the rotary encoder only changes pages.
+Questions, «Refuelled» and the buttons of the flights page need touch; the rotary encoder changes pages and selects the flights on page 3.
 
 ## Lua-Studio
 

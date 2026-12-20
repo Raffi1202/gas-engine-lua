@@ -27,7 +27,7 @@ Die Suche erkennt Sensoren an ihrer FrSky-ID (Application-ID) und an bekannten N
 - Je Akku: **Rolle** (Empfänger, Zündung, Anlasser, ECU, Akku), **Zellen** (nötig bei reinem Spannungssensor) und **Art** (LiPo, LiFe, NiMH; ein Wechsel setzt die zwei Zellgrenzen).
 
 ## Menügruppen
-Motor · Motor: Grenzwerte (0 = aus) · Motor: Skalen der Anzeige · Kraftstoff · Flug und Empfang · Akkus (Zellen- oder Spannungssensor) · Stromweiche (RB, falls vorhanden) · Empfänger · Schalter in der Statusleiste · Anzeige (Sprache) · Warnungen · Alarm auch bei Motor aus.
+Motor · Kraftstoff · Flug und Empfang · Akkus (Zellen- oder Spannungssensor) · Stromweiche (RB, falls vorhanden) · Empfänger · Motor: Grenzwerte (0 = aus) · Warnungen · Alarm auch bei Motor aus · Schalter · Felder und Skalen · Anzeige (Sprache, Design, Kopfleiste). Ab ECU 1.18.0 / Carb 0.18.0 heisst «Schalter in der Statusleiste» nur noch «Schalter» und «Motor: Skalen der Anzeige» heisst «Felder und Skalen»; die Einstellungen und ihre Werte bleiben.
 
 Sensoren, Kanäle und Schalter speichert das Modell, alle übrigen Werte die Datei `daten/<Modelldatei>.txt` im Skriptordner (benannt nach der Modelldatei, z. B. `daten/model01.txt`, nicht nach dem Modellnamen). Jede Einstellung mit Standard und Bereich steht in Kapitel 8 der Anleitung.
 

@@ -29,6 +29,9 @@ local function stift()
 end
 local function hat(t) for _, x in ipairs(texte) do if x:find(t, 1, true) then return true end end return false end
 local L = { s = 1, W = 784, H = 316, top = 40, gp = 8, sb = 40, mh = 20, klein = false, fi = setmetatable({}, { __index = function() return 1 end }) }
+-- Kompaktraster (ab ECU 1.18.0 / Carb 0.18.0, Linie): Leiste 36 hoch, Inhalt ab y 41
+local LK = { s = 1, W = 784, H = 316, top = 0, gp = 5, sb = 36, kh = 36, y0 = 41, tipp = 32, mh = 20, klein = false, kompakt = true,
+  fi = L.fi }
 
 for _, o in ipairs({ "gas_ecu", "gas_carb" }) do
   local dir = "src/" .. o .. "/"
@@ -128,7 +131,8 @@ for _, o in ipairs({ "gas_ecu", "gas_carb" }) do
   K.zeichne(ws0, L, Z)
   pruefe(o, "Kopfleiste ganz ohne Empfang: Strich statt Wert", hat("--") and not hat("dB") and not hat("%"))
 
-  -- Kompaktansicht (Leiste oben) und Seite 2 (Empfangskachel)
+  -- Kompaktansicht (Leiste oben, ab 1.18.0 kompakt.lua K.leiste) und Seite 2 (Empfangskachel; ab 1.18.0 bereitet
+  -- S.vorbereiten im wakeup die Texte vor, Name «VFR» und Wert «97 %» stehen getrennt)
   local KO, S2 = dofile(dir .. "kompakt.lua"), dofile(dir .. "seite2.lua")
   local function voll(art, rssi, eh)
     local x = sicht(art, rssi, eh, nil)
@@ -137,41 +141,57 @@ for _, o in ipairs({ "gas_ecu", "gas_carb" }) do
     x.akku = { {}, {}, {} }; x.tk = {}; x.rb = { k = {} }; x.dz = {}; x.nZyl = 2; x.g.aName = {}
     return x
   end
+  local function seite2(x)
+    local ok, e = pcall(S2.vorbereiten, x, Z)
+    if not ok then return ok, e end
+    return pcall(S2.zeichne, x, L, Z)
+  end
   Z = stift()
   local wk = voll("RSSI", 80, "dB")
-  local okK, eK = pcall(KO.zeichne, wk, L, Z)
+  local okK, eK = pcall(KO.leiste, wk, LK, Z, LK.kh)
   pruefe(o, "Kompaktansicht ohne VFR: «RSSI 80 dB» " .. tostring(not okK and eK or ""), okK and hat("RSSI 80 dB"))
   Z = stift()
   wk = voll("VFR", 97, "%")
-  okK, eK = pcall(KO.zeichne, wk, L, Z)
+  okK, eK = pcall(KO.leiste, wk, LK, Z, LK.kh)
   pruefe(o, "Kompaktansicht mit VFR: «VFR 97 %» " .. tostring(not okK and eK or ""), okK and hat("VFR 97 %"))
-  -- Seite 2: Kachel EMPFANG je Empfänger: mit VFR-Sensor «VFR 97 %», sonst RSSI je Band mit dB
+  -- Seite 2: Kachel EMPFANG je Empfänger: mit VFR-Sensor Zeile «VFR» mit «97 %», dazu RSSI je Band mit dB
+  L.y0, L.tipp, L.kh = 82, 40, 40
   Z = stift()
   local w2s = voll("RSSI", 80, "dB")
   w2s.cfg = { rx1R24 = r24, rx1Vfr = vfr }; w2s.v.rx1R24, w2s.v.rx1Vfr = 80, 97
-  local okS, eS = pcall(S2.zeichne, w2s, L, Z)
-  pruefe(o, "Seite 2 mit VFR: «VFR 97 %» statt RSSI " .. tostring(not okS and eS or ""), okS and hat("VFR 97 %") and not hat("80 dB"))
-  -- Statusleiste RSSI (w.nurRssi, Befund B4): Seite 2 zeigt RSSI, obwohl «RX1 VFR» belegt ist
-  Z = stift()
+  local okS, eS = seite2(w2s)
+  pruefe(o, "Seite 2 mit VFR: «VFR» «97 %» und RSSI «80 dB» " .. tostring(not okS and eS or ""), okS and hat("VFR") and hat("97 %") and hat("80 dB"))
+  -- Alarmzeile: VFR zuerst (Stufe aus VFR), mit Statusleiste RSSI die RSSI-Zeile
+  w2s.g.rssiWarn, w2s.g.rssiAlarm = 90, 85
+  pcall(S2.vorbereiten, w2s, Z)
+  local z = w2s.e2 and w2s.e2.rx[1] and w2s.e2.rx[1].z or {}
+  pruefe(o, "Seite 2: Grenzwerte färben die VFR-Zeile (97 % gut), nicht RSSI (80 dB unter Alarm)",
+    z[1] and z[1][1] == "VFR" and z[1][6] == 0 and z[2] and z[2][6] == 0)
+  -- Statusleiste RSSI (w.nurRssi, Befund B4): Alarm schaut auf RSSI
   w2s.nurRssi = true
-  okS, eS = pcall(S2.zeichne, w2s, L, Z)
-  pruefe(o, "Seite 2 bei Statusleiste RSSI: «80 dB» statt VFR " .. tostring(not okS and eS or ""), okS and hat("80 dB") and not hat("VFR 97 %"))
-  -- RSSI-Sensor gewählt, aber ohne Wert: VFR als Ersatz wie Alarm und Studio-Wert
+  pcall(S2.vorbereiten, w2s, Z)
+  z = w2s.e2 and w2s.e2.rx[1] and w2s.e2.rx[1].z or {}
+  pruefe(o, "Seite 2 bei Statusleiste RSSI: RSSI-Zeile «80 dB» trägt die Alarmstufe", z[2] and z[2][2] == "80 dB" and z[2][6] == 2 and z[1][6] == 0)
   Z = stift()
+  okS, eS = seite2(w2s)
+  pruefe(o, "Seite 2 bei Statusleiste RSSI: «80 dB» sichtbar " .. tostring(not okS and eS or ""), okS and hat("80 dB"))
+  -- RSSI-Sensor gewählt, aber ohne Wert: VFR als Ersatz wie Alarm und Studio-Wert
   w2s.v.rx1R24 = nil
-  okS, eS = pcall(S2.zeichne, w2s, L, Z)
-  pruefe(o, "Seite 2 bei Statusleiste RSSI, RSSI ohne Wert: «VFR 97 %» als Ersatz " .. tostring(not okS and eS or ""), okS and hat("VFR 97 %"))
+  pcall(S2.vorbereiten, w2s, Z)
+  z = w2s.e2 and w2s.e2.rx[1] and w2s.e2.rx[1].z or {}
+  pruefe(o, "Seite 2 bei Statusleiste RSSI, RSSI ohne Wert: VFR-Zeile «97 %» zählt als Ersatz", z[1] and z[1][2] == "97 %" and z[1][6] == 0 and z[2] and z[2][2] == nil)
+  w2s.g.rssiWarn, w2s.g.rssiAlarm = nil, nil
   w2s.v.rx1R24 = 80
   w2s.nurRssi = nil
   Z = stift()
   w2s.cfg = { rx1R24 = r24 }; w2s.v.rx1Vfr = nil
-  okS, eS = pcall(S2.zeichne, w2s, L, Z)
-  pruefe(o, "Seite 2 ohne VFR: «80 dB» " .. tostring(not okS and eS or ""), okS and hat("80 dB") and not hat("VFR 9"))
-  -- VFR erkennt man an der AppID: VFR-Sensor mit Einheit dB im Feld «RSSI 2,4 GHz» wird als «VFR 55 %» gezeigt
+  okS, eS = seite2(w2s)
+  pruefe(o, "Seite 2 ohne VFR: «80 dB» " .. tostring(not okS and eS or ""), okS and hat("80 dB") and not hat("VFR") and not hat("97 %"))
+  -- VFR erkennt man an der AppID: VFR-Sensor mit Einheit dB im Feld «RSSI 2,4 GHz» wird mit «55 %» gezeigt
   Z = stift()
   local vfrDb = quelle(0xF010, 55); vfrDb.stringUnit = function() return "dB" end
   w2s.cfg = { rx1R24 = vfrDb }; w2s.v.rx1R24 = 55; w2s.vfrFeld = { rx1R24 = true }
-  okS, eS = pcall(S2.zeichne, w2s, L, Z)
+  okS, eS = seite2(w2s)
   pruefe(o, "Seite 2: VFR-AppID im RSSI-Feld: Beschriftung VFR und «55 %» statt «55 dB» " .. tostring(not okS and eS or ""), okS and hat("55 %") and hat("VFR") and not hat("dB"))
   -- Ungültiger VFR-Wert (-1): Kopfleiste zeigt Strich, nicht «-1 %»
   Z = stift()

@@ -9,22 +9,24 @@ Dieses Projekt ist Open Source und kostenlos. Wenn es dir gefällt, kannst du es
 > **Am PC einrichten mit [Lua-Studio](https://github.com/Raffi1202/lua-studio)**: Bildschirm einteilen, Werte, Alarme und Farben wählen, auf die Funke übertragen.
 
 Zwei Vollbild-Widgets für FrSky-Sender mit **Ethos 26.1 oder neuer**. Sie zeigen die Telemetrie eines
-Verbrennungsmotors auf drei Seiten (Motor, Elektrik, Übersicht mit Flugliste) oder in der Kompaktansicht und warnen mit
+Verbrennungsmotors auf drei Seiten (Motor, Elektrik, Flüge) oder in der Kompaktansicht und warnen mit
 Farbe, Ansage und Vibration. Anzeige, Menü und Ansagen deutsch und englisch.
 
 | Widget | Für | Version | Ordner auf der SD-Karte |
 |---|---|---|---|
-| **Gas Engine ECU** | Einspritzmotoren mit ECU (Drehzahl, Zylinder, Kraftstoffdruck, ECU-Spannung) | 1.17.0 | `SD:/scripts/gas_ecu/` |
-| **Gas Engine Carb** | Vergasermotoren, z. B. mit FrSky AES / AES II | 0.17.0 | `SD:/scripts/gas_carb/` |
+| **Gas Engine ECU** | Einspritzmotoren mit ECU (Drehzahl, Zylinder, Kraftstoffdruck, ECU-Spannung) | 1.18.0 | `SD:/scripts/gas_ecu/` |
+| **Gas Engine Carb** | Vergasermotoren, z. B. mit FrSky AES / AES II | 0.18.0 | `SD:/scripts/gas_carb/` |
 
 |  | Dunkel | Hell | Alarm |
 |---|---|---|---|
 | **Gas Engine ECU** | ![Gas Engine ECU, Seite 1, dunkles Design](docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2001%20Seite%201%20Normal.png) | ![Gas Engine ECU, Seite 1, helles Design](docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2018%20Seite%201%20Design%20hell.png) | ![Gas Engine ECU, Seite 1 mit Alarm](docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2002%20Seite%201%20Alarm.png) |
 | **Gas Engine Carb** | ![Gas Engine Carb, Seite 1, dunkles Design](docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2001%20Seite%201%20Motor%20AES%202%20Zylinder.png) | ![Gas Engine Carb, Seite 1, helles Design](docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2017%20Seite%201%20Design%20hell.png) | ![Gas Engine Carb, Seite 1 mit Alarm](docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2018%20Seite%201%20Alarm.png) |
 
-Bilder aus dem Ethos-Simulator (X18RS, 800 × 480), Stand ECU 1.17.0 / Carb 0.17.0.
+Bilder aus dem Ethos-Simulator (X18RS, 800 × 480), Stand ECU 1.18.0 / Carb 0.18.0.
 
 **Stand:** stabile Version. Lizenz: GPL-3.0, siehe unten.
+
+**Neu in Gas Engine ECU 1.18.0 / Carb 0.18.0:** **einheitliche Linie** aller unserer Widgets (gleiche Kacheln mit Streifen links, Ringe, Knöpfe und Rückfragen, gleiches Raster im Vollbild und im Kompaktfenster). Drei Seiten: 1 Motor (Zylinder-Säulen, grosser Drehzahl-Bogen mit Gas-Balken, Kraftstoff mit Tank und VOLLGETANKT), 2 Elektrik (Akkus mit Balken je Zelle, Empfang je Empfänger und Band, Stromweiche, RXBATT, Zündakku), 3 Flüge. Blättern mit Wischen, Drehrad oder Antippen des Seitenzählers «n/3»; das Kompaktfenster hat jetzt auch die Seiten 2 und 3. Flüge-Seite ohne Detailfenster: ein angetippter Flug zeigt seine Werte links an Stelle von GESAMT, Knöpfe GESAMT, FLUG n LÖSCHEN und ÜBERSICHT ZURÜCKSETZEN; nach dem Flug ist der beendete Flug gewählt. Die Zustandspille zeigt OK, WARMLAUF steht in der Motor-Pille. Menü: «Schalter» (bisher «Schalter in der Statusleiste»), «Felder und Skalen» (bisher «Motor: Skalen der Anzeige») vor «Anzeige»; alle Einstellungen bleiben erhalten.
 
 **Neu in Gas Engine ECU 1.17.0 / Carb 0.17.0:** **Kopfleiste wählbar** im Widget-Menü › Anzeige › «Kopfleiste Pille 1–3» und «Kopfleiste Feld 1–3» (Pillen: Zustand, Motor (Zündung), Choke, Schalter 1/2, ECU-Spannung; Felder: VFR, RSSI, Empfängerakku, Senderakku, Empfangsbalken, Flugzeit, Uhrzeit, Modellname, Flugnummer). Werk: Zustand · Motor | VFR · Flugzeit; der Seitenzähler steht immer rechts.
 
@@ -43,7 +45,7 @@ Lua-Studio-Grenze ohne Zahl behält die Werkgrenze; Speicher wird beim Modellwec
 
 ## Schnellstart
 
-1. Aus dem neusten **Release** `Gas-Engine-ECU-1.17.0.zip` oder `Gas-Engine-Carb-0.17.0.zip` laden.
+1. Aus dem neusten **Release** `Gas-Engine-ECU-1.18.0.zip` oder `Gas-Engine-Carb-0.18.0.zip` laden.
 2. Sender per USB anschliessen, am Sender **Ethos Suite** wählen, am Computer die **FrSky Suite** öffnen.
 3. Suite › **Lua-Bibliothek** › **Von lokaler ZIP installieren** › die ZIP wählen (nicht entpacken). Sender neu starten.
 4. Modell › **DISP** › neuer Bildschirm im Layout **Vollbild** (die Kachel mit der Beschriftung «Full screen») › Widget wählen.
@@ -80,7 +82,7 @@ Der Kraftstoffdruck wird von der Suche nicht zugewiesen (kein Sensor mit bekannt
 
 **X20 / X20 Pro:** Die Skripte können dort im internen Speicher liegen (`SCRIPTS:/gas_ecu/`, `SCRIPTS:/gas_carb/`) statt auf der SD-Karte. Widgets und Studio-Dateien funktionieren an beiden Orten (`SCRIPTS:/studio/` wird zuerst durchsucht).
 
-Rückfragen, «Vollgetankt» und die Flugliste brauchen Berührung; das Drehrad blättert nur die Seiten.
+Rückfragen, «Vollgetankt» und die Knöpfe der Flüge-Seite brauchen Berührung; das Drehrad blättert die Seiten und wählt auf Seite 3 die Flüge.
 
 ## Lua-Studio
 

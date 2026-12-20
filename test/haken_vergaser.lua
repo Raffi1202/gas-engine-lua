@@ -95,7 +95,7 @@ do
       w.nSchlepp = 3
       w.ue.verbr, w.ue.hMax, w.ue.steigMax, w.ue.sinkMax, w.ue.chtMax, w.ue.rpmMax, w.ue.flussMax = 570, 410, 3.6, -3.1, 171, 8240, 101   -- Gesamt passend zu den Flügen
     end
-    if SZ == "flugdetail" and not w.tD and os.clock() - t0 > 4 then w.tD = true; w.seite = 3; w.dialog, w.detail = "detail", 2 end
+    if SZ == "flugdetail" and not w.tD and os.clock() - t0 > 4 then w.tD = true; w.seite = 3; w.flugWahl = 2 end   -- ab 0.18.0: Flug 2 gewählt, Werte links
     local r = weckeAlt(w)
     if SZ == "dreh" and not w.tR and (os.clock() - t0) > 2 then w.tR = true   -- Drehrad: rechts, rechts, rechts, links
       local f = {}

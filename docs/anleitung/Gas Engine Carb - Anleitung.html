@@ -31,19 +31,19 @@
   .neu { break-before: page; }
   .klein { font-size: 9pt; color: #56607a; }
 </style></head><body>
-<h1>Gas Engine Carb</h1><div class='unter'>Anleitung, Version 0.17.0 · Stand 05.12.2026</div>
+<h1>Gas Engine Carb</h1><div class='unter'>Anleitung, Version 0.18.0 · Stand 20.12.2026</div>
 <p>Gas Engine Carb ist ein Vollbild-Widget für FrSky-Sender mit Ethos. Es zeigt die Telemetrie eines Vergasermotors, zum Beispiel mit FrSky AES: Zylindertemperaturen, Drehzahl, Tank, Akkus, Stromweiche und Empfang. Es warnt mit Farbe, Ansage und Vibration und führt eine Liste deiner Flüge.</p>
 <h2>1 Was du brauchst</h2><ul class='haken'>
 <li>Einen FrSky-Sender mit Ethos 26.1 oder neuer und Farbdisplay (X20, X18, X14, X10 u. a.).</li>
 <li>Die FrSky Suite auf dem Computer (zum Installieren), oder einen Kartenleser.</li>
-<li>Die Datei <b>Gas-Engine-Carb-0.17.0.zip</b> aus dem GitHub-Release.</li>
+<li>Die Datei <b>Gas-Engine-Carb-0.18.0.zip</b> aus dem GitHub-Release.</li>
 <li>Ein Modell mit Telemetrie: mindestens Drehzahl oder Zylindertemperatur. Alles weitere ist freiwillig.</li>
 <li>Einen Dreistufenschalter für Aus / Zündung / Choke (für Flugliste und «Motor aus»-Alarm).</li>
 </ul>
 <h2>2 Installieren</h2><h3>Mit der FrSky Suite (empfohlen)</h3><ol>
 <li>Schliesse den Sender per USB an den Computer an und wähle auf dem Sender <b>Ethos Suite</b>.</li>
 <li>Öffne die FrSky Suite und wähle <b>Lua-Bibliothek</b>.</li>
-<li>Klicke <b>Von lokaler ZIP installieren</b> und wähle <b>Gas-Engine-Carb-0.17.0.zip</b>. Entpacke die ZIP vorher nicht.</li>
+<li>Klicke <b>Von lokaler ZIP installieren</b> und wähle <b>Gas-Engine-Carb-0.18.0.zip</b>. Entpacke die ZIP vorher nicht.</li>
 <li>Trenne den Sender und starte ihn neu.</li>
 </ol><h3>Ohne Suite, über die SD-Karte</h3><ol>
 <li>Entpacke die ZIP auf dem Computer. Darin liegt der Ordner <b>gas_carb</b>.</li>
@@ -67,19 +67,21 @@
 <li>Stelle <b>Anzahl Zylinder</b>, <b>Tankinhalt</b> und bei jedem Akku <b>Rolle</b>, <b>Zellen</b> und <b>Art</b> ein.</li>
 </ol><p>Die Sensoren erkennt die Suche an ihrer FrSky-Kennung (Application ID) und an bekannten Namen. Wird ein Sensor gelöscht («---»), leert das Lua das zugehörige Feld; «Suchen» füllt es wieder (die Suche füllt nur leere Felder).</p>
 <h2 class='neu'>5 Die Anzeige</h2>
-<p>Drei Seiten. Weiter mit Wischen nach links oder Drehrad nach rechts, zurück mit Wischen nach rechts oder Drehrad nach links. Der erste Drehrad-Schritt nach dem Laden wählt in Ethos das Widget aus.</p>
+<p>Drei Seiten: 1 Motor, 2 Elektrik, 3 Flüge. Weiter mit Wischen nach links, Drehrad nach rechts oder Antippen des Seitenzählers oben rechts (n/3, nur im Vollbild); zurück mit Wischen nach rechts oder Drehrad nach links. Auf Seite 3 wählt das Drehrad die Flüge. Der erste Drehrad-Schritt nach dem Laden wählt in Ethos das Widget aus. Alle Seiten haben dieselben Kacheln wie die anderen Widgets: Ecken mit Radius 8 und links ein Streifen, bei überwachten Werten in der Zustandsfarbe (grün = OK, orange = Warnung, rot = Alarm), sonst in der Akzentfarbe.</p>
 <h3>Seite 1 Motor</h3>
 <div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2001%20Seite%201%20Motor%20AES%202%20Zylinder.png"><div class="t">Seite 1 im Simulator</div></div>
-<table><tr><th style='width:22%'>Teil</th><th>Was es zeigt</th></tr><tr><td>Kopfleiste oben</td><td>Links bis drei Pillen, ab Werk Zustand (LÄUFT, WARMLAUF, KEINE DATEN, WARNUNG, ALARM) und Motor (Zündung). Rechts bis drei Felder, ab Werk VFR und Flugzeit; ganz rechts steht immer die Seite. Wählbar unter <b>Anzeige › Kopfleiste Pille 1–3</b> und <b>Kopfleiste Feld 1–3</b> (Kapitel 8).</td></tr><tr><td>Meldezeile</td><td>Alle aktiven Warnungen (orange) und Alarme (rot) als Text.</td></tr><tr><td>Zylinder</td><td>Ein Balken je Zylinder mit Temperatur, Trendpfeil, Unterschied und Höchstwert.</td></tr><tr><td>Drehzahl</td><td>Bogen mit Drehzahl und Höchstwert, darunter der Gasbalken in Prozent.</td></tr><tr><td>Kraftstoff</td><td>Tank in Prozent und ml, Verbrauch, Durchfluss, Restzeit, Knopf <b>VOLLGETANKT</b>.</td></tr><tr><td>Fussleiste</td><td>Höhe, Steigen, Geschwindigkeit.</td></tr></table>
+<table><tr><th style='width:22%'>Teil</th><th>Was es zeigt</th></tr><tr><td>Kopfleiste oben</td><td>Links bis drei Pillen, ab Werk Zustand (OK, KEINE DATEN, WARNUNG, ALARM) und Motor (ZÜNDUNG AUS, ZÜNDUNG EIN, MOTOR LÄUFT; solange ein Zylinder unter «Zylinder kalt unter» ist, steht WARMLAUF an Stelle von MOTOR LÄUFT, in derselben Farbe). Ohne zugewiesenen Zündschalter zeigt die Motor-Pille MOTOR LÄUFT bzw. WARMLAUF aus der Drehzahl, solange der Motor läuft, sonst keine Pille. Rechts bis drei Felder, ab Werk VFR und Flugzeit; ganz rechts steht immer die Seite. Wählbar unter <b>Anzeige › Kopfleiste Pille 1–3</b> und <b>Kopfleiste Feld 1–3</b> (Kapitel 8).</td></tr><tr><td>Meldezeile</td><td>Alle aktiven Warnungen (orange) und Alarme (rot) als Text.</td></tr><tr><td>Zylinder</td><td>1 bis 5 Säulen, je Zylinder mit Temperatur und Höchstwert-Marke, darunter die Zeile «Diff | Max».</td></tr><tr><td>Drehzahl</td><td>Grosser Bogen mit Farbzonen, Höchstwert-Marke und MAX, darunter der Gasbalken in Prozent.</td></tr><tr><td>Kraftstoff</td><td>Tank-Säule mit Reservemarke, Tank in Prozent und ml, Verbrauch, Durchfluss, Restzeit, Knopf <b>VOLLGETANKT</b>.</td></tr><tr><td>Fussleiste</td><td>Höhe (mit MAX), Steigen, Geschwindigkeit. Nur Werte mit Sensor; ohne alle drei entfällt die Fussleiste.</td></tr></table>
 <h3>Seite 2 Elektrik</h3>
 <div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2009%20Seite%202%20Elektrik%203%20Akkus.png"><div class="t">Seite 2 mit drei Akkus (6S, Zellensensoren)</div></div>
-<table><tr><th style='width:22%'>Teil</th><th>Was es zeigt</th></tr><tr><td>Akkus</td><td>Bis 3 Spalten. Mit Zellensensor: ein senkrechter Balken je Zelle mit Wert, 5 und 6 Zellen in zwei Reihen, unten Δ = Unterschied. Mit reinem Spannungssensor: ein Balken der mittleren Zelle (Gesamt ÷ Zellenzahl) und «Ø … V je Zelle»; ohne Zellenzahl «Zellenzahl im Menü wählen».</td></tr><tr><td>Stromweiche</td><td>Nur wenn Sensoren gewählt sind: Zustand, Akkuspannungen und -ströme, Kanalströme als Balken.</td></tr><tr><td>Empfang</td><td>Empfangswerte der Empfänger 1 und 2 (2,4 GHz, 900 MHz, VFR).</td></tr><tr><td>RXBATT</td><td>Empfängerspannung.</td></tr></table>
-<h3>Seite 3 Übersicht</h3>
-<div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2007%20Seite%203%20Flugliste.png"><div class="t">Seite 3: links Gesamt, rechts die Flüge</div></div>
-<p>Links stehen die Max- und Min-Werte seit dem letzten Zurücksetzen (Gesamt), rechts die Flüge. Tippe einen Flug an, um seine Werte zu sehen. Dort kannst du ihn mit <b>FLUG n LÖSCHEN</b> einzeln löschen, die Nummern rücken nach. <b>ÜBERSICHT ZURÜCKSETZEN</b> löscht Höchstwerte und Flugliste nach einer Rückfrage; der Tank bleibt.</p>
+<table><tr><th style='width:22%'>Teil</th><th>Was es zeigt</th></tr><tr><td>Akkus</td><td>Oben bis 3 Akkus nebeneinander. Mit Zellensensor ein senkrechter Balken je Zelle mit Wert (ab 7 Zellen in zwei Reihen), dazu Gesamtspannung, Δ = Unterschied und MIN. Mit reinem Spannungssensor ein Balken der mittleren Zelle (Gesamt ÷ Zellenzahl) und «Ø … V je Zelle»; ohne Zellenzahl «Zellenzahl im Menü wählen».</td></tr><tr><td>Empfang</td><td>Unten je Empfänger (RX1, RX2) die Zeilen VFR, 2,4 GHz und 900 MHz, jede nur mit Sensor, dazu MIN. Ohne Stromweiche, RXBATT und Zündakku hat jeder Empfänger eine eigene Spalte, sonst stehen RX1 und RX2 untereinander und die Bänder nebeneinander.</td></tr><tr><td>Stromweiche</td><td>Nur wenn Sensoren gewählt sind: Zustand, Akkuspannungen und -ströme, Kanalströme als Balken.</td></tr><tr><td>RXBATT, Zündakku</td><td>Empfängerspannung und Zündakku als eigene Karten in der unteren Reihe.</td></tr></table><p>Seite 2 gibt es auch im Kompaktfenster.</p>
+<h3>Seite 3 Flüge</h3>
+<div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2007%20Seite%203%20Flugliste.png"><div class="t">Seite 3 Flüge: links GESAMT, rechts die Liste</div></div>
+<p>Links die Werte, rechts die Flüge: der neueste oben, ein laufender oder pausierter Flug zuerst und mit Akzentrand («FLUG n · LÄUFT» bzw. «FLUG n · PAUSE»), darunter «Ø … ml pro Flug». Die Liste zeigt Nr, Dauer, Verbrauch und Max. Zylinder. Ist kein Flug gewählt, steht links <b>GESAMT</b>: die Höchst- und Mittelwerte seit dem letzten Zurücksetzen. Tippe einen Flug an (oder wähle ihn mit dem Drehrad), dann stehen links seine Werte an Stelle von GESAMT: Dauer (Motorlaufzeit), Verbrauch, Ø Durchfluss, Max. Zylinder, Max. Drehzahl, Max. Durchfluss, Max. Höhe, Max. Steigen, Max. Sinken, Min. Zelle. Werte ohne Sensor entfallen, die anderen rücken nach. Ein eigenes Fenster für einen Flug gibt es nicht mehr. Nach dem Flug ist der beendete Flug gewählt.</p><p>Unten die Knöpfe: <b>GESAMT</b> zeigt links wieder die Gesamtwerte. <b>FLUG n LÖSCHEN</b> löscht den gewählten Flug nach einer Rückfrage, die Nummern rücken nach. <b>ÜBERSICHT ZURÜCKSETZEN</b> löscht Höchstwerte und Flugliste nach einer Rückfrage; der Tank bleibt. Seite 3 gibt es auch im Kompaktfenster.</p>
 <h3>Kompaktansicht</h3>
 <div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20784x316%2014%20Kompakt.png"><div class="t">Kompaktansicht im Layout mit Kopf- und Fussleiste</div></div>
-<p>Oben links die Motorlaufzeit des laufenden Flugs, daneben Zustand, Zündung und Choke, rechts der Empfang. Gibt es eine Warnung, steht sie anstelle der Pillen. Darunter vier Ringe: Drehzahl, heissester Zylinder (mit Nummer), Tank mit Restzeit und der erste Akku mit tiefster Zelle. Die acht Felder zeigen Zylinderunterschied, Durchfluss, Verbrauch, Gas, Höhe, Steigen, Geschwindigkeit und Empfängerspannung. Blättern gibt es hier nicht; für Akkus im Detail und die Flugliste das Vollbild nehmen.</p>
+<div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20784x316%2024%20Kompakt%20Seite%202%20Elektrik.png"><div class="t">Kompaktansicht Seite 2 Elektrik</div></div>
+<div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20784x316%2025%20Kompakt%20Seite%203%20Fluege.png"><div class="t">Kompaktansicht Seite 3 Flüge</div></div>
+<p>Oben die Leiste mit der Motorlaufzeit des laufenden Flugs, dem Zustand, der Motor-Pille (ZÜND. AUS, ZÜND. EIN, WARMLAUF, LÄUFT; dazu CHOKE, wenn gewählt) und rechts dem Empfang. Gibt es eine Warnung, steht sie anstelle der Pillen. Seite 1 hat vier Ringe: Drehzahl, heissester Zylinder (mit Nummer), Tank mit Restzeit (ohne Tankinhalt der Verbrauch) und der erste Akku mit tiefster Zelle und Gesamtspannung (ohne Akku RXBATT). Die acht Felder sind die ersten acht mit Sensor aus Zylinderunterschied, Durchfluss, Verbrauch, Gas, Höhe, Steigen, Geschwindigkeit und Empfängerspannung. Die Seiten 2 (Elektrik) und 3 (Flüge) gibt es auch hier; blättern mit Wischen oder Drehrad (das Kompaktfenster hat keinen Seitenzähler). Rückfragen erscheinen auch im Kompaktfenster.</p>
 <h3>Design hell oder dunkel</h3>
 <div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2017%20Seite%201%20Design%20hell.png"><div class="t">Seite 1 im hellen Design</div></div>
 <p>Das Widget folgt dem Design der Funke (System › Allgemein › Design: Hell / Dunkel). Nach dem Umstellen wird es innerhalb von etwa einer Sekunde hell oder dunkel. Unter <b>Anzeige › Design</b> lässt es sich auch fest einstellen: <b>Wie Funke</b> (ab Werk), <b>Hell</b> oder <b>Dunkel</b>. Die Farben sind ab ECU 1.16.0 / Carb 0.16.0 die von Ethos 26.2 und bedeuten in beiden Designs dasselbe: grün gut, orange Warnung, rot Alarm, Akzentfarbe (dunkel gelb-orange, hell orange) Markierung und Hinweis, grau kein Wert.</p>
@@ -92,11 +94,11 @@
 <p>Alle Grenzwerte mit ihren Ansagen stehen in Kapitel 8 bei der Einstellung.</p>
 <p><b>Alarm auch bei Motor aus.</b> Steht der Motorschalter auf Aus, kommen alle Warnungen und Alarme weiter (Werkeinstellung). In der Menügruppe <b>Alarm auch bei Motor aus</b> kannst du je Grenzwert den Haken entfernen; der Schalter <b>alle</b> setzt alle Haken auf einmal. Ohne Haken schweigen bei Motorschalter Aus nur Ton, Ansage und Vibration dieses Werts; die Anzeige bleibt orange bzw. rot. Steht der Schalter wieder auf Zündung, kommt die Ansage wieder. Ohne zugewiesenen Motorschalter wirkt die Einstellung nicht. <b>MOTOR AUS</b>, <b>STROMWEICHE FEHLER</b>, <b>TELEMETRIE WEG</b> und <b>CHOKE AUS!</b> kommen immer.</p>
 <h2>7 Bedienen</h2>
-<table><tr><td style='width:22%'><b>Flug starten</b></td><td>Motorschalter von Aus auf Zündung. Ein pausierter Flug läuft weiter («Flug geht weiter»).</td></tr><tr><td style='width:22%'><b>Flug beenden</b></td><td>Motorschalter auf Aus. Rückfrage «Flug beendet?»: <b>JA, BEENDET</b> speichert den Flug, <b>NEIN, NUR PAUSE</b> lässt ihn offen.</td></tr><tr><td style='width:22%'><b>Vollgetankt</b></td><td>Knopf <b>VOLLGETANKT</b> auf Seite 1, dann <b>JA, VOLLGETANKT</b>. Der Verbrauch geht auf 0, der Tank auf 100 %.</td></tr><tr><td style='width:22%'><b>Ohne Berührung</b></td><td>Das Drehrad wechselt die Seiten. Rückfragen, VOLLGETANKT und die Flugliste brauchen in dieser Version Berührung.</td></tr><tr><td style='width:22%'><b>Ansagen stumm</b></td><td>Stumm-Schalter umlegen.</td></tr></table>
+<table><tr><td style='width:22%'><b>Flug starten</b></td><td>Motorschalter von Aus auf Zündung. Ein pausierter Flug läuft weiter («Flug geht weiter»).</td></tr><tr><td style='width:22%'><b>Flug beenden</b></td><td>Motorschalter auf Aus. Rückfrage «Flug beendet?»: <b>JA, BEENDET</b> speichert den Flug, <b>NEIN, NUR PAUSE</b> lässt ihn offen.</td></tr><tr><td style='width:22%'><b>Vollgetankt</b></td><td>Knopf <b>VOLLGETANKT</b> auf Seite 1, dann <b>JA, VOLLGETANKT</b>. Der Verbrauch geht auf 0, der Tank auf 100 %.</td></tr><tr><td style='width:22%'><b>Ohne Berührung</b></td><td>Das Drehrad wechselt die Seiten und wählt auf Seite 3 die Flüge. Rückfragen, VOLLGETANKT und die Knöpfe auf Seite 3 brauchen Berührung.</td></tr><tr><td style='width:22%'><b>Ansagen stumm</b></td><td>Stumm-Schalter umlegen.</td></tr></table>
 <h2 class='neu'>8 Alle Einstellungen</h2><p>Widget antippen bzw. lange drücken (je nach Bildschirm) › <b>Widget konfigurieren</b>. Die Gruppen lassen sich aufklappen. Zahlen mit 0 schalten eine Grenze ab. Sensoren, Kanäle und Schalter stehen im Modell, alle anderen Werte in der Datei <b>daten/&lt;Modelldatei&gt;.txt</b> im Skriptordner (benannt nach der Modelldatei, z. B. daten/model01.txt, nicht nach dem Modellnamen).</p>
 <h3>Motor</h3>
 <table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>
-<tr><td>Anzahl Zylinder</td><td>2</td><td>1 / 2 / 3 / 4 / 5</td><td>Wie viele Zylinderbalken Seite 1 zeigt.</td></tr>
+<tr><td>Anzahl Zylinder</td><td>2</td><td>1 / 2 / 3 / 4 / 5</td><td>Wie viele Zylindersäulen Seite 1 zeigt.</td></tr>
 <tr><td>Zylinder 1 Temp.</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Temperatursensor des Zylinders (°C).</td></tr>
 <tr><td>Zylinder 2 Temp.</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Temperatursensor des Zylinders (°C).</td></tr>
 <tr><td>Zylinder 3 Temp.</td><td>leer, «Suchen» füllt</td><td>Sensor, Kanal oder Schalter</td><td>Temperatursensor des Zylinders (°C).</td></tr>
@@ -107,24 +109,6 @@
 <tr><td>Motorschalter (3 Stufen)</td><td>leer</td><td>Sensor, Kanal oder Schalter</td><td>Dreistufenschalter für Aus / Zündung / Choke. Aus → Ein startet einen Flug, Ein → Aus fragt «Flug beendet?».</td></tr>
 <tr><td>Stellung Aus (Kill)</td><td>oben</td><td>oben / Mitte / unten</td><td>In welcher Schalterstellung der Motor aus ist (Kill).</td></tr>
 <tr><td>Stellung Choke</td><td>keine</td><td>keine / oben / Mitte / unten</td><td>In welcher Schalterstellung der Choke an ist.</td></tr>
-</table>
-<h3>Motor: Grenzwerte (0 = aus)</h3>
-<table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>
-<tr><td>Motor läuft ab</td><td>0 (aus)</td><td>0 – 5000 U/min</td><td>Ab dieser Drehzahl gilt der Motor als laufend. 0 = jede Drehzahl über 0.</td></tr>
-<tr><td>Zylinder kalt unter</td><td>0 (aus)</td><td>0 – 600°</td><td>Unter dieser Temperatur zeigt die Statusleiste «WARMLAUF» statt «LÄUFT».</td></tr>
-<tr><td>Zylinder Warnung über</td><td>200°</td><td>0 – 600°</td><td>Zylinder darüber: orange, Ansage «Zylinder Nummer n, zu heiss».</td></tr>
-<tr><td>Zylinder Alarm über</td><td>230°</td><td>0 – 600°</td><td>Zylinder darüber: rot, Alarm mit Ansage «Achtung! Zylinder Nummer n, viel zu heiss» und Vibration.</td></tr>
-<tr><td>Zyl.-Unterschied über</td><td>40°</td><td>0 – 300°</td><td>Unterschied heissester zu kältester Zylinder darüber: Warnung «Zylinder ungleich warm». Kommt auch bei stehendem Motor und nach dem Abstellen; nur in der Startsperre nach dem Anlassen nicht.</td></tr>
-<tr><td>Drehzahl Warnung über</td><td>0 (aus)</td><td>0 – 30000 U/min</td><td>Drehzahl darüber: Warnung «Drehzahl zu hoch».</td></tr>
-<tr><td>Drehzahl Alarm über</td><td>0 (aus)</td><td>0 – 30000 U/min</td><td>Drehzahl darüber: Alarm «Drehzahl zu hoch».</td></tr>
-<tr><td>Choke-Warnung ab Zyl.</td><td>0 (aus)</td><td>0 – 600°</td><td>Choke noch an und Zylinder ab dieser Temperatur: «Bitte Choke ausschalten».</td></tr>
-<tr><td>Choke-Warnung ab Gas</td><td>0 (aus)</td><td>0 – 100 %</td><td>Choke noch an und Gas ab diesem Wert: «Bitte Choke ausschalten».</td></tr>
-</table>
-<h3>Motor: Skalen der Anzeige</h3>
-<table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>
-<tr><td>Zylinder von</td><td>0°</td><td>0 – 600°</td><td>Unteres Ende der Zylinderbalken (nur Anzeige).</td></tr>
-<tr><td>Zylinder bis</td><td>250°</td><td>10 – 600°</td><td>Oberes Ende der Zylinderbalken (nur Anzeige).</td></tr>
-<tr><td>Drehzahl bis</td><td>9000 U/min</td><td>1000 – 30000 U/min</td><td>Endwert des Drehzahlbogens (nur Anzeige).</td></tr>
 </table>
 <h3>Kraftstoff</h3>
 <table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>
@@ -198,21 +182,17 @@
 <tr><td>Empfang Warnung unter</td><td>0 (aus)</td><td>0 – 100</td><td>Empfang darunter (VFR in %, ohne VFR RSSI): Warnung «Empfänger Nummer n, Empfang schwach».</td></tr>
 <tr><td>Empfang Alarm unter</td><td>0 (aus)</td><td>0 – 100</td><td>Empfang darunter: Alarm.</td></tr>
 </table>
-<h3>Schalter in der Statusleiste</h3>
+<h3>Motor: Grenzwerte (0 = aus)</h3>
 <table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>
-<tr><td>Schalter 1</td><td>leer</td><td>Sensor, Kanal oder Schalter</td><td>Schalter, der oben als grüne Pille erscheint, wenn er an ist (z. B. Schleppkupplung, Licht).</td></tr>
-<tr><td>Schalter 1 Name</td><td>SCHALTER 1</td><td>Text, 12 Zeichen</td><td>Text der Pille, höchstens 12 Zeichen.</td></tr>
-<tr><td>Schalter 1 umkehren</td><td>nein</td><td>ja / nein</td><td>Kehrt die Stellung um, wenn die Pille falsch herum leuchtet.</td></tr>
-<tr><td>Schalter 2</td><td>leer</td><td>Sensor, Kanal oder Schalter</td><td>Schalter, der oben als grüne Pille erscheint, wenn er an ist (z. B. Schleppkupplung, Licht).</td></tr>
-<tr><td>Schalter 2 Name</td><td>SCHALTER 2</td><td>Text, 12 Zeichen</td><td>Text der Pille, höchstens 12 Zeichen.</td></tr>
-<tr><td>Schalter 2 umkehren</td><td>nein</td><td>ja / nein</td><td>Kehrt die Stellung um, wenn die Pille falsch herum leuchtet.</td></tr>
-</table>
-<h3>Anzeige</h3>
-<table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>
-<tr><td>Design</td><td>Wie Funke</td><td>Wie Funke / Hell / Dunkel</td><td>Farben der Anzeige. «Wie Funke» folgt dem Design der Funke (System › Allgemein › Design).</td></tr>
-<tr><td>Kopfleiste Pille 1 / 2 / 3</td><td>Zustand / Motor (Zündung) / aus</td><td>aus / Zustand / Motor (Zündung) / Choke / Schalter 1 / Schalter 2 / ECU-Spannung</td><td>Pillen links in der Kopfleiste.</td></tr>
-<tr><td>Kopfleiste Feld 1 / 2 / 3</td><td>VFR / Flugzeit / aus</td><td>aus / VFR / RSSI / Empfängerakku / Senderakku / Empfangsbalken / Flugzeit / Uhrzeit / Modellname / Flugnummer</td><td>Felder rechts in der Kopfleiste. Die Seite steht immer ganz rechts.</td></tr>
-<tr><td>Sprache / Language</td><td>wie Sender</td><td>wie Sender / Deutsch / English</td><td>Sprache von Anzeige, Menü und Ansagen. «wie Sender» = Deutsch bei deutschem Sender, sonst Englisch.</td></tr>
+<tr><td>Motor läuft ab</td><td>0 (aus)</td><td>0 – 5000 U/min</td><td>Ab dieser Drehzahl gilt der Motor als laufend. 0 = jede Drehzahl über 0.</td></tr>
+<tr><td>Zylinder kalt unter</td><td>0 (aus)</td><td>0 – 600°</td><td>Unter dieser Temperatur zeigt die Motor-Pille «WARMLAUF» statt «MOTOR LÄUFT».</td></tr>
+<tr><td>Zylinder Warnung über</td><td>200°</td><td>0 – 600°</td><td>Zylinder darüber: orange, Ansage «Zylinder Nummer n, zu heiss».</td></tr>
+<tr><td>Zylinder Alarm über</td><td>230°</td><td>0 – 600°</td><td>Zylinder darüber: rot, Alarm mit Ansage «Achtung! Zylinder Nummer n, viel zu heiss» und Vibration.</td></tr>
+<tr><td>Zyl.-Unterschied über</td><td>40°</td><td>0 – 300°</td><td>Unterschied heissester zu kältester Zylinder darüber: Warnung «Zylinder ungleich warm». Kommt auch bei stehendem Motor und nach dem Abstellen; nur in der Startsperre nach dem Anlassen nicht.</td></tr>
+<tr><td>Drehzahl Warnung über</td><td>0 (aus)</td><td>0 – 30000 U/min</td><td>Drehzahl darüber: Warnung «Drehzahl zu hoch».</td></tr>
+<tr><td>Drehzahl Alarm über</td><td>0 (aus)</td><td>0 – 30000 U/min</td><td>Drehzahl darüber: Alarm «Drehzahl zu hoch».</td></tr>
+<tr><td>Choke-Warnung ab Zyl.</td><td>0 (aus)</td><td>0 – 600°</td><td>Choke noch an und Zylinder ab dieser Temperatur: «Bitte Choke ausschalten».</td></tr>
+<tr><td>Choke-Warnung ab Gas</td><td>0 (aus)</td><td>0 – 100 %</td><td>Choke noch an und Gas ab diesem Wert: «Bitte Choke ausschalten».</td></tr>
 </table>
 <h3>Warnungen</h3>
 <table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>
@@ -227,6 +207,28 @@
 <table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>
 <tr><td>alle</td><td>ja</td><td>ja / nein</td><td>Setzt alle Haken dieser Gruppe auf einmal.</td></tr>
 <tr><td>je Grenzwert (Zylinder, Drehzahl,  Tank %, Tank-Restzeit, Akku 1–3, Zellen ungleich, Servostrom, Empfang)</td><td>ja</td><td>ja / nein</td><td>Nein: Ton, Ansage und Vibration dieses Alarms schweigen, solange der Motorschalter auf Aus steht. Die Anzeige bleibt farbig.</td></tr>
+</table>
+<h3>Schalter</h3>
+<table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>
+<tr><td>Schalter 1</td><td>leer</td><td>Sensor, Kanal oder Schalter</td><td>Schalter, der oben als grüne Pille erscheint, wenn er an ist (z. B. Schleppkupplung, Licht).</td></tr>
+<tr><td>Schalter 1 Name</td><td>SCHALTER 1</td><td>Text, 12 Zeichen</td><td>Text der Pille, höchstens 12 Zeichen.</td></tr>
+<tr><td>Schalter 1 umkehren</td><td>nein</td><td>ja / nein</td><td>Kehrt die Stellung um, wenn die Pille falsch herum leuchtet.</td></tr>
+<tr><td>Schalter 2</td><td>leer</td><td>Sensor, Kanal oder Schalter</td><td>Schalter, der oben als grüne Pille erscheint, wenn er an ist (z. B. Schleppkupplung, Licht).</td></tr>
+<tr><td>Schalter 2 Name</td><td>SCHALTER 2</td><td>Text, 12 Zeichen</td><td>Text der Pille, höchstens 12 Zeichen.</td></tr>
+<tr><td>Schalter 2 umkehren</td><td>nein</td><td>ja / nein</td><td>Kehrt die Stellung um, wenn die Pille falsch herum leuchtet.</td></tr>
+</table>
+<h3>Felder und Skalen</h3>
+<table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>
+<tr><td>Zylinder von</td><td>0°</td><td>0 – 600°</td><td>Unteres Ende der Zylindersäulen (nur Anzeige).</td></tr>
+<tr><td>Zylinder bis</td><td>250°</td><td>10 – 600°</td><td>Oberes Ende der Zylindersäulen (nur Anzeige).</td></tr>
+<tr><td>Drehzahl bis</td><td>9000 U/min</td><td>1000 – 30000 U/min</td><td>Endwert des Drehzahlbogens (nur Anzeige).</td></tr>
+</table>
+<h3>Anzeige</h3>
+<table><tr><th style='width:27%'>Einstellung</th><th style='width:15%'>Werkwert</th><th style='width:17%'>Bereich</th><th>Wirkung</th></tr>
+<tr><td>Design</td><td>Wie Funke</td><td>Wie Funke / Hell / Dunkel</td><td>Farben der Anzeige. «Wie Funke» folgt dem Design der Funke (System › Allgemein › Design).</td></tr>
+<tr><td>Kopfleiste Pille 1 / 2 / 3</td><td>Zustand / Motor (Zündung) / aus</td><td>aus / Zustand / Motor (Zündung) / Choke / Schalter 1 / Schalter 2 / ECU-Spannung</td><td>Pillen links in der Kopfleiste.</td></tr>
+<tr><td>Kopfleiste Feld 1 / 2 / 3</td><td>VFR / Flugzeit / aus</td><td>aus / VFR / RSSI / Empfängerakku / Senderakku / Empfangsbalken / Flugzeit / Uhrzeit / Modellname / Flugnummer</td><td>Felder rechts in der Kopfleiste. Die Seite steht immer ganz rechts.</td></tr>
+<tr><td>Sprache / Language</td><td>wie Sender</td><td>wie Sender / Deutsch / English</td><td>Sprache von Anzeige, Menü und Ansagen. «wie Sender» = Deutsch bei deutschem Sender, sonst Englisch.</td></tr>
 </table>
 <h3>Mit dem Lua-Studio</h3><p>Hast du das PC-Programm Lua-Studio, legt es je Modell eine Datei <b>SD:/scripts/studio/Modellname.gas_carb.lua</b> an (Sonderzeichen und Umlaute im Namen werden zu «_»). Dann kommen Einstellungen, Grenzen und die Kästchen der Kompaktansicht bzw. der Seite 1 aus dieser Datei, und oben im Menü steht «Studio-Datei geladen». Änderungen, die du danach im Menü machst, speichert das Widget in <b>Modellname.gas_carb.funke.lua</b>; der Knopf <b>Zurück auf Studio-Stand</b> verwirft sie nach einer Rückfrage. Ohne Studio-Datei heisst der Knopf <b>Zurück auf Standard</b> und setzt alle Einstellungen auf den Werkwert, die Sensoren bleiben. Ist die Datei kaputt oder zu neu, steht unten 8 s ein Hinweis, danach ein «!» oben rechts, und das Widget arbeitet wie ohne Studio.</p>
 <p><b>Zylinder und Tank im eigenen Layout</b> (ab dieser Version): Wähle im Lua-Studio die Darstellung <b>zylinder</b> beim Wert «höchste Zylindertemperatur» oder <b>tank</b> bei «Tank %». Der Platz zeigt dann alle Zylinder-Säulen bzw. die Tank-Säule mit dem Knopf VOLLGETANKT genau wie Seite 1, auf die Platzgrösse skaliert (mindestens 160 × 220 Pixel bei 800 Pixel Breite). Jede Darstellung einmal je Ansicht.</p>

@@ -69,7 +69,7 @@ stehen nach Namen in der Datei, am Ende von `M.folge`; `M.FORMAT` bleibt dann, d
 
 `lua test/empfang_test.lua`: Merker `rssiAuto` (Datei, Menü löscht ihn bei Handwahl, keine Menüzeile), Anzeige «VFR 97 %» bzw. «RSSI 80 dB»
 in Kopfleiste, Kompaktansicht und Seite 2 (Zeichenstift-Attrappe). Die Suche selbst prüft `suche_test.lua` (Fälle (h) und (i)).
-Seite 2 zusätzlich mit Statusleiste RSSI (`w.nurRssi`): RSSI statt VFR.
+Seite 2 zusätzlich mit Statusleiste RSSI (`w.nurRssi`): RSSI statt VFR. Ab 1.18.0 bereitet `S.vorbereiten` Seite 2 im wakeup vor; der Test prüft die vorbereiteten Zeilen (Name, Wert, Alarmstufe) und die gezeichneten Texte.
 
 `lua test/empfang_hand_test.lua`: Statusleiste von Hand auf RSSI und «RX1 VFR» belegt (Befund B4): Kopfleistenfeld «VFR» ohne
 VFR-Wert (zeigt RSSI), Alarm «RX1 SCHWACH» nach RSSI, Lua-Studio-Wert «RX1 Empfang» in dB; Empfänger nur mit VFR: VFR bleibt
@@ -86,13 +86,13 @@ python3 test/lauf.py <einspritzer|vergaser> <szenario> <bild.png|-> [sekunden=8]
 Umgebungsvariablen: `MOTOREN_TESTMODELL` (Pflicht, siehe oben), optional `ABBILD=<Ordner>` (Funken-Abbild, z. B. für Speicherbedarf), `STUDIO_ORDNER`.
 
 - Szenarien Einspritzer: `normal`, `alarm`, `motoraus`, `chokewarn`, `kalt`, `tank`, `teil`, `unsinn`, `schleppx`, `schleppy`, `schleppz`, `teleweg`, `dreh`, `akkus`, `alt`, `altvoll`, `spannung`, `zyl3`, `zyl4`
-- Szenarien Vergaser: `ein1` (Einzylinder), `aes2`, `aes4` (FrSky AES mit 2 bzw. 4 Zylindern), `fluege`, `flugdetail`, `teleweg`, `dreh`, ab 0.3.0 `akkus` (3×6S mit Rollen, Schalternamen), `alt` (separater Zündakku wird übernommen), `spannung` (6S nur Gesamtspannung), `zyl3`, `langname` (langer Modellname in der Statusleiste), `m3`, `m4` (3 Akkus je 3S/4S), `rbfs` (Stromweiche: Kanal gestört und Failsafe), `rbok` (nur verlorene Pakete, kein Alarm), `arten` (LiPo, LiFe, NiMH), `gesamt` (nur Gesamtspannung, mit und ohne Zellenzahl), `rbtext`/`rbtextok` (Zustand der Stromweiche als Text wie unter Ethos 26.2). Jedes Szenario mit angehängtem `_en` (z. B. `akkus_en`) zeigt die Anzeige auf Englisch
+- Szenarien Vergaser: `ein1` (Einzylinder), `aes2`, `aes4` (FrSky AES mit 2 bzw. 4 Zylindern), `fluege`, `flugdetail` (ab 0.18.0: Seite Flüge mit gewähltem Flug 2), `teleweg`, `dreh`, ab 0.3.0 `akkus` (3×6S mit Rollen, Schalternamen), `alt` (separater Zündakku wird übernommen), `spannung` (6S nur Gesamtspannung), `zyl3`, `langname` (langer Modellname in der Statusleiste), `m3`, `m4` (3 Akkus je 3S/4S), `rbfs` (Stromweiche: Kanal gestört und Failsafe), `rbok` (nur verlorene Pakete, kein Alarm), `arten` (LiPo, LiFe, NiMH), `gesamt` (nur Gesamtspannung, mit und ohne Zellenzahl), `rbtext`/`rbtextok` (Zustand der Stromweiche als Text wie unter Ethos 26.2). Jedes Szenario mit angehängtem `_en` (z. B. `akkus_en`) zeigt die Anzeige auf Englisch
 - `akkus` (ECU): 3 Akkus à 6S mit Rollen, Schalternamen, RxBatt; `alt`: früherer Zündakku wird in Akku 3 übernommen; `altvoll`: alle Akkus belegt, Zündakku bleibt als Karte, Stromweiche ohne Empfang; `spannung`: reiner Spannungssensor mit 6S; `zyl3`/`zyl4`: 3 bzw. 4 Zylinder
 - `dreh` (beide): Drehrad rechts/links, prüft Seitenwechsel und Rückgabe
 - `teleweg` (beide): Telemetrie 3 s da, 4 s weg, dann wieder da; «Telemetrie da» muss genau einmal kommen
 - `echt` startet das Widget ohne Testhaken (keine künstlichen Werte).
 - `-` statt eines Bildnamens: nur die Textausgabe (`TEST`- und Fehlerzeilen).
-- `seite` 1 bis 3 wählt die Seite (Motor, Elektrik, Übersicht).
+- `seite` 1 bis 3 wählt die Seite (Motor, Elektrik, Flüge).
 - Mit `ABBILD=<Ordner>` davor läuft der Simulator mit dem Speicherabbild einer Funke (Speicherbedarf).
 
 Beispiel: `python3 test/lauf.py einspritzer alarm /tmp/alarm.png 8 1 1`
@@ -114,7 +114,7 @@ Beispiel: `python3 test/lauf.py einspritzer alarm /tmp/alarm.png 8 1 1`
 - `lua test/korrektur_live_test.lua`: Korrekturen aus dem Live-Test beider Widgets (Gelöschte Quelle mit Wert 0 und Name «---» gilt sofort als kein Wert, auch wenn das Feld noch nicht geleert ist; «MOTOR AUS» nur mit Drehzahlwert; keine Ansage/Vibration im 3-s-Nachlauf nach Alarm-Ende; Sammelzeile je Meldung übersetzt; VFR an der AppID 0xF010/0xF011, Werte ausserhalb 0–100 als kein Wert; Ansage auf die Stellen gerundet; neues Widget liest die vorhandene Datei). Ohne die Korrekturen schlägt er fehl. Erwartet «ERGEBNIS: kein Fehler».
 - `lua test/geloescht_test.lua`: gelöschte Telemetriesensoren (Quelle meldet «---», `appId()` nil, Wert 0): Feld wird leer und gespeichert, Merker `rssiAuto` weg, Schalter und Geber bleiben, Telemetrieverlust (Name bleibt) leert nie ein Feld, «Suchen» füllt wieder; misst die Befehle der Prüfung. Lua 5.4, kein Simulator.
 - `node test/simulator/sim.cjs test/geloescht_ablauf.json` (Makro `makro-geloescht/geloescht_makro.lua`, kein Port nötig): dieselbe Prüfung auf Ethos 26.2 mit `model.createSensor` und `sensor:drop()`, dazu die Messung der Firmware (`name()` «---», `appId()` nil, `value()` 0, auch nach neu angelegtem gleichnamigem Sensor). Erwartet `SIMTEST: kein Fehler`.
-- **Lasttest (Pflicht vor jedem Release):** `cd src/gas_ecu && lua ../../test/last-test.lua` (ebenso `src/gas_carb`). Volle Datei (50 Flüge, alle Einstellungen), misst read, Häppchen, Datei schreiben, write, paint Flugseite/Detail (hell, dunkel), configure Deutsch/Englisch, die Übersetzungsschritte und (ab 1.17.0) jede Seite mit Kopfleiste (4 Einstellungen, hell und dunkel); Exit-Code 1 ab 10 000 Befehlen.
+- **Lasttest (Pflicht vor jedem Release):** `cd src/gas_ecu && lua ../../test/last-test.lua` (ebenso `src/gas_carb`). Volle Datei (50 Flüge, alle Einstellungen), misst read, Häppchen, Datei schreiben, write, paint Seite Flüge (GESAMT und gewählter Flug, hell, dunkel), configure Deutsch/Englisch, die Übersetzungsschritte, (ab 1.17.0) jede Seite mit Kopfleiste (4 Einstellungen, hell und dunkel, dazu der wakeup nach dem Seitenwechsel) und (ab 1.18.0) jede Seite in allen sieben Fenstern (800 × 480, 640 × 360, 480 × 320, 480 × 272, Kompakt 784 × 316, 630 × 258, 472 × 210), Deutsch und Englisch, 5 Zylinder, 3 Akkus zu 8 Zellen, mit offener Rückfrage und mit Suchschritt; Exit-Code 1 ab 10 000 Befehlen.
 
 ## English summary
 

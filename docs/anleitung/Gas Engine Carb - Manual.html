@@ -31,19 +31,19 @@
   .neu { break-before: page; }
   .klein { font-size: 9pt; color: #56607a; }
 </style></head><body>
-<h1>Gas Engine Carb</h1><div class='unter'>Manual, Version 0.17.0 · as of 05.12.2026</div>
+<h1>Gas Engine Carb</h1><div class='unter'>Manual, Version 0.18.0 · as of 20.12.2026</div>
 <p>Gas Engine Carb is a full-screen widget for FrSky radios running Ethos. It shows the telemetry of a carburettor engine, for example with FrSky AES: cylinder temperatures, RPM, tank, batteries, power switch and reception. It warns with colour, voice and vibration and keeps a list of your flights.</p>
 <h2>1 What you need</h2><ul class='haken'>
 <li>A FrSky radio with Ethos 26.1 or newer and a colour display (X20, X18, X14, X10 and others).</li>
 <li>FrSky Suite on your computer (for installing), or a card reader.</li>
-<li>The file <b>Gas-Engine-Carb-0.17.0.zip</b> from the GitHub release.</li>
+<li>The file <b>Gas-Engine-Carb-0.18.0.zip</b> from the GitHub release.</li>
 <li>A model with telemetry: at least RPM or cylinder temperature. Everything else is optional.</li>
 <li>A three-position switch for off / ignition / choke (for the flight list and the «engine off» alarm).</li>
 </ul>
 <h2>2 Install</h2><h3>With FrSky Suite (recommended)</h3><ol>
 <li>Connect the radio to the computer by USB and choose <b>Ethos Suite</b> on the radio.</li>
 <li>Open FrSky Suite and choose <b>Lua library</b>.</li>
-<li>Click <b>Install from local ZIP</b> and choose <b>Gas-Engine-Carb-0.17.0.zip</b>. Do not unzip it first.</li>
+<li>Click <b>Install from local ZIP</b> and choose <b>Gas-Engine-Carb-0.18.0.zip</b>. Do not unzip it first.</li>
 <li>Disconnect the radio and restart it.</li>
 </ol><h3>Without Suite, via the SD card</h3><ol>
 <li>Unzip the file on the computer. It contains the folder <b>gas_carb</b>.</li>
@@ -67,19 +67,21 @@
 <li>Set <b>Number of cylinders</b>, <b>Tank capacity</b> and for each battery the <b>role</b>, <b>cells</b> and <b>type</b>.</li>
 </ol><p>The search recognises sensors by their FrSky ID (application ID) and by known names. If a sensor is deleted («---»), the widget empties the matching field; «Search» fills it again (the search only fills empty fields).</p>
 <h2 class='neu'>5 The display</h2>
-<p>Three pages. Next: swipe left or turn the rotary encoder right; back: swipe right or turn it left. The first encoder step after loading selects the widget in Ethos.</p>
+<p>Three pages: 1 engine, 2 electrics, 3 flights. Next: swipe left, turn the rotary encoder right or tap the page counter at the top right (n/3, full screen only); back: swipe right or turn it left. On page 3 the rotary encoder selects the flights. The first encoder step after loading selects the widget in Ethos. All pages use the same tiles as the other widgets: corners with radius 8 and a stripe on the left, for monitored values in the state colour (green = OK, orange = warning, red = alarm), otherwise in the accent colour.</p>
 <h3>Page 1 Engine</h3>
 <div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2011%20Englisch%20Seite%201%20Motor.png"><div class="t">Page 1 in the simulator</div></div>
-<table><tr><th style='width:22%'>Part</th><th>What it shows</th></tr><tr><td>Header bar, top</td><td>Up to three pills on the left, by default status (RUNNING, WARM-UP, NO DATA, WARNING, ALARM) and engine (ignition). Up to three fields on the right, by default VFR and flight time; the page number is always on the far right. Selectable under <b>Display › Header pill 1–3</b> and <b>Header field 1–3</b> (chapter 8).</td></tr><tr><td>Message line</td><td>All active warnings (orange) and alarms (red) as text.</td></tr><tr><td>Cylinders</td><td>One bar per cylinder with temperature, trend arrow, difference and maximum.</td></tr><tr><td>RPM</td><td>Arc with RPM and maximum, below it the throttle bar in percent.</td></tr><tr><td>Fuel</td><td>Tank in percent and ml, fuel used, flow, time left, button <b>REFUELLED</b>.</td></tr><tr><td>Bottom row</td><td>Altitude, climb, speed.</td></tr></table>
+<table><tr><th style='width:22%'>Part</th><th>What it shows</th></tr><tr><td>Header bar, top</td><td>Up to three pills on the left, by default status (OK, NO DATA, WARNING, ALARM) and engine (IGNITION OFF, IGNITION ON, ENGINE RUNNING; while a cylinder is below «Cylinder cold below», WARM-UP replaces ENGINE RUNNING, in the same colour). Without an assigned ignition switch the engine pill shows ENGINE RUNNING or WARM-UP from the RPM while the engine runs, otherwise there is no pill. Up to three fields on the right, by default VFR and flight time; the page number is always on the far right. Selectable under <b>Display › Header pill 1–3</b> and <b>Header field 1–3</b> (chapter 8).</td></tr><tr><td>Message line</td><td>All active warnings (orange) and alarms (red) as text.</td></tr><tr><td>Cylinders</td><td>1 to 5 columns, each cylinder with temperature and peak mark, below them the line «Diff | Max».</td></tr><tr><td>RPM</td><td>Large gauge with colour zones, peak mark and MAX, below it the throttle bar in percent.</td></tr><tr><td>Fuel</td><td>Tank column with reserve mark, tank in percent and ml, fuel used, flow, time left, button <b>REFUELLED</b>.</td></tr><tr><td>Bottom row</td><td>Altitude (with MAX), climb, speed. Only values with a sensor; without all three the bottom row is left out.</td></tr></table>
 <h3>Page 2 Electrics</h3>
 <div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2009%20Seite%202%20Elektrik%203%20Akkus.png"><div class="t">Page 2 with three batteries (6S, cell sensors)</div></div>
-<table><tr><th style='width:22%'>Part</th><th>What it shows</th></tr><tr><td>Batteries</td><td>Up to 3 columns. With a cell sensor: one vertical bar per cell with its value, 5 and 6 cells in two rows, Δ = difference at the bottom. With a plain voltage sensor: one bar of the average cell (total ÷ cells) and «Ø … V per cell»; without a cell count «Set cell count in menu».</td></tr><tr><td>Power switch</td><td>Only if sensors are assigned: status, battery voltages and currents, channel currents as bars.</td></tr><tr><td>Reception</td><td>Signal values of receivers 1 and 2 (2.4 GHz, 900 MHz, VFR).</td></tr><tr><td>RXBATT</td><td>Receiver voltage.</td></tr></table>
-<h3>Page 3 Summary</h3>
-<div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2012%20Englisch%20Seite%203%20Flug-Details.png"><div class="t">Page 3: flight details</div></div>
-<p>On the left are the max and min values since the last reset (total), on the right the flights. Tap a flight to see its values. There you can delete it on its own with <b>DELETE FLIGHT n</b>; the numbers move up. <b>RESET SUMMARY</b> deletes the highest values and the flight list after a question; the tank stays.</p>
+<table><tr><th style='width:22%'>Part</th><th>What it shows</th></tr><tr><td>Batteries</td><td>Up to 3 batteries side by side at the top. With a cell sensor one vertical bar per cell with its value (from 7 cells in two rows), plus total voltage, Δ = difference and MIN. With a plain voltage sensor one bar of the average cell (total ÷ cell count) and «Ø … V per cell»; without a cell count «Choose cell count in the menu».</td></tr><tr><td>Reception</td><td>At the bottom per receiver (RX1, RX2) the rows VFR, 2.4 GHz and 900 MHz, each only with a sensor, plus MIN. Without power switch, RXBATT and ignition battery each receiver has its own column; otherwise RX1 and RX2 are stacked and the bands side by side.</td></tr><tr><td>Power switch</td><td>Only when sensors are chosen: state, battery voltages and currents, channel currents as bars.</td></tr><tr><td>RXBATT, ignition battery</td><td>Receiver voltage and ignition battery as cards of their own in the bottom row.</td></tr></table><p>Page 2 is also available in the compact view.</p>
+<h3>Page 3 Flights</h3>
+<div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2012%20Englisch%20Seite%203%20Flug-Details.png"><div class="t">Page 3 flights: flight 2 selected on the left, the list on the right</div></div>
+<p>Values on the left, flights on the right: the newest at the top, a running or paused flight first and with an accent frame («FLIGHT n · RUNNING» or «FLIGHT n · PAUSED»), below them «Ø … ml per flight». The list shows No., duration, fuel used and max. cylinder. With no flight selected the left side shows <b>TOTAL</b>: the highest and average values since the last reset. Tap a flight (or select it with the rotary encoder) and its values replace TOTAL on the left: duration (engine run time), fuel used, Ø flow, max. cylinder, max. RPM, max. flow, max. altitude, max. climb, max. sink, min. cell. Values without a sensor are left out, the others move up. There is no separate window for a flight any more. After a flight ends, that flight is selected.</p><p>Buttons at the bottom: <b>TOTAL</b> shows the total values on the left again. <b>DELETE FLIGHT n</b> deletes the selected flight after a question; the numbers move up. <b>RESET SUMMARY</b> deletes the highest values and the flight list after a question; the tank stays. Page 3 is also available in the compact view.</p>
 <h3>Compact view</h3>
 <div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20630x258%2015%20Kompakt%20Englisch.png"><div class="t">Compact view in the layout with top and bottom bar</div></div>
-<p>Top left the engine run time of the current flight, next to it state, ignition and choke, on the right the reception. A warning replaces the pills. Below are four rings: RPM, hottest cylinder (with its number), tank with time left and the first battery with its lowest cell. The eight fields show cylinder difference, flow, fuel used, throttle, altitude, climb, speed and receiver voltage. There are no pages here; use full screen for battery details and the flight list.</p>
+<div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20784x316%2024%20Kompakt%20Seite%202%20Elektrik.png"><div class="t">Compact view page 2 electrics (German)</div></div>
+<div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20784x316%2025%20Kompakt%20Seite%203%20Fluege.png"><div class="t">Compact view page 3 flights (German)</div></div>
+<p>At the top the bar with the engine run time of the current flight, the state, the engine pill (IGN. OFF, IGN. ON, WARM-UP, RUNNING; plus CHOKE if chosen) and the reception on the right. A warning replaces the pills. Page 1 has four rings: RPM, hottest cylinder (with its number), tank with time left (without tank capacity: fuel used) and the first battery with its lowest cell and total voltage (without a battery: RXBATT). The eight fields are the first eight with a sensor out of cylinder difference, flow, fuel used, throttle, altitude, climb, speed and receiver voltage. Pages 2 (electrics) and 3 (flights) are available here too; change pages by swiping or with the rotary encoder (the compact view has no page counter). Questions are shown in the compact view too.</p>
 <h3>Light or dark theme</h3>
 <div class="bild"><img src="../bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2017%20Seite%201%20Design%20hell.png"><div class="t">Page 1 in the light theme</div></div>
 <p>The widget follows the radio's theme (light or dark, set in the radio's system menu, General). After switching, it turns light or dark within about one second. Under <b>Display › Theme</b> it can also be set fixed: <b>Like radio</b> (default), <b>Light</b> or <b>Dark</b>. From ECU 1.16.0 / Carb 0.16.0 the colours are those of Ethos 26.2 and mean the same in both themes: green good, orange warning, red alarm, accent colour (dark: amber, light: orange) marks and notes, grey no value.</p>
@@ -92,11 +94,11 @@
 <p>All limits with their announcements are listed with the setting in chapter 8.</p>
 <p><b>Alarm also with motor off.</b> With the motor switch at Off, all warnings and alarms still come (factory setting). In the menu group <b>Alarm also with motor off</b> you can clear the tick per limit; the switch <b>all</b> sets every tick at once. Without the tick, only tone, announcement and vibration of that value are silent while the motor switch is at Off; the display stays orange or red. When the switch is back at ignition, the announcement comes again. Without an assigned motor switch the setting has no effect. <b>ENGINE OFF</b>, <b>POWER SWITCH FAULT</b>, <b>TELEMETRY LOST</b> and <b>CHOKE OFF!</b> always come.</p>
 <h2>7 Operation</h2>
-<table><tr><td style='width:22%'><b>Start a flight</b></td><td>Engine switch from off to ignition. A paused flight continues («Flight resumed»).</td></tr><tr><td style='width:22%'><b>End a flight</b></td><td>Engine switch to off. Question «Flight finished?»: <b>YES, FINISHED</b> saves the flight, <b>NO, ONLY A PAUSE</b> keeps it open.</td></tr><tr><td style='width:22%'><b>Refuelled</b></td><td>Button <b>REFUELLED</b> on page 1, then <b>YES, REFUELLED</b>. Fuel used goes to 0, the tank to 100 %.</td></tr><tr><td style='width:22%'><b>Without touch</b></td><td>The rotary encoder changes pages. Questions, REFUELLED and the flight list need touch in this version.</td></tr><tr><td style='width:22%'><b>Mute</b></td><td>Flip the mute switch.</td></tr></table>
+<table><tr><td style='width:22%'><b>Start a flight</b></td><td>Engine switch from off to ignition. A paused flight continues («Flight resumed»).</td></tr><tr><td style='width:22%'><b>End a flight</b></td><td>Engine switch to off. Question «Flight finished?»: <b>YES, FINISHED</b> saves the flight, <b>NO, ONLY A PAUSE</b> keeps it open.</td></tr><tr><td style='width:22%'><b>Refuelled</b></td><td>Button <b>REFUELLED</b> on page 1, then <b>YES, REFUELLED</b>. Fuel used goes to 0, the tank to 100 %.</td></tr><tr><td style='width:22%'><b>Without touch</b></td><td>The rotary encoder changes pages and selects the flights on page 3. Questions, REFUELLED and the buttons on page 3 need touch.</td></tr><tr><td style='width:22%'><b>Mute</b></td><td>Flip the mute switch.</td></tr></table>
 <h2 class='neu'>8 All settings</h2><p>Tap the widget or long-press it (depending on the screen) › <b>Configure widget</b>. Groups can be expanded. A 0 switches a limit off. Sensors, channels and switches are stored in the model, all other values in the file <b>daten/&lt;model file&gt;.txt</b> in the script folder (named after the model file, e.g. daten/model01.txt, not after the model name).</p>
 <h3>Engine</h3>
 <table><tr><th style='width:27%'>Setting</th><th style='width:15%'>Default</th><th style='width:17%'>Range</th><th>Effect</th></tr>
-<tr><td>Number of cylinders</td><td>2</td><td>1 / 2 / 3 / 4 / 5</td><td>How many cylinder bars page 1 shows.</td></tr>
+<tr><td>Number of cylinders</td><td>2</td><td>1 / 2 / 3 / 4 / 5</td><td>How many cylinder columns page 1 shows.</td></tr>
 <tr><td>Cylinder 1 temp.</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Temperature sensor of the cylinder (°C).</td></tr>
 <tr><td>Cylinder 2 temp.</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Temperature sensor of the cylinder (°C).</td></tr>
 <tr><td>Cylinder 3 temp.</td><td>empty, «Search» fills</td><td>sensor, channel or switch</td><td>Temperature sensor of the cylinder (°C).</td></tr>
@@ -107,24 +109,6 @@
 <tr><td>Engine switch (3 positions)</td><td>empty</td><td>sensor, channel or switch</td><td>Three-position switch for off / ignition / choke. Off → on starts a flight, on → off asks «Flight finished?».</td></tr>
 <tr><td>Position off (kill)</td><td>up</td><td>up / middle / down</td><td>Switch position in which the engine is off (kill).</td></tr>
 <tr><td>Position choke</td><td>none</td><td>none / up / middle / down</td><td>Switch position in which the choke is on.</td></tr>
-</table>
-<h3>Engine: limits (0 = off)</h3>
-<table><tr><th style='width:27%'>Setting</th><th style='width:15%'>Default</th><th style='width:17%'>Range</th><th>Effect</th></tr>
-<tr><td>Engine running from</td><td>0 (off)</td><td>0 – 5000 U/min</td><td>From this RPM the engine counts as running. 0 = any RPM above 0.</td></tr>
-<tr><td>Cylinder cold below</td><td>0 (off)</td><td>0 – 600°</td><td>Below this temperature the status bar shows «WARM-UP» instead of «RUNNING».</td></tr>
-<tr><td>Cylinder warning above</td><td>200°</td><td>0 – 600°</td><td>Cylinder above: orange, announcement «Cylinder n, too hot».</td></tr>
-<tr><td>Cylinder alarm above</td><td>230°</td><td>0 – 600°</td><td>Cylinder above: red, alarm with «Warning! Cylinder n, overheating» and vibration.</td></tr>
-<tr><td>Cyl. difference above</td><td>40°</td><td>0 – 300°</td><td>Difference hottest to coldest cylinder above: warning «Cylinder temperatures uneven». Also comes with the engine stopped and after shutdown; only not during the start lock after starting.</td></tr>
-<tr><td>RPM warning above</td><td>0 (off)</td><td>0 – 30000 U/min</td><td>RPM above: warning «RPM too high».</td></tr>
-<tr><td>RPM alarm above</td><td>0 (off)</td><td>0 – 30000 U/min</td><td>RPM above: alarm «RPM too high».</td></tr>
-<tr><td>Choke warning from cyl.</td><td>0 (off)</td><td>0 – 600°</td><td>Choke still on and cylinder from this temperature: «Please turn the choke off».</td></tr>
-<tr><td>Choke warning from throttle</td><td>0 (off)</td><td>0 – 100 %</td><td>Choke still on and throttle from this value: «Please turn the choke off».</td></tr>
-</table>
-<h3>Engine: display scales</h3>
-<table><tr><th style='width:27%'>Setting</th><th style='width:15%'>Default</th><th style='width:17%'>Range</th><th>Effect</th></tr>
-<tr><td>Cylinder from</td><td>0°</td><td>0 – 600°</td><td>Bottom of the cylinder bars (display only).</td></tr>
-<tr><td>Cylinder to</td><td>250°</td><td>10 – 600°</td><td>Top of the cylinder bars (display only).</td></tr>
-<tr><td>RPM to</td><td>9000 U/min</td><td>1000 – 30000 U/min</td><td>Full scale of the RPM arc (display only).</td></tr>
 </table>
 <h3>Fuel</h3>
 <table><tr><th style='width:27%'>Setting</th><th style='width:15%'>Default</th><th style='width:17%'>Range</th><th>Effect</th></tr>
@@ -198,21 +182,17 @@
 <tr><td>Signal warning below</td><td>0 (off)</td><td>0 – 100</td><td>Signal below (VFR in %, without VFR RSSI): warning «Receiver n, weak signal».</td></tr>
 <tr><td>Signal alarm below</td><td>0 (off)</td><td>0 – 100</td><td>Signal below: alarm.</td></tr>
 </table>
-<h3>Switches in the status bar</h3>
+<h3>Engine: limits (0 = off)</h3>
 <table><tr><th style='width:27%'>Setting</th><th style='width:15%'>Default</th><th style='width:17%'>Range</th><th>Effect</th></tr>
-<tr><td>Switch 1</td><td>empty</td><td>sensor, channel or switch</td><td>Switch shown as a green pill at the top while on (e.g. tow release, lights).</td></tr>
-<tr><td>Switch 1 name</td><td>SCHALTER 1</td><td>text, 12 characters</td><td>Text of the pill, 12 characters at most.</td></tr>
-<tr><td>Switch 1 reverse</td><td>no</td><td>yes / no</td><td>Reverses the position if the pill lights the wrong way round.</td></tr>
-<tr><td>Switch 2</td><td>empty</td><td>sensor, channel or switch</td><td>Switch shown as a green pill at the top while on (e.g. tow release, lights).</td></tr>
-<tr><td>Switch 2 name</td><td>SCHALTER 2</td><td>text, 12 characters</td><td>Text of the pill, 12 characters at most.</td></tr>
-<tr><td>Switch 2 reverse</td><td>no</td><td>yes / no</td><td>Reverses the position if the pill lights the wrong way round.</td></tr>
-</table>
-<h3>Display</h3>
-<table><tr><th style='width:27%'>Setting</th><th style='width:15%'>Default</th><th style='width:17%'>Range</th><th>Effect</th></tr>
-<tr><td>Theme</td><td>Like radio</td><td>Like radio / Light / Dark</td><td>Display colours. «Like radio» follows the radio's light or dark theme.</td></tr>
-<tr><td>Header pill 1 / 2 / 3</td><td>Status / Engine (ignition) / off</td><td>off / Status / Engine (ignition) / Choke / Switch 1 / Switch 2 / ECU voltage</td><td>Pills on the left of the header bar.</td></tr>
-<tr><td>Header field 1 / 2 / 3</td><td>VFR / Flight time / off</td><td>off / VFR / RSSI / Receiver battery / Radio battery / Signal bars / Flight time / Clock / Model name / Flight number</td><td>Fields on the right of the header bar. The page number is always on the far right.</td></tr>
-<tr><td>Sprache / Language</td><td>as radio</td><td>as radio / Deutsch / English</td><td>Language of display, menu and announcements. «as radio» = German on a German radio, otherwise English.</td></tr>
+<tr><td>Engine running from</td><td>0 (off)</td><td>0 – 5000 U/min</td><td>From this RPM the engine counts as running. 0 = any RPM above 0.</td></tr>
+<tr><td>Cylinder cold below</td><td>0 (off)</td><td>0 – 600°</td><td>Below this temperature the engine pill shows «WARM-UP» instead of «ENGINE RUNNING».</td></tr>
+<tr><td>Cylinder warning above</td><td>200°</td><td>0 – 600°</td><td>Cylinder above: orange, announcement «Cylinder n, too hot».</td></tr>
+<tr><td>Cylinder alarm above</td><td>230°</td><td>0 – 600°</td><td>Cylinder above: red, alarm with «Warning! Cylinder n, overheating» and vibration.</td></tr>
+<tr><td>Cyl. difference above</td><td>40°</td><td>0 – 300°</td><td>Difference hottest to coldest cylinder above: warning «Cylinder temperatures uneven». Also comes with the engine stopped and after shutdown; only not during the start lock after starting.</td></tr>
+<tr><td>RPM warning above</td><td>0 (off)</td><td>0 – 30000 U/min</td><td>RPM above: warning «RPM too high».</td></tr>
+<tr><td>RPM alarm above</td><td>0 (off)</td><td>0 – 30000 U/min</td><td>RPM above: alarm «RPM too high».</td></tr>
+<tr><td>Choke warning from cyl.</td><td>0 (off)</td><td>0 – 600°</td><td>Choke still on and cylinder from this temperature: «Please turn the choke off».</td></tr>
+<tr><td>Choke warning from throttle</td><td>0 (off)</td><td>0 – 100 %</td><td>Choke still on and throttle from this value: «Please turn the choke off».</td></tr>
 </table>
 <h3>Warnings</h3>
 <table><tr><th style='width:27%'>Setting</th><th style='width:15%'>Default</th><th style='width:17%'>Range</th><th>Effect</th></tr>
@@ -227,6 +207,28 @@
 <table><tr><th style='width:27%'>Setting</th><th style='width:15%'>Default</th><th style='width:17%'>Range</th><th>Effect</th></tr>
 <tr><td>all</td><td>yes</td><td>yes / no</td><td>Sets all ticks of this group at once.</td></tr>
 <tr><td>per limit (cylinder, RPM,  tank %, tank time left, battery 1–3, cells uneven, servo current, reception)</td><td>yes</td><td>yes / no</td><td>No: tone, announcement and vibration of this alarm are silent while the motor switch is at Off. The display keeps its colour.</td></tr>
+</table>
+<h3>Switches</h3>
+<table><tr><th style='width:27%'>Setting</th><th style='width:15%'>Default</th><th style='width:17%'>Range</th><th>Effect</th></tr>
+<tr><td>Switch 1</td><td>empty</td><td>sensor, channel or switch</td><td>Switch shown as a green pill at the top while on (e.g. tow release, lights).</td></tr>
+<tr><td>Switch 1 name</td><td>SCHALTER 1</td><td>text, 12 characters</td><td>Text of the pill, 12 characters at most.</td></tr>
+<tr><td>Switch 1 reverse</td><td>no</td><td>yes / no</td><td>Reverses the position if the pill lights the wrong way round.</td></tr>
+<tr><td>Switch 2</td><td>empty</td><td>sensor, channel or switch</td><td>Switch shown as a green pill at the top while on (e.g. tow release, lights).</td></tr>
+<tr><td>Switch 2 name</td><td>SCHALTER 2</td><td>text, 12 characters</td><td>Text of the pill, 12 characters at most.</td></tr>
+<tr><td>Switch 2 reverse</td><td>no</td><td>yes / no</td><td>Reverses the position if the pill lights the wrong way round.</td></tr>
+</table>
+<h3>Fields and scales</h3>
+<table><tr><th style='width:27%'>Setting</th><th style='width:15%'>Default</th><th style='width:17%'>Range</th><th>Effect</th></tr>
+<tr><td>Cylinder from</td><td>0°</td><td>0 – 600°</td><td>Bottom of the cylinder columns (display only).</td></tr>
+<tr><td>Cylinder to</td><td>250°</td><td>10 – 600°</td><td>Top of the cylinder columns (display only).</td></tr>
+<tr><td>RPM to</td><td>9000 U/min</td><td>1000 – 30000 U/min</td><td>Full scale of the RPM arc (display only).</td></tr>
+</table>
+<h3>Display</h3>
+<table><tr><th style='width:27%'>Setting</th><th style='width:15%'>Default</th><th style='width:17%'>Range</th><th>Effect</th></tr>
+<tr><td>Theme</td><td>Like radio</td><td>Like radio / Light / Dark</td><td>Display colours. «Like radio» follows the radio's light or dark theme.</td></tr>
+<tr><td>Header pill 1 / 2 / 3</td><td>Status / Engine (ignition) / off</td><td>off / Status / Engine (ignition) / Choke / Switch 1 / Switch 2 / ECU voltage</td><td>Pills on the left of the header bar.</td></tr>
+<tr><td>Header field 1 / 2 / 3</td><td>VFR / Flight time / off</td><td>off / VFR / RSSI / Receiver battery / Radio battery / Signal bars / Flight time / Clock / Model name / Flight number</td><td>Fields on the right of the header bar. The page number is always on the far right.</td></tr>
+<tr><td>Sprache / Language</td><td>as radio</td><td>as radio / Deutsch / English</td><td>Language of display, menu and announcements. «as radio» = German on a German radio, otherwise English.</td></tr>
 </table>
 <h3>With Lua Studio</h3><p>If you have the PC program Lua Studio, it creates a file <b>SD:/scripts/studio/modelname.gas_carb.lua</b> per model (special characters and umlauts in the name become «_»). Settings, limits and the boxes of the compact view or page 1 then come from this file, and the menu shows «Studio file loaded». Changes you make in the menu afterwards are stored in <b>modelname.gas_carb.funke.lua</b>; the button <b>Back to Studio state</b> discards them after a question. Without a Studio file the button is called <b>Back to defaults</b> and resets all settings, sensors stay. If the file is broken or too new, a note shows at the bottom for 8 s, then a «!» top right, and the widget works as without Studio.</p>
 <p><b>Cylinders and tank in your own layout</b> (from this version): in Lua Studio choose the display type <b>zylinder</b> for the value «highest cylinder temperature» or <b>tank</b> for «tank %». The box then shows all cylinder columns or the tank column with the REFUELLED button, exactly as on page 1, scaled to the box (minimum 160 × 220 pixels at 800 pixel width). Each type once per view.</p>

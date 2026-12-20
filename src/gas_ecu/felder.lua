@@ -15,7 +15,7 @@ local ROLLE = { { "Empfänger", 1 }, { "Zündung", 2 }, { "Anlasser", 3 }, { "EC
 M.ROLLE = ROLLE
 -- Kopfleiste (ab ECU 1.17.0): Codes wie in kopf.lua, in allen Luas gleich und nie umnummeriert. Gas hat keine
 -- Flugphase (2) und keinen Turbinen-/Governor-Status (4), kein LQ-Feld (3). Eigene Pillen: 10 Choke, 11/12 Schalter
--- 1/2 aus «Schalter in der Statusleiste», 13 ECU-Spannung.
+-- 1/2 aus «Schalter», 13 ECU-Spannung.
 local KOPF_P = { { "aus", 0 }, { "Zustand", 1 }, { "Motor (Zündung)", 3 }, { "Choke", 10 }, { "Schalter 1", 11 },
   { "Schalter 2", 12 }, { "ECU-Spannung", 13 } }
 local KOPF_F = { { "aus", 0 }, { "VFR", 1 }, { "RSSI", 2 }, { "Empfängerakku", 4 }, { "Senderakku", 5 },
@@ -26,8 +26,8 @@ local ART = { { "LiPo", 1 }, { "LiFe", 2 }, { "NiMH", 3 } }
 M.ART_GRENZE = { { 350, 330, 300, 420 }, { 310, 290, 280, 360 }, { 115, 105, 100, 145 } }
 local ZELLEN = { { "automatisch", 0 }, { "1S", 1 }, { "2S", 2 }, { "3S", 3 }, { "4S", 4 }, { "5S", 5 }, { "6S", 6 } }
 
--- Menüfolge (30.11.2026, für alle Luas gleich): Sensoren › Grenzwerte › Warnungen › Alarm auch bei Motor aus ›
--- Schalter › Anzeige. Nur die Menüfolge; die Speicherfolge steht in M.folge und bleibt.
+-- Menüfolge (Linie, Konzept Abschnitt 6): Sensoren nach Baugruppe › Grenzwerte › Warnungen › Alarm auch bei Motor
+-- aus › Schalter › Felder und Skalen › Anzeige. Nur die Menüfolge; die Speicherfolge steht in M.folge und bleibt.
 M.gruppen = {
   { "Motor", {
     { "zylAnz", "w", "Anzahl Zylinder", 2, ZYL },
@@ -157,13 +157,19 @@ M.gruppen = {
     { "maKanal", "b", "Servostrom hoch", true, studio = "kanalstrom_max" },
     { "maRssi", "b", "Empfang schwach", true, studio = "rx1_rssi" },
   } },
-  { "Schalter in der Statusleiste", {
+  { "Schalter", {
     { "winde", "q", "Schalter 1" },
     { "sw1Name", "t", "Schalter 1 Name", "SCHALTER 1" },
     { "windeInv", "b", "Schalter 1 umkehren", false },
     { "bremse", "q", "Schalter 2" },
     { "sw2Name", "t", "Schalter 2 Name", "SCHALTER 2" },
     { "bremseInv", "b", "Schalter 2 umkehren", false },
+  } },
+  { "Felder und Skalen", {
+    { "chtVon", "z", "Zylinder von", 0, 0, 600, 0, "°", 10 },
+    { "chtBis", "z", "Zylinder bis", 250, 10, 600, 0, "°", 10 },
+    { "rpmSkala", "z", "Drehzahl bis", 9000, 1000, 30000, 0, " U/min", 500 },
+    { "druckSkala", "z", "Druck bis", 50, 1, 9999, 1 },
   } },
   { "Anzeige", {
     { "sprache", "w", "Sprache / Language", 0, { { "wie Sender", 0 }, { "Deutsch", 1 }, { "English", 2 } } },
@@ -175,12 +181,6 @@ M.gruppen = {
     { "kf1", "w", "Kopfleiste Feld 1", 1, KOPF_F },
     { "kf2", "w", "Kopfleiste Feld 2", 7, KOPF_F },
     { "kf3", "w", "Kopfleiste Feld 3", 0, KOPF_F },
-  } },
-  { "Motor: Skalen der Anzeige", {
-    { "chtVon", "z", "Zylinder von", 0, 0, 600, 0, "°", 10 },
-    { "chtBis", "z", "Zylinder bis", 250, 10, 600, 0, "°", 10 },
-    { "rpmSkala", "z", "Drehzahl bis", 9000, 1000, 30000, 0, " U/min", 500 },
-    { "druckSkala", "z", "Druck bis", 50, 1, 9999, 1 },
   } },
 }
 

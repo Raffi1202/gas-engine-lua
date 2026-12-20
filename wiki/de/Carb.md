@@ -2,7 +2,7 @@
 
 # Gas Engine Carb
 
-> **Stabile Version:** Gas Engine ECU 1.17.0 / Carb 0.17.0.
+> **Stabile Version:** Gas Engine ECU 1.18.0 / Carb 0.18.0.
 
 **Gas Engine Carb** ist das Widget für **Vergasermotoren**, z. B. mit FrSky AES / AES II. Es zeigt Zylindertemperaturen (1–5 Zylinder), Drehzahl, Tank, bis zu drei Akkus, Stromweiche und Empfang, warnt mit Farbe, Ansage und Vibration und führt eine Liste deiner Flüge. Spritdruck und ECU-Spannung gibt es hier nicht; alles andere funktioniert wie im ECU-Widget.
 
@@ -10,8 +10,8 @@
 
 | | |
 |---|---|
-| Version | 0.17.0 |
-| Paket | `Gas-Engine-Carb-0.17.0.zip` (Release) |
+| Version | 0.18.0 |
+| Paket | `Gas-Engine-Carb-0.18.0.zip` (Release) |
 | Ordner auf der SD-Karte | `SD:/scripts/gas_carb/` |
 | Anleitung (PDF) | [Deutsch](../../docs/Gas%20Engine%20Carb%20-%20Anleitung.pdf) · [Englisch](../../docs/Gas%20Engine%20Carb%20-%20Manual.pdf) |
 

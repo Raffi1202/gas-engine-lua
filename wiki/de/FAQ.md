@@ -6,7 +6,7 @@
 
 **Schaltet der Motorschalter Alarme stumm?** Nein. Standardmässig kommt jede Warnung und jeder Alarm auch mit Motorschalter auf Aus. Einzelne Grenzen lassen sich unter «Alarm auch bei Motor aus» still stellen; die Anzeige behält ihre Farbe.
 
-**Geht es ohne Berührung?** Ja, das Drehrad blättert die Seiten. Rückfragen, VOLLGETANKT und die Flugliste brauchen in dieser Version Berührung.
+**Geht es ohne Berührung?** Ja, das Drehrad blättert die Seiten und wählt auf Seite 3 die Flüge. Rückfragen, VOLLGETANKT und die Knöpfe auf Seite 3 brauchen Berührung.
 
 **Wo sind meine Einstellungen?** Sensoren, Kanäle und Schalter im Modell; alle übrigen Werte in `daten/<Modelldatei>.txt` im Skriptordner (benannt nach der Modelldatei, z. B. `model01.txt`). Sie bleiben beim Aktualisieren erhalten.
 

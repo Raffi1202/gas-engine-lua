@@ -2,7 +2,7 @@
 
 # Gas Engine ECU
 
-> **Stabile Version:** Gas Engine ECU 1.17.0 / Carb 0.17.0.
+> **Stabile Version:** Gas Engine ECU 1.18.0 / Carb 0.18.0.
 
 **Gas Engine ECU** ist das Widget für **Einspritzmotoren mit ECU**. Es zeigt Zylindertemperaturen (1–5 Zylinder), Drehzahl, Spritdruck, ECU-Spannung, Tank, bis zu drei Akkus, Stromweiche und Empfang, warnt mit Farbe, Ansage und Vibration und führt eine Liste deiner Flüge.
 
@@ -10,8 +10,8 @@
 
 | | |
 |---|---|
-| Version | 1.17.0 |
-| Paket | `Gas-Engine-ECU-1.17.0.zip` (Release) |
+| Version | 1.18.0 |
+| Paket | `Gas-Engine-ECU-1.18.0.zip` (Release) |
 | Ordner auf der SD-Karte | `SD:/scripts/gas_ecu/` |
 | Anleitung (PDF) | [Deutsch](../../docs/Gas%20Engine%20ECU%20-%20Anleitung.pdf) · [Englisch](../../docs/Gas%20Engine%20ECU%20-%20Manual.pdf) |
 

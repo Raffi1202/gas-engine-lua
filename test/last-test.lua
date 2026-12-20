@@ -85,10 +85,13 @@ local S3 = assert(loadfile("seite3.lua"))()
 for _, hell in ipairs({ false, true }) do
   Z.farben(hell)
   local L = Z.layout(800, 480)
-  r.detail = nil
-  zaehle("paint Seite Flüge " .. (hell and "hell" or "dunkel"), 10000, S3.zeichne, r, L, Z)
-  r.detail = 50
-  zaehle("paint Detail Flug 50 " .. (hell and "hell" or "dunkel"), 10000, S3.detail, r, L, Z)
+  r.flugWahl, r.cfg.impulse, r.cfg.cht1, r.cfg.rpm, r.cfg.hoehe, r.cfg.vario, r.cfg.lipo1, r.cfg.ecuV = nil, 1, 1, 1, 1, 1, 1, 1
+  r.L, r.sicht = L, 6
+  zaehle("wakeup: Seite Flüge vorbereiten GESAMT", 10000, S3.vorbereiten, r, Z)
+  zaehle("paint Seite Flüge GESAMT " .. (hell and "hell" or "dunkel"), 10000, S3.zeichne, r, L, Z)
+  r.flugWahl = 50                                 -- Linie (ab ECU 1.18.0): gewählter Flug links statt Detailfenster
+  zaehle("wakeup: Seite Flüge vorbereiten Flug 50", 10000, S3.vorbereiten, r, Z)
+  zaehle("paint Seite Flüge Flug 50 " .. (hell and "hell" or "dunkel"), 10000, S3.zeichne, r, L, Z)
 end
 
 -- 7 configure (Menü bauen) mit allen Sensoren belegt: Deutsch und Englisch; Englisch mit den im wakeup vorab
@@ -156,7 +159,10 @@ for _, fall in ipairs(KOPF_FALL) do
       -- wakeup beim Seitenwechsel: lädt die Seite und übersetzt ihre festen Texte vorab (Englisch, ab 1.17.0)
       uhr = uhr + 0.21
       zaehle("wakeup Seitenwechsel " .. s .. " " .. (hell and "hell " or "dunkel ") .. fall[1], 10000, K.wecke, k)
-      for _ = 1, 11 do uhr = uhr + 0.21 K.wecke(k) end
+      -- ab 1.18.0: der Aufruf danach bereitet die Seite vor (Seiten 2 und 3)
+      uhr = uhr + 0.21
+      zaehle("wakeup danach " .. s .. " " .. (hell and "hell " or "dunkel ") .. fall[1], 10000, K.wecke, k)
+      for _ = 1, 10 do uhr = uhr + 0.21 K.wecke(k) end
       k.v.zuend, k.v.choke, k.chokeWarn, k.v.winde, k.v.bremse, k.lauf = true, true, true, true, true, true
       k.laufSeit = k.laufSeit or uhr
       k.meld.ecuA = { an = true }
@@ -168,6 +174,50 @@ for _, fall in ipairs(KOPF_FALL) do
       k.laufSeit = k.laufSeit or uhr
       k.nAktiv, k.meldText, k.stufe, k.zustand, k.hinweis = 1, "ECU-SPANNUNG TIEF  |  ZYL 2 HEISS", 2, "alarm", nil
       zaehle("paint Seite " .. s .. " + Kopf " .. (hell and "hell " or "dunkel ") .. fall[1], 10000, K.zeichne, k)
+    end
+  end
+end
+-- 9 Linie (ab ECU 1.18.0 / Carb 0.18.0): alle sieben Fenster (Vollbild 800 x 480, 640 x 360, 480 x 320, 480 x 272,
+-- Kompakt 784 x 316, 630 x 258, 472 x 210), alle drei Seiten, Deutsch und
+-- Englisch, 5 Zylinder, drei Akkus mit Zellensensor zu 8 Zellen, alle Empfänger und Spezialkästen, Rückfrage offen.
+OPTION_CELL_COUNT, OPTION_CELL_INDEX = 1000, function(i) return 1000 + i end
+local function qz(x) local s = q(x)
+  s.value = function(_, o) if o and o.options == 1000 then return 8 elseif o and o.options then return 3.71 + (o.options % 3) * 0.1 end return x end
+  return s end
+for _, gr in ipairs({ { 800, 480 }, { 640, 360 }, { 480, 320 }, { 480, 272 }, { 784, 316 }, { 630, 258 }, { 472, 210 } }) do
+  rawset(lcd, "getWindowSize", function() return gr[1], gr[2] end)
+  for _, sp in ipairs({ 1, 2 }) do
+    local k = K.neu()
+    local c = k.cfg
+    for _, g in ipairs(F.gruppen) do for _, f in ipairs(g[2]) do if f[2] == "q" then c[f[1]] = q(88) end end end
+    for i = 1, 3 do c["lipo" .. i] = qz(29.7) end
+    c.zylAnz, c.sprache, c.design, c.tank, c.chtKalt, c.chtWarn, c.rpmWarn = 5, sp, 2, 2500, 100, 200, 8000
+    for i = 1, 50 do k.schlepps[i] = r.schlepps[i] end
+    k.nSchlepp, k.sl = 51, { ml = 10, t = 3725 }
+    K.grenzen(k)
+    K.zeichne(k)                                  -- Fenstergrösse bekannt machen (lädt im Kompaktfenster kompakt.lua)
+    for s = 1, 3 do
+      k.seite = s
+      uhr = uhr + 0.21
+      local was = gr[1] .. "x" .. gr[2] .. " Seite " .. s .. (sp == 2 and " Englisch" or " Deutsch")
+      zaehle("wakeup Seitenwechsel " .. was, 10000, K.wecke, k)
+      uhr = uhr + 0.21
+      zaehle("wakeup danach " .. was, 10000, K.wecke, k)
+      for _ = 1, 10 do uhr = uhr + 0.21 K.wecke(k) end
+      k.v.zuend, k.lauf, k.flugWahl = true, true, (s == 3) and 50 or nil
+      k.laufSeit = k.laufSeit or uhr
+      k.nAktiv, k.meldText, k.stufe = 1, "ECU-SPANNUNG TIEF  |  ZYL 2 HEISS", 2
+      uhr = uhr + 0.21
+      zaehle("wakeup mit Flug " .. was, 10000, K.wecke, k)
+      zaehle("paint " .. was .. " erstes Bild", 10000, K.zeichne, k)
+      k.dialog = "loeschen"
+      zaehle("paint " .. was .. " mit Rückfrage", 10000, K.zeichne, k)
+      k.dialog = nil
+      -- Suchschritt im selben Aufruf wie der Bild-Takt: Seite wird dann nicht vorbereitet (ab 1.18.0)
+      k.suchLaeuft, k.suchZ = true, nil
+      uhr = uhr + 0.21
+      zaehle("wakeup mit Suchschritt " .. was, 10000, K.wecke, k)
+      k.suchLaeuft, k.suchZ = false, nil
     end
   end
 end
