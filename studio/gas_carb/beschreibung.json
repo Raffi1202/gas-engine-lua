@@ -89,6 +89,18 @@
    }
   },
   {
+   "breite": 640,
+   "hoehe": 360,
+   "x": 0,
+   "y": 0,
+   "b": 640,
+   "h": 60,
+   "name": {
+    "de": "Statusleiste und Meldezeile",
+    "en": "Status bar and message line"
+   }
+  },
+  {
    "breite": 480,
    "hoehe": 320,
    "x": 0,
@@ -821,7 +833,11 @@
       "en": "5"
      }
     }
-   ]
+   ],
+   "gruppe": {
+    "de": "Motor",
+    "en": "Engine"
+   }
   },
   {
    "s": "gas_inv",
@@ -830,7 +846,11 @@
     "de": "Gas umkehren",
     "en": "Reverse throttle"
    },
-   "werk": false
+   "werk": false,
+   "gruppe": {
+    "de": "Motor",
+    "en": "Engine"
+   }
   },
   {
    "s": "sw_aus",
@@ -862,7 +882,11 @@
       "en": "down"
      }
     }
-   ]
+   ],
+   "gruppe": {
+    "de": "Motor",
+    "en": "Engine"
+   }
   },
   {
    "s": "sw_choke",
@@ -901,91 +925,11 @@
       "en": "down"
      }
     }
-   ]
-  },
-  {
-   "s": "laeuft_ab",
-   "art": "z",
-   "name": {
-    "de": "Motor läuft ab",
-    "en": "Engine running from"
-   },
-   "werk": 0,
-   "min": 0,
-   "max": 5000,
-   "einheit": "U/min"
-  },
-  {
-   "s": "cht_kalt",
-   "art": "z",
-   "name": {
-    "de": "Zylinder kalt unter",
-    "en": "Cylinder cold below"
-   },
-   "werk": 0,
-   "min": 0,
-   "max": 600,
-   "einheit": "°"
-  },
-  {
-   "s": "choke_temp",
-   "art": "z",
-   "name": {
-    "de": "Choke-Warnung ab Zyl.",
-    "en": "Choke warning from cyl."
-   },
-   "werk": 0,
-   "min": 0,
-   "max": 600,
-   "einheit": "°"
-  },
-  {
-   "s": "choke_gas",
-   "art": "z",
-   "name": {
-    "de": "Choke-Warnung ab Gas",
-    "en": "Choke warning from throttle"
-   },
-   "werk": 0,
-   "min": 0,
-   "max": 100,
-   "einheit": "%"
-  },
-  {
-   "s": "cht_von",
-   "art": "z",
-   "name": {
-    "de": "Zylinder von",
-    "en": "Cylinder from"
-   },
-   "werk": 0,
-   "min": 0,
-   "max": 600,
-   "einheit": "°"
-  },
-  {
-   "s": "cht_bis",
-   "art": "z",
-   "name": {
-    "de": "Zylinder bis",
-    "en": "Cylinder to"
-   },
-   "werk": 250,
-   "min": 10,
-   "max": 600,
-   "einheit": "°"
-  },
-  {
-   "s": "rpm_skala",
-   "art": "z",
-   "name": {
-    "de": "Drehzahl bis",
-    "en": "RPM to"
-   },
-   "werk": 9000,
-   "min": 1000,
-   "max": 30000,
-   "einheit": "U/min"
+   ],
+   "gruppe": {
+    "de": "Motor",
+    "en": "Engine"
+   }
   },
   {
    "s": "ml_imp",
@@ -998,7 +942,11 @@
    "min": 0.001,
    "max": 10.0,
    "stellen": 3,
-   "einheit": "ml"
+   "einheit": "ml",
+   "gruppe": {
+    "de": "Kraftstoff",
+    "en": "Fuel"
+   }
   },
   {
    "s": "tank",
@@ -1010,7 +958,11 @@
    "werk": 0,
    "min": 0,
    "max": 20000,
-   "einheit": "ml"
+   "einheit": "ml",
+   "gruppe": {
+    "de": "Kraftstoff",
+    "en": "Fuel"
+   }
   },
   {
    "s": "a1_rolle",
@@ -1049,7 +1001,11 @@
       "en": "Battery"
      }
     }
-   ]
+   ],
+   "gruppe": {
+    "de": "Akkus (Zellen- oder Spannungssensor)",
+    "en": "Batteries (cell or voltage sensor)"
+   }
   },
   {
    "s": "a1_s",
@@ -1109,7 +1065,11 @@
       "en": "6S"
      }
     }
-   ]
+   ],
+   "gruppe": {
+    "de": "Akkus (Zellen- oder Spannungssensor)",
+    "en": "Batteries (cell or voltage sensor)"
+   }
   },
   {
    "s": "a1_typ",
@@ -1141,7 +1101,11 @@
       "en": "NiMH"
      }
     }
-   ]
+   ],
+   "gruppe": {
+    "de": "Akkus (Zellen- oder Spannungssensor)",
+    "en": "Batteries (cell or voltage sensor)"
+   }
   },
   {
    "s": "a2_rolle",
@@ -1180,7 +1144,11 @@
       "en": "Battery"
      }
     }
-   ]
+   ],
+   "gruppe": {
+    "de": "Akkus (Zellen- oder Spannungssensor)",
+    "en": "Batteries (cell or voltage sensor)"
+   }
   },
   {
    "s": "a2_s",
@@ -1240,7 +1208,11 @@
       "en": "6S"
      }
     }
-   ]
+   ],
+   "gruppe": {
+    "de": "Akkus (Zellen- oder Spannungssensor)",
+    "en": "Batteries (cell or voltage sensor)"
+   }
   },
   {
    "s": "a2_typ",
@@ -1272,7 +1244,11 @@
       "en": "NiMH"
      }
     }
-   ]
+   ],
+   "gruppe": {
+    "de": "Akkus (Zellen- oder Spannungssensor)",
+    "en": "Batteries (cell or voltage sensor)"
+   }
   },
   {
    "s": "a3_rolle",
@@ -1311,7 +1287,11 @@
       "en": "Battery"
      }
     }
-   ]
+   ],
+   "gruppe": {
+    "de": "Akkus (Zellen- oder Spannungssensor)",
+    "en": "Batteries (cell or voltage sensor)"
+   }
   },
   {
    "s": "a3_s",
@@ -1371,7 +1351,11 @@
       "en": "6S"
      }
     }
-   ]
+   ],
+   "gruppe": {
+    "de": "Akkus (Zellen- oder Spannungssensor)",
+    "en": "Batteries (cell or voltage sensor)"
+   }
   },
   {
    "s": "a3_typ",
@@ -1403,7 +1387,11 @@
       "en": "NiMH"
      }
     }
-   ]
+   ],
+   "gruppe": {
+    "de": "Akkus (Zellen- oder Spannungssensor)",
+    "en": "Batteries (cell or voltage sensor)"
+   }
   },
   {
    "s": "z_leer",
@@ -1416,7 +1404,11 @@
    "min": 0.0,
    "max": 5.0,
    "stellen": 2,
-   "einheit": "V"
+   "einheit": "V",
+   "gruppe": {
+    "de": "Akkus (Zellen- oder Spannungssensor)",
+    "en": "Batteries (cell or voltage sensor)"
+   }
   },
   {
    "s": "z_voll",
@@ -1429,7 +1421,146 @@
    "min": 0.0,
    "max": 5.0,
    "stellen": 2,
-   "einheit": "V"
+   "einheit": "V",
+   "gruppe": {
+    "de": "Akkus (Zellen- oder Spannungssensor)",
+    "en": "Batteries (cell or voltage sensor)"
+   }
+  },
+  {
+   "s": "laeuft_ab",
+   "art": "z",
+   "name": {
+    "de": "Motor läuft ab",
+    "en": "Engine running from"
+   },
+   "werk": 0,
+   "min": 0,
+   "max": 5000,
+   "einheit": "U/min",
+   "gruppe": {
+    "de": "Motor: Grenzwerte (0 = aus)",
+    "en": "Engine: limits (0 = off)"
+   }
+  },
+  {
+   "s": "cht_kalt",
+   "art": "z",
+   "name": {
+    "de": "Zylinder kalt unter",
+    "en": "Cylinder cold below"
+   },
+   "werk": 0,
+   "min": 0,
+   "max": 600,
+   "einheit": "°",
+   "gruppe": {
+    "de": "Motor: Grenzwerte (0 = aus)",
+    "en": "Engine: limits (0 = off)"
+   }
+  },
+  {
+   "s": "choke_temp",
+   "art": "z",
+   "name": {
+    "de": "Choke-Warnung ab Zyl.",
+    "en": "Choke warning from cyl."
+   },
+   "werk": 0,
+   "min": 0,
+   "max": 600,
+   "einheit": "°",
+   "gruppe": {
+    "de": "Motor: Grenzwerte (0 = aus)",
+    "en": "Engine: limits (0 = off)"
+   }
+  },
+  {
+   "s": "choke_gas",
+   "art": "z",
+   "name": {
+    "de": "Choke-Warnung ab Gas",
+    "en": "Choke warning from throttle"
+   },
+   "werk": 0,
+   "min": 0,
+   "max": 100,
+   "einheit": "%",
+   "gruppe": {
+    "de": "Motor: Grenzwerte (0 = aus)",
+    "en": "Engine: limits (0 = off)"
+   }
+  },
+  {
+   "s": "ansage",
+   "art": "b",
+   "name": {
+    "de": "Ansagen",
+    "en": "Announcements"
+   },
+   "werk": true,
+   "gruppe": {
+    "de": "Warnungen",
+    "en": "Warnings"
+   }
+  },
+  {
+   "s": "zahl",
+   "art": "b",
+   "name": {
+    "de": "Wert mit ansagen",
+    "en": "Announce value"
+   },
+   "werk": true,
+   "gruppe": {
+    "de": "Warnungen",
+    "en": "Warnings"
+   }
+  },
+  {
+   "s": "vibration",
+   "art": "b",
+   "name": {
+    "de": "Vibration bei Alarm",
+    "en": "Vibration on alarm"
+   },
+   "werk": true,
+   "gruppe": {
+    "de": "Warnungen",
+    "en": "Warnings"
+   }
+  },
+  {
+   "s": "pause",
+   "art": "z",
+   "name": {
+    "de": "Wiederholung alle",
+    "en": "Repeat every"
+   },
+   "werk": 30,
+   "min": 5,
+   "max": 600,
+   "einheit": "s",
+   "gruppe": {
+    "de": "Warnungen",
+    "en": "Warnings"
+   }
+  },
+  {
+   "s": "sperre",
+   "art": "z",
+   "name": {
+    "de": "Startsperre",
+    "en": "Start delay"
+   },
+   "werk": 10,
+   "min": 0,
+   "max": 120,
+   "einheit": "s",
+   "gruppe": {
+    "de": "Warnungen",
+    "en": "Warnings"
+   }
   },
   {
    "s": "sw1_name",
@@ -1439,7 +1570,11 @@
     "en": "Switch 1 name"
    },
    "werk": "SCHALTER 1",
-   "max": 12
+   "max": 12,
+   "gruppe": {
+    "de": "Schalter",
+    "en": "Switches"
+   }
   },
   {
    "s": "winde_inv",
@@ -1448,7 +1583,11 @@
     "de": "Schalter 1 umkehren",
     "en": "Switch 1 reverse"
    },
-   "werk": false
+   "werk": false,
+   "gruppe": {
+    "de": "Schalter",
+    "en": "Switches"
+   }
   },
   {
    "s": "sw2_name",
@@ -1458,7 +1597,11 @@
     "en": "Switch 2 name"
    },
    "werk": "SCHALTER 2",
-   "max": 12
+   "max": 12,
+   "gruppe": {
+    "de": "Schalter",
+    "en": "Switches"
+   }
   },
   {
    "s": "bremse_inv",
@@ -1467,7 +1610,59 @@
     "de": "Schalter 2 umkehren",
     "en": "Switch 2 reverse"
    },
-   "werk": false
+   "werk": false,
+   "gruppe": {
+    "de": "Schalter",
+    "en": "Switches"
+   }
+  },
+  {
+   "s": "cht_von",
+   "art": "z",
+   "name": {
+    "de": "Zylinder von",
+    "en": "Cylinder from"
+   },
+   "werk": 0,
+   "min": 0,
+   "max": 600,
+   "einheit": "°",
+   "gruppe": {
+    "de": "Felder und Skalen",
+    "en": "Fields and scales"
+   }
+  },
+  {
+   "s": "cht_bis",
+   "art": "z",
+   "name": {
+    "de": "Zylinder bis",
+    "en": "Cylinder to"
+   },
+   "werk": 250,
+   "min": 10,
+   "max": 600,
+   "einheit": "°",
+   "gruppe": {
+    "de": "Felder und Skalen",
+    "en": "Fields and scales"
+   }
+  },
+  {
+   "s": "rpm_skala",
+   "art": "z",
+   "name": {
+    "de": "Drehzahl bis",
+    "en": "RPM to"
+   },
+   "werk": 9000,
+   "min": 1000,
+   "max": 30000,
+   "einheit": "U/min",
+   "gruppe": {
+    "de": "Felder und Skalen",
+    "en": "Fields and scales"
+   }
   },
   {
    "s": "sprache",
@@ -1499,7 +1694,11 @@
       "en": "English"
      }
     }
-   ]
+   ],
+   "gruppe": {
+    "de": "Anzeige",
+    "en": "Display"
+   }
   },
   {
    "s": "design",
@@ -1531,58 +1730,11 @@
       "en": "Dark"
      }
     }
-   ]
-  },
-  {
-   "s": "ansage",
-   "art": "b",
-   "name": {
-    "de": "Ansagen",
-    "en": "Announcements"
-   },
-   "werk": true
-  },
-  {
-   "s": "zahl",
-   "art": "b",
-   "name": {
-    "de": "Wert mit ansagen",
-    "en": "Announce value"
-   },
-   "werk": true
-  },
-  {
-   "s": "vibration",
-   "art": "b",
-   "name": {
-    "de": "Vibration bei Alarm",
-    "en": "Vibration on alarm"
-   },
-   "werk": true
-  },
-  {
-   "s": "pause",
-   "art": "z",
-   "name": {
-    "de": "Wiederholung alle",
-    "en": "Repeat every"
-   },
-   "werk": 30,
-   "min": 5,
-   "max": 600,
-   "einheit": "s"
-  },
-  {
-   "s": "sperre",
-   "art": "z",
-   "name": {
-    "de": "Startsperre",
-    "en": "Start delay"
-   },
-   "werk": 10,
-   "min": 0,
-   "max": 120,
-   "einheit": "s"
+   ],
+   "gruppe": {
+    "de": "Anzeige",
+    "en": "Display"
+   }
   }
  ],
  "standard": {
@@ -1595,7 +1747,7 @@
       "x": 5,
       "y": 41,
       "b": 189,
-      "h": 135,
+      "h": 144,
       "w": "lua:rpm",
       "darstellung": "ring"
      },
@@ -1603,88 +1755,142 @@
       "x": 199,
       "y": 41,
       "b": 189,
-      "h": 135,
+      "h": 144,
       "w": "lua:cht_max",
       "darstellung": "ring"
      },
      {
-      "x": 393,
+      "x": 394,
       "y": 41,
       "b": 189,
-      "h": 135,
+      "h": 144,
       "w": "lua:tank_proz",
       "darstellung": "ring"
      },
      {
-      "x": 587,
+      "x": 589,
       "y": 41,
       "b": 189,
-      "h": 135,
+      "h": 144,
       "w": "lua:akku1_zelle",
       "darstellung": "ring"
      },
      {
       "x": 5,
-      "y": 181,
+      "y": 190,
       "b": 189,
-      "h": 62,
+      "h": 58,
       "w": "lua:cht_diff",
       "darstellung": "zahl"
      },
      {
       "x": 199,
-      "y": 181,
+      "y": 190,
       "b": 189,
-      "h": 62,
+      "h": 58,
       "w": "lua:fluss",
       "darstellung": "zahl"
      },
      {
-      "x": 393,
-      "y": 181,
+      "x": 394,
+      "y": 190,
       "b": 189,
-      "h": 62,
+      "h": 58,
       "w": "lua:verbrauch",
       "darstellung": "zahl"
      },
      {
-      "x": 587,
-      "y": 181,
+      "x": 589,
+      "y": 190,
       "b": 189,
-      "h": 62,
+      "h": 58,
       "w": "lua:gas",
       "darstellung": "zahl"
      },
      {
       "x": 5,
-      "y": 248,
+      "y": 253,
       "b": 189,
-      "h": 62,
+      "h": 58,
       "w": "lua:hoehe",
       "darstellung": "zahl"
      },
      {
       "x": 199,
-      "y": 248,
+      "y": 253,
       "b": 189,
-      "h": 62,
+      "h": 58,
       "w": "lua:vario",
       "darstellung": "zahl"
      },
      {
-      "x": 393,
-      "y": 248,
+      "x": 394,
+      "y": 253,
       "b": 189,
-      "h": 62,
+      "h": 58,
       "w": "lua:speed",
       "darstellung": "zahl"
      },
      {
-      "x": 587,
-      "y": 248,
+      "x": 589,
+      "y": 253,
       "b": 189,
-      "h": 62,
+      "h": 58,
       "w": "lua:rx_batt",
+      "darstellung": "zahl"
+     }
+    ]
+   },
+   {
+    "breite": 800,
+    "hoehe": 480,
+    "plaetze": [
+     {
+      "x": 6,
+      "y": 82,
+      "b": 247,
+      "h": 330,
+      "w": "lua:cht_max",
+      "darstellung": "zylinder"
+     },
+     {
+      "x": 259,
+      "y": 82,
+      "b": 282,
+      "h": 330,
+      "w": "lua:rpm",
+      "darstellung": "ring"
+     },
+     {
+      "x": 547,
+      "y": 82,
+      "b": 247,
+      "h": 330,
+      "w": "lua:tank_proz",
+      "darstellung": "tank"
+     },
+     {
+      "x": 6,
+      "y": 418,
+      "b": 258,
+      "h": 56,
+      "w": "lua:hoehe",
+      "darstellung": "zahl"
+     },
+     {
+      "x": 270,
+      "y": 418,
+      "b": 258,
+      "h": 56,
+      "w": "lua:vario",
+      "darstellung": "zahl"
+     },
+     {
+      "x": 535,
+      "y": 418,
+      "b": 258,
+      "h": 56,
+      "w": "lua:speed",
       "darstellung": "zahl"
      }
     ]
