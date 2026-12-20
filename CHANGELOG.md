@@ -29,6 +29,7 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - Lua-Studio places `rx1_rssi` / `rx2_rssi` take VFR first like the alarms.
 - Docs: wiki versions 1.18.0 / 0.18.0, reception rule, install from source, «Full screen» tile, «tap or long-press» for Configure widget, menu names «Signal VFR (status bar)» / «Signal warning below» / «Signal alarm below», fuel pressure is never assigned by the search (choose by hand).
 - Tests: `test/simulator/` (Ethos simulator driver, telemetry macro, base state), `test/LIESMICH.md` rewritten, old-version tests fetch their tag themselves (`test/vorversion.lua`), new `test/empfang_test.lua`. Tests for the two rules above: `test/suche_test.lua` (background search keeps RSSI, «Search» takes VFR), new `test/geloescht_test.lua` and simulator run `test/geloescht_ablauf.json`.
+- Widget menu «Studio layout»: the first entry is now just «automatic» (or «automatic (default)» when `Standard.<lua>.lua` applies), without «(model name)». In Lua-Studio a layout gets any name and is chosen here once per model.
 
 ## Gas Engine Carb 0.18.0 – 20.12.2026
 - **One line for all our widgets:** the same drawing helpers (`linie.lua`, unchanged in every widget) for tiles (radius 8), rings, fields, buttons and confirmations, the same grid on full screen and in the compact view, an accent stripe on the left of each tile; monitored values show their state colour (OK green).
@@ -57,6 +58,7 @@ Older entries (before ECU 1.9.0 / Vergaser 0.9.0) in German.
 - Lua-Studio places `rx1_rssi` / `rx2_rssi` take VFR first like the alarms.
 - Docs: wiki versions 1.18.0 / 0.18.0, reception rule, install from source, «Full screen» tile, «tap or long-press» for Configure widget, menu names «Signal VFR (status bar)» / «Signal warning below» / «Signal alarm below», fuel pressure is never assigned by the search (choose by hand).
 - Tests: `test/simulator/` (Ethos simulator driver, telemetry macro, base state), `test/LIESMICH.md` rewritten, old-version tests fetch their tag themselves (`test/vorversion.lua`), new `test/empfang_test.lua`. Tests for the two rules above: `test/suche_test.lua` (background search keeps RSSI, «Search» takes VFR), new `test/geloescht_test.lua` and simulator run `test/geloescht_ablauf.json`.
+- Widget menu «Studio layout»: the first entry is now just «automatic» (or «automatic (default)» when `Standard.<lua>.lua` applies), without «(model name)». In Lua-Studio a layout gets any name and is chosen here once per model.
 
 ## Gas Engine ECU 1.17.0 – 30.11.2026 (stable release since 05.12.2026)
 - **Selectable header bar** (same `kopf.lua` in all our widgets): widget menu › Display › «Header pill 1–3» and «Header field 1–3». Left up to 3 pills, right up to 3 fields, the page number (n/3) always on the far right; warnings and hints in the line below as before.
