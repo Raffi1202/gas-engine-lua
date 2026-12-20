@@ -116,9 +116,15 @@ local nAlt = #band
 local wahlAlt = false                    -- Studio-Wahl gibt es im Widget-Speicher erst ab ECU 1.12.0 / Carb 0.12.0
 for _, v in ipairs(band) do if v == WAHL then wahlAlt = true end end
 pruefe("Vorversion schreibt Datei", MA.schreibeDatei(wa))
+-- Vorrang (Nachtrag 1 B): Datei mit anderem Schalter und anderer Studio-Wahl (z. B. von vor einem Rückweg), alter
+-- Widget-Speicher mit den eigentlichen Werten: es gilt der Widget-Speicher
+local schalterA = src(CATEGORY_SWITCH, 6, "SG")
+DATEI["daten/MOTOR_test.txt"] = DATEI["daten/MOTOR_test.txt"] .. "q_motorSw=" .. CATEGORY_SWITCH .. ",6,0\nstudio=1:Veraltet\n"
 pos = 0
 local w1 = leer()
 pruefe("Update: gelesen", MN.lies(w1))
+pruefe("Vorrang: alter Widget-Speicher vor Datei (Schalter)", w1.cfg.motorSw == KANAL_Q.motorSw and w1.cfg.motorSw ~= schalterA)
+pruefe("Vorrang: alter Widget-Speicher vor Datei (Studio-Wahl)", w1.wahl ~= "1:Veraltet")
 local falsch, n, nq = vergleiche(w1, erwartet)
 print(string.format("Update %s -> %s: %d Werte (davon %d Quellen), %d anders%s", nameAlt, nameNeu, n, nq, #falsch,
   #falsch > 0 and (": " .. table.concat(falsch, ", ")) or ""))

@@ -29,7 +29,7 @@ The search recognises sensors by their FrSky ID (application ID) and by known na
 ## Menu groups
 Engine · Fuel · Flight and reception · Batteries (cell or voltage sensor) · Power switch (RB, if present) · Receiver · Engine: limits (0 = off) · Warnings · Alarm also with motor off · Switches · Fields and scales · Display (language, theme, header bar). From ECU 1.18.0 / Carb 0.18.0 «Switches in the status bar» is just «Switches» and «Engine: display scales» is «Fields and scales»; the settings and their values stay.
 
-The sensors are stored in the model, channels, switches, the Studio layout choice and all other values in `daten/<model file>.txt` in the script folder (named after the model file, e.g. `daten/model01.txt`, not after the model name). When a model is copied in Ethos, the sensors come along, but numbers, channels and switches do not (the model file belongs to the original). Every setting with default and range is listed in chapter 8 of the manual.
+The sensors are stored in the model, channels, switches, the Studio layout choice and all other values in `daten/<model file>.txt` in the script folder (named after the model file, e.g. `daten/model01.txt`, not after the model name). If a model is copied in Ethos, the sensors come along, numbers, channels and switches do not (the model file belongs to the original). Every setting with default and range is listed in chapter 8 of the manual.
 
 ---
 [← Home](../Home.md) | [Previous](Installation.md) | [Next →](Display.md)
