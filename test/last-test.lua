@@ -44,8 +44,15 @@ local function zaehle(name, grenze, f, ...)
 end
 
 local function neu() return { cfg = F.standard(), tk = { verbr = 0 }, ue = {}, schlepps = {}, nSchlepp = 0, ziele = {} } end
--- Ausgangsdatei: alle Einstellungen, Übersicht, 50 Flüge mit allen Zusatzwerten, laufender Flug
+-- Ausgangsdatei: alle Einstellungen, Übersicht, 50 Flüge mit allen Zusatzwerten, laufender Flug, alle Kanal- und
+-- Schalterfelder belegt (ab ECU 1.18.0 / Carb 0.18.0 als Zeile «q_<feld>=category,member,options» in der Datei, beim
+-- Lesen über system.getSource gesucht) und Studio-Wahl
+local function kq(m) return { value = function() return 0 end, name = function() return "SW" .. m end,
+  category = function() return 3 end, member = function() return m end, options = function() return 0 end } end
 local w = neu()
+for name in pairs(F.KANAL) do w.cfg[name] = kq(15) end
+w.wahl = "2:Mein_Layout_mit_langem_Namen"
+system.getSource = function(t) return kq(type(t) == "table" and t.member or 0) end
 for _, k in ipairs({ "t", "n", "ml", "cht", "zel", "rpm", "ecu", "fl", "sink", "h", "steig" }) do w.ue[k] = 123.45 end
 w.tk.verbr, w.nSchlepp = 1234.5, 50
 for i = 1, 50 do
@@ -58,6 +65,8 @@ assert(F.schreibeDatei(w), "Ausgangsdatei nicht geschrieben")
 local r = neu()
 zaehle("read (F.lies)", 10000, F.lies, r)
 assert(#(r.listeRoh or {}) == 50, "Rohliste nicht 50")
+for name in pairs(F.KANAL) do assert(r.cfg[name] ~= nil, "Kanal/Schalter " .. name .. " nicht gelesen") end
+assert(r.wahl == w.wahl, "Studio-Wahl nicht gelesen")
 -- 2 Häppchen je wakeup (Kern: FLUG_HAPPEN = 10)
 local schritte = 0
 repeat
@@ -70,9 +79,20 @@ table.remove(r.schlepps, 1)
 r.schlepps[50] = { nr = 51, ml = 1, h = 2, steig = 1 }
 local ok = zaehle("wakeup: Datei schreiben (sicher, 50 Flüge)", 10000, F.schreibeDatei, r)
 assert(ok, "sicheres Speichern fehlgeschlagen")
--- 4 Ethos speichert das Modell (write): Widget-Speicher
+-- 4 Ethos speichert das Modell (write): Widget-Speicher (alle Sensoren belegt), dann read wie beim Einschalten:
+-- Widget-Speicher und Datei zusammen (ab ECU 1.18.0 / Carb 0.18.0)
+local band, lesePos = {}, 0
+storage = { write = function(_, v) band[#band + 1] = v end, read = function() lesePos = lesePos + 1 return band[lesePos] end }
+local rw = { cfg = {} }                        -- Kopie: r bleibt für die Schritte danach unverändert
+for k, v in pairs(r.cfg) do rw.cfg[k] = v end
+for _, g in ipairs(F.gruppen) do for _, f in ipairs(g[2]) do
+  if f[2] == "q" and not F.KANAL[f[1]] then rw.cfg[f[1]] = { value = function() return 1 end } end
+end end
+zaehle("write (F.schreibe)", 10000, F.schreibe, rw)
+local rs = neu()
+zaehle("read (F.lies) mit Widget-Speicher (" .. #band .. " Werte) und Datei", 10000, F.lies, rs)
+assert(rs.cfg.rpm ~= nil and rs.cfg.gas ~= nil and rs.wahl == w.wahl, "read mit Widget-Speicher unvollständig")
 storage = { write = nichts }
-zaehle("write (F.schreibe)", 10000, F.schreibe, r)
 -- 5 Rundlauf: wieder lesen, alles gleich, keine .neu
 local r2 = neu()
 F.lies(r2)

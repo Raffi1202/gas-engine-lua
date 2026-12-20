@@ -8,7 +8,7 @@
 
 **Geht es ohne Berührung?** Ja, das Drehrad blättert die Seiten und wählt auf Seite 3 die Flüge. Rückfragen, VOLLGETANKT und die Knöpfe auf Seite 3 brauchen Berührung.
 
-**Wo sind meine Einstellungen?** Sensoren, Kanäle und Schalter im Modell; alle übrigen Werte in `daten/<Modelldatei>.txt` im Skriptordner (benannt nach der Modelldatei, z. B. `model01.txt`). Sie bleiben beim Aktualisieren erhalten.
+**Wo sind meine Einstellungen?** Die Sensoren im Modell; Kanäle, Schalter, die Wahl «Studio-Layout» und alle übrigen Werte in `daten/<Modelldatei>.txt` im Skriptordner (benannt nach der Modelldatei, z. B. `model01.txt`). Sie bleiben beim Aktualisieren erhalten. Wird ein Modell in Ethos kopiert, kommen die Sensoren mit, Zahlen, Kanäle und Schalter nicht (die Modelldatei gehört zum Original).
 
 **Welche Sprache?** Einstellung «Sprache / Language»: wie Sender, Deutsch oder English. Anzeige, Menü und Ansagen folgen ihr.
 

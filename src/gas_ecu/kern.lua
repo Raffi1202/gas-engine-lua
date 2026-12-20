@@ -1277,8 +1277,10 @@ function K.wecke(w)
       w.dateiVersucht = true
       local ok, F = pcall(lade, "felder.lua")
       if ok then
+        local wahl = w.wahl
         local ok2, da = pcall(F.lies, w, true)
         if ok2 and da then grenzen(w) end
+        if w.wahl ~= wahl then studioNeu(w) end   -- Studio-Wahl aus der Datei (ab ECU 1.18.0 / Carb 0.18.0)
       end
       return
     end
@@ -1691,6 +1693,7 @@ function K.menue(w)
   end, function(wahl)
     if wahl == w.wahl then return end
     w.wahl = wahl
+    w.dateiOffen = true                  -- die Wahl steht in der Datei des Modells (ab ECU 1.18.0 / Carb 0.18.0)
     studioNeu(w)
   end)
 end

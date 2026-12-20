@@ -6,7 +6,8 @@
 -- 1. Update: Die Vorversion schreibt Widget-Speicher und Datei, jede Einstellung ungleich Werk; die neue Version liest:
 --    nichts verloren, Kopfleiste kp1..kp3 / kf1..kf3 auf Werk (Zustand · Motor | VFR · Flugzeit).
 -- 2. Rundlauf: Kopfleiste ungleich Werk schreiben und wieder lesen.
--- 3. Rückweg: Die Vorversion liest, was die neue Version geschrieben hat: keine Quelle verloren.
+-- 3. Rückweg: Die Vorversion liest, was die neue Version geschrieben hat: keine Zahl und keine Auswahl verloren. Die
+--    Sensoren findet sie ab ECU 1.18.0 / Carb 0.18.0 nicht mehr (neues FORMAT des Widget-Speichers, im CHANGELOG genannt).
 local vorversion = dofile("test/vorversion.lua")   -- vor den Attrappen laden
 local fehler, faelle = 0, 0
 local function pruefe(name, ok)
@@ -33,7 +34,16 @@ storage = {
 }
 local function neuerSpeicher() SP, LP = {}, 0 end
 local function zumLesen() LP = 0 end
-local function quelle(n) return { value = function() return n end, name = "Q" .. n } end
+-- Quellen mit category/member/options (ab ECU 1.18.0 / Carb 0.18.0 stehen Kanäle und Schalter mit diesen Zahlen in der
+-- Datei des Modells und werden mit system.getSource wieder gesucht)
+local QUELLE = {}
+local function quelle(n)
+  local q = { value = function() return n end, name = function() return "Q" .. n end, category = function() return 1 end,
+    member = function() return n end, options = function() return 0 end }
+  QUELLE[n] = q
+  return q
+end
+system = { getSource = function(t) if type(t) == "table" and t.category == 1 then return QUELLE[t.member] end end }
 local KOPF = { "kp1", "kp2", "kp3", "kf1", "kf2", "kf3" }
 local WERK = { kp1 = 1, kp2 = 3, kp3 = 0, kf1 = 1, kf2 = 7, kf3 = 0 }
 
@@ -97,8 +107,8 @@ for i, d in ipairs({ "gas_ecu", "gas_carb" }) do
   local w3 = { tk = {}, ue = {}, schlepps = {} }
   pruefe(d .. " Rückweg: Vorversion liest", alt.lies(w3))
   local fq = {}
-  for k, v in pairs(erwartet) do if w3.cfg[k] ~= v then fq[#fq + 1] = k end end
-  pruefe(d .. " Rückweg: Vorversion verliert nichts (" .. table.concat(fq, ",") .. ")", #fq == 0)
+  for k, v in pairs(erwartet) do if type(v) ~= "table" and w3.cfg[k] ~= v then fq[#fq + 1] = k end end
+  pruefe(d .. " Rückweg: Vorversion verliert keine Zahl und Auswahl (" .. table.concat(fq, ",") .. ")", #fq == 0)
   -- Felder, Folge, FORMAT
   for _, k in ipairs(KOPF) do
     local f = neu.feld(k)
@@ -108,7 +118,11 @@ for i, d in ipairs({ "gas_ecu", "gas_carb" }) do
   for j, k in ipairs(KOPF) do if neu.folge[#alt.folge + j] ~= k then hinten = false end end
   -- danach folgt höchstens der Merker «rssiAuto» (Empfang, Unveröffentlicht), sonst nichts
   pruefe(d .. " Kopfleiste hinten an der Speicherfolge", hinten and (#neu.folge == #alt.folge + 6 or (#neu.folge == #alt.folge + 7 and neu.folge[#neu.folge] == "rssiAuto")))
-  pruefe(d .. " FORMAT unverändert (keine Quelle)", neu.FORMAT == alt.FORMAT)
+  -- FORMAT: die Kopfleiste ist keine Quelle und belegt keinen Platz im Widget-Speicher (das FORMAT selbst ist ab
+  -- ECU 1.18.0 / Carb 0.18.0 wegen des neuen Speicher-Aufbaus erhöht)
+  local keineQ = true
+  for _, k in ipairs(KOPF) do local f = neu.feld(k); if not f or f[2] == "q" then keineQ = false end end
+  pruefe(d .. " Kopfleiste ist keine Quelle", keineQ)
 end
 print(("kopf_test: %d Fälle, %d Fehler"):format(faelle, fehler))
 os.exit(fehler == 0 and 0 or 1)

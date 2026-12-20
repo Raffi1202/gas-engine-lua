@@ -8,7 +8,7 @@
 
 **Can I use it without touch?** Yes, the rotary encoder changes pages and selects the flights on page 3. Questions, REFUELLED and the buttons on page 3 need touch.
 
-**Where are my settings?** Sensors, channels and switches in the model; all other values in `daten/<model file>.txt` in the script folder (named after the model file, e.g. `model01.txt`). They stay when you update.
+**Where are my settings?** The sensors in the model; channels, switches, the Studio layout choice and all other values in `daten/<model file>.txt` in the script folder (named after the model file, e.g. `model01.txt`). They stay when you update. When a model is copied in Ethos, the sensors come along, but numbers, channels and switches do not (the model file belongs to the original).
 
 **Which language?** Setting «Sprache / Language»: as radio, Deutsch or English. Display, menu and announcements follow it.
 

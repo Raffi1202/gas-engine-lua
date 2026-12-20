@@ -33,7 +33,16 @@ storage = {
 }
 local function neuerSpeicher() SP, LP = {}, 0 end
 local function zumLesen() LP = 0 end
-local function quelle(n) return { value = function() return n end, name = "Q" .. n } end
+-- Quellen mit category/member/options (ab ECU 1.18.0 / Carb 0.18.0 stehen Kanäle und Schalter mit diesen Zahlen in der
+-- Datei des Modells und werden mit system.getSource wieder gesucht)
+local QUELLE = {}
+local function quelle(n)
+  local q = { value = function() return n end, name = function() return "Q" .. n end, category = function() return 1 end,
+    member = function() return n end, options = function() return 0 end }
+  QUELLE[n] = q
+  return q
+end
+system = { getSource = function(t) if type(t) == "table" and t.category == 1 then return QUELLE[t.member] end end }
 -- Vorversion (Tag im Git-Verlauf; ohne Argument holt der Test sie selbst, vollen Clone mit Tags vorausgesetzt)
 local VORVERSION = { gas_ecu = "gas-ecu-v1.14.0", gas_carb = "gas-carb-v0.14.0" }
 for i, d in ipairs({ "gas_ecu", "gas_carb" }) do
@@ -86,7 +95,9 @@ for i, d in ipairs({ "gas_ecu", "gas_carb" }) do
   pruefe(d .. " Feld Design in Gruppe Anzeige nach Sprache", f ~= nil and f[2] == "w" and f[4] == 0 and #f[5] == 3)
   -- direkt nach den Feldern der Vorversion (spätere Versionen hängen weitere Felder dahinter an)
   pruefe(d .. " Feld nach den Feldern der Vorversion in der Speicherfolge", neu.folge[#alt.folge + 1] == "design")
-  pruefe(d .. " FORMAT unverändert (keine Quelle)", neu.FORMAT == alt.FORMAT)
+  -- FORMAT: «Design» ist keine Quelle und belegt keinen Platz im Widget-Speicher (das FORMAT selbst ist ab ECU 1.18.0 /
+  -- Carb 0.18.0 wegen des neuen Speicher-Aufbaus erhöht)
+  pruefe(d .. " Design ist keine Quelle", f ~= nil and f[2] ~= "q")
 end
 print(("design_test: %d Fälle, %d Fehler"):format(faelle, fehler))
 os.exit(fehler == 0 and 0 or 1)

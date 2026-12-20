@@ -21,7 +21,7 @@ Für beide Widgets gleich; Datei- und Ordnernamen entsprechend ersetzen (`Gas-En
 > Die X18RS mit Ethos 26.2 lädt Skripte **nur von der SD-Karte**. Liegt der Ordner im internen Speicher (RADIO), fehlt das Widget in der Auswahl.
 
 ## Aktualisieren und entfernen
-- **Aktualisieren:** die neue ZIP genauso installieren. Einstellungen, Tank, Flüge und Zuweisungen bleiben erhalten, auch über mehrere Versionen.
+- **Aktualisieren:** die neue ZIP genauso installieren. Einstellungen, Tank, Flüge und Zuweisungen bleiben erhalten, auch über mehrere Versionen. Zurück auf eine ältere Version (vor ECU 1.18.0 / Carb 0.18.0): Sie liest den neuen Widget-Speicher nicht. Zahlen, Tank und Flüge bleiben, die Suche nach dem Lesen weist die Sensoren neu zu (von Hand gewählte prüfen), Kanäle, Schalter und Studio-Layout neu einstellen.
 - **Entfernen:** in der FrSky Suite unter Lua-Bibliothek löschen oder den Ordner `SD:/scripts/gas_ecu/` (bzw. `gas_carb/`) löschen; die gespeicherten Daten im Unterordner `daten/` sind dann ebenfalls weg.
 
 ## Umstieg von Motoren ECU / Vergaser

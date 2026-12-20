@@ -15,7 +15,7 @@ Lua 5.4 heisst unten `lua` (macOS Homebrew: `/opt/homebrew/opt/lua@5.4/bin/lua`)
 | `zufallstest.lua` | Zufallstest ohne Simulator (Unsinn-Werte, Berührungen, Neustarts, kaputter Speicher) | Lua 5.4 |
 | `suche_test.lua`, `standard_test.lua`, `motor_aus_test.lua`, `empfang_test.lua`, `empfang_hand_test.lua`, `geloescht_test.lua` | Sensorsuche, Standard-Layout, Alarme bei Motor aus, Empfang (VFR zuerst, Merker, Anzeige, Handwahl RSSI) | Lua 5.4 |
 | `korrektur_live_test.lua` | Korrekturen aus dem Live-Test: gelöschte Quelle gilt sofort als «kein Wert» (kein «Motor aus», keine Ansage), kein Nachlauf-Ton nach Alarm-Ende, englische Sammelzeile, VFR an der AppID und Bereich 0–100, Rundung der Ansage, vorhandene Einstellungsdatei bei neuem Widget | Lua 5.4 |
-| `update_test.lua` | Update-Test des Widget-Speichers: Vorversion schreibt, aktuelle Fassung liest | Lua 5.4, `felder.lua` der Vorversion als Argument |
+| `update_test.lua` | Update-Test von Widget-Speicher und Datei: Vorversion schreibt, aktuelle Fassung liest, schreibt und liest wieder; Rückweg | Lua 5.4, `felder.lua` der Vorversion als Argument |
 | `design_test.lua`, `gas_umkehr_test.lua`, `zyl5_test.lua`, `kopf_test.lua` | Update-Tests je Funktion (Vorversion siehe unten) | Lua 5.4, **voller Git-Clone mit Tags** (`git fetch --tags`) und `git` im Pfad, oder die `felder.lua` der Vorversionen als Argumente |
 | `vorversion.lua` | Hilfsdatei der vier Tests oben: holt die `felder.lua` einer Vorversion per `git show <Tag>:src/<Widget>/felder.lua` | `git` |
 | `suche_ablauf.json` + `makro-suche/suche_makro.lua` | Sensorsuche auf echter Ethos-Firmware mit per Lua angelegten Sensoren, dazu «VFR erscheint später» | Node.js, Simulator |
@@ -51,19 +51,26 @@ for w in gas_ecu gas_carb; do lua test/zufallstest.lua src/$w 5000 1; done
 
 Erwartet wird je Widget die Zeile `ERGEBNIS: kein Fehler`. (Die Zeilen «gespeicherte Sensoren unlesbar» gehören zum Test mit kaputtem Speicher.)
 
-## Update-Test (Widget-Speicher, ohne Simulator)
+## Update-Test (Widget-Speicher und Datei, ohne Simulator)
 
-Ethos liest den Widget-Speicher nach Reihenfolge, nicht nach Namen. Vor jeder Version mit neuen Quellen (Art «q») prüfen,
-dass die Vorversion noch gelesen wird (letzte veröffentlichte Version als Vorversion, voller Clone mit Tags):
+Ethos liest den Widget-Speicher nach Reihenfolge, nicht nach Namen. Speicher-Aufbau ab ECU 1.18.0 / Carb 0.18.0 (FORMAT 9 / 8,
+gleich in allen Luas): im Widget-Speicher nur `fmt`, die Telemetrie-Sensoren und `ende` (ECU 41, Carb 39 von rund 51 Werten);
+Kanäle und Schalter (`KANAL` in `felder.lua`: gas, motorSw, stumm, winde, bremse) als Zeile `q_<feld>=<category>,<member>,<options>`
+und die Wahl «Studio-Layout» als `studio=` in der Datei des Modells, mit allen Zahlen. Vor jeder Version, die am Speicher etwas
+ändert, prüfen, dass die zuletzt veröffentlichte Version (Branch `main` oder Tag, voller Clone mit Tags) ohne Verlust gelesen wird:
 
 ```sh
-git show gas-ecu-v1.17.0:src/gas_ecu/felder.lua > /tmp/felder_alt.lua
+git show main:src/gas_ecu/felder.lua > /tmp/felder_alt.lua
 lua test/update_test.lua /tmp/felder_alt.lua src/gas_ecu/felder.lua
 ```
 
-Erwartet: «0 fehlen» und «ERGEBNIS: kein Fehler». Neue Quellen nur ans Ende von `M.folge` und dazu `M.FORMAT` erhöhen,
-das alte Format im Lesen weiter unterstützen. Einstellungen ohne Quelle (Ja/Nein, Zahlen, Auswahl, z. B. der Merker `rssiAuto`)
-stehen nach Namen in der Datei, am Ende von `M.folge`; `M.FORMAT` bleibt dann, damit die Vorversion den Speicher weiter liest.
+Erwartet: «0 anders» und «ERGEBNIS: kein Fehler». Der Test belegt alle Quellen (Kanal, Schalter, Schalterstellung SF↑ = member 15,
+logischer Schalter) und jede Zahl ungleich Werk, liest mit der aktuellen Fassung, schreibt im neuen Format und liest wieder; dazu
+Sensor im Kanalfeld (`n:<Name>`), Fehlgriffe («---», leerer Name, kaputte Zeile = nicht gewählt), Widget ohne Widget-Speicher und
+den Rückweg (Vorversion liest den neuen Stand: kein Absturz, Zahlen bleiben, Sensoren fehlen). Ein neuer Telemetrie-Sensor kommt
+ans Ende von `M.folge` und erhöht `M.FORMAT` (altes Format im Lesen weiter unterstützen, `ENDE` nennt je Format die letzte Quelle);
+ein neuer Kanal oder Schalter kommt in `KANAL` und braucht kein neues FORMAT. Einstellungen ohne Quelle (Ja/Nein, Zahlen, Auswahl)
+stehen nach Namen in der Datei, am Ende von `M.folge`; `M.FORMAT` bleibt dann.
 
 ## Empfang (VFR zuerst, ohne Simulator)
 
@@ -108,13 +115,13 @@ Beispiel: `python3 test/lauf.py einspritzer alarm /tmp/alarm.png 8 1 1`
 - `lua test/standard_test.lua`: Standard-Layout für alle Modelle (Menüwahl vor Standard, .funke.lua pro Modell, Menüeintrag).
 - `lua test/gas_umkehr_test.lua [<felder.lua Vorversion ECU> <felder.lua Vorversion Carb>]`: «Gas umkehren»: Update von der Vorversion ohne Verlust (Feld danach aus), Rundlauf, Platz im Menü und am Ende der Speicherfolge. Die Rechnung (Knüppel hinten = 100 %) und die Choke-Warnung prüft der Simulatorlauf. **Vorversion = die Version vor dem Feature:** `gas-ecu-v1.13.1^` / `gas-carb-v0.13.1^` (ECU 1.13.0 / Carb 0.13.0); der Test holt sie selbst (siehe «Vorversionen»).
 - `lua test/zyl5_test.lua [<felder.lua Vorversion ECU> <felder.lua Vorversion Carb>]`: Zylinder 5 (ab ECU 1.14.0 / Carb 0.14.0). Widget-Speicher nachgebildet wie Ethos (Lesen nach Reihenfolge der Aufrufe): Update von der Vorversion ohne Verlust (alle Quellen, Werte, Studio-Wahl, «Anzahl Zylinder» bleibt), Rundlauf mit 5 Zylindern, Platz im Menü, Platz in der Speicherfolge, FORMAT erhöht. **Vorversion:** Tags `gas-ecu-v1.13.1` / `gas-carb-v0.13.1`; der Test holt sie selbst.
-- `lua test/design_test.lua [<felder.lua Vorversion ECU> <felder.lua Vorversion Carb>]`: «Design» (ab ECU 1.15.0 / Carb 0.15.0). Update von der Vorversion ohne Verlust (alle Quellen, Werte, Studio-Wahl; «Design» steht danach auf «Wie Funke»), Rundlauf Hell/Dunkel/Wie Funke, Platz im Menü und am Ende der Speicherfolge, FORMAT unverändert (keine Quelle). **Vorversion:** Tags `gas-ecu-v1.14.0` / `gas-carb-v0.14.0`; der Test holt sie selbst.
+- `lua test/design_test.lua [<felder.lua Vorversion ECU> <felder.lua Vorversion Carb>]`: «Design» (ab ECU 1.15.0 / Carb 0.15.0). Update von der Vorversion ohne Verlust (alle Quellen, Werte, Studio-Wahl; «Design» steht danach auf «Wie Funke»), Rundlauf Hell/Dunkel/Wie Funke, Platz im Menü und am Ende der Speicherfolge, «Design» ist keine Quelle (kein Platz im Widget-Speicher; das FORMAT selbst ist ab ECU 1.18.0 / Carb 0.18.0 wegen des neuen Speicher-Aufbaus erhöht). **Vorversion:** Tags `gas-ecu-v1.14.0` / `gas-carb-v0.14.0`; der Test holt sie selbst.
 - Szenarien `zyl1` … `zyl5` und `zyl5heiss` in beiden Testhaken (Zylinderzahl 1–5; Zylinder 5 erst über «Warnung», nach 6 s über «Alarm»), Grösse 6 = 640 × 360 und 7 = 480 × 272 zusätzlich zu 1–5.
 - `node test/simulator/sim.cjs test/suche_ablauf.json` (aus der Repo-Wurzel, kein Port nötig): dieselbe Suche auf Ethos 26.2 mit per Lua angelegten Sensoren (`makro-suche/suche_makro.lua`), dazu Fall (i): erst nur RSSI, später VFR (Hintergrundsuche lässt RSSI, «Suchen» nimmt VFR). Erwartet `SIMTEST: kein Fehler`. Fall (c) mischt der Simulator, er steht nur im Mac-Test.
 - `lua test/korrektur_live_test.lua`: Korrekturen aus dem Live-Test beider Widgets (Gelöschte Quelle mit Wert 0 und Name «---» gilt sofort als kein Wert, auch wenn das Feld noch nicht geleert ist; «MOTOR AUS» nur mit Drehzahlwert; keine Ansage/Vibration im 3-s-Nachlauf nach Alarm-Ende; Sammelzeile je Meldung übersetzt; VFR an der AppID 0xF010/0xF011, Werte ausserhalb 0–100 als kein Wert; Ansage auf die Stellen gerundet; neues Widget liest die vorhandene Datei). Ohne die Korrekturen schlägt er fehl. Erwartet «ERGEBNIS: kein Fehler».
 - `lua test/geloescht_test.lua`: gelöschte Telemetriesensoren (Quelle meldet «---», `appId()` nil, Wert 0): Feld wird leer und gespeichert, Merker `rssiAuto` weg, Schalter und Geber bleiben, Telemetrieverlust (Name bleibt) leert nie ein Feld, «Suchen» füllt wieder; misst die Befehle der Prüfung. Lua 5.4, kein Simulator.
 - `node test/simulator/sim.cjs test/geloescht_ablauf.json` (Makro `makro-geloescht/geloescht_makro.lua`, kein Port nötig): dieselbe Prüfung auf Ethos 26.2 mit `model.createSensor` und `sensor:drop()`, dazu die Messung der Firmware (`name()` «---», `appId()` nil, `value()` 0, auch nach neu angelegtem gleichnamigem Sensor). Erwartet `SIMTEST: kein Fehler`.
-- **Lasttest (Pflicht vor jedem Release):** `cd src/gas_ecu && lua ../../test/last-test.lua` (ebenso `src/gas_carb`). Volle Datei (50 Flüge, alle Einstellungen), misst read, Häppchen, Datei schreiben, write, paint Seite Flüge (GESAMT und gewählter Flug, hell, dunkel), configure Deutsch/Englisch, die Übersetzungsschritte, (ab 1.17.0) jede Seite mit Kopfleiste (4 Einstellungen, hell und dunkel, dazu der wakeup nach dem Seitenwechsel) und (ab 1.18.0) jede Seite in allen sieben Fenstern (800 × 480, 640 × 360, 480 × 320, 480 × 272, Kompakt 784 × 316, 630 × 258, 472 × 210), Deutsch und Englisch, 5 Zylinder, 3 Akkus zu 8 Zellen, mit offener Rückfrage und mit Suchschritt; Exit-Code 1 ab 10 000 Befehlen.
+- **Lasttest (Pflicht vor jedem Release):** `cd src/gas_ecu && lua ../../test/last-test.lua` (ebenso `src/gas_carb`). Volle Datei (50 Flüge, alle Einstellungen), misst read, Häppchen, Datei schreiben, write, (ab 1.18.0) read mit Widget-Speicher und Datei samt allen Kanal- und Schalterfeldern, paint Seite Flüge (GESAMT und gewählter Flug, hell, dunkel), configure Deutsch/Englisch, die Übersetzungsschritte, (ab 1.17.0) jede Seite mit Kopfleiste (4 Einstellungen, hell und dunkel, dazu der wakeup nach dem Seitenwechsel) und (ab 1.18.0) jede Seite in allen sieben Fenstern (800 × 480, 640 × 360, 480 × 320, 480 × 272, Kompakt 784 × 316, 630 × 258, 472 × 210), Deutsch und Englisch, 5 Zylinder, 3 Akkus zu 8 Zellen, mit offener Rückfrage und mit Suchschritt; Exit-Code 1 ab 10 000 Befehlen.
 
 ## English summary
 

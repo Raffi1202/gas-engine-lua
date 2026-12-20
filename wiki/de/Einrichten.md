@@ -29,7 +29,7 @@ Die Suche erkennt Sensoren an ihrer FrSky-ID (Application-ID) und an bekannten N
 ## Menügruppen
 Motor · Kraftstoff · Flug und Empfang · Akkus (Zellen- oder Spannungssensor) · Stromweiche (RB, falls vorhanden) · Empfänger · Motor: Grenzwerte (0 = aus) · Warnungen · Alarm auch bei Motor aus · Schalter · Felder und Skalen · Anzeige (Sprache, Design, Kopfleiste). Ab ECU 1.18.0 / Carb 0.18.0 heisst «Schalter in der Statusleiste» nur noch «Schalter» und «Motor: Skalen der Anzeige» heisst «Felder und Skalen»; die Einstellungen und ihre Werte bleiben.
 
-Sensoren, Kanäle und Schalter speichert das Modell, alle übrigen Werte die Datei `daten/<Modelldatei>.txt` im Skriptordner (benannt nach der Modelldatei, z. B. `daten/model01.txt`, nicht nach dem Modellnamen). Jede Einstellung mit Standard und Bereich steht in Kapitel 8 der Anleitung.
+Die Sensoren speichert das Modell, Kanäle, Schalter, die Wahl «Studio-Layout» und alle übrigen Werte die Datei `daten/<Modelldatei>.txt` im Skriptordner (benannt nach der Modelldatei, z. B. `daten/model01.txt`, nicht nach dem Modellnamen). Wird ein Modell in Ethos kopiert, kommen die Sensoren mit, Zahlen, Kanäle und Schalter nicht (die Modelldatei gehört zum Original). Jede Einstellung mit Standard und Bereich steht in Kapitel 8 der Anleitung.
 
 ---
 [← Start](../Home.md) | [Zurück](Installation.md) | [Weiter →](Anzeige.md)

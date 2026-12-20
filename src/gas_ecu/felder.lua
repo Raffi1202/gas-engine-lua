@@ -185,7 +185,8 @@ M.gruppen = {
 }
 
 -- Reihenfolge im Speicher. Ethos speichert nach Reihenfolge, nicht nach Namen:
--- neue Einstellungen kommen immer ANS ENDE dieser Liste, nie dazwischen.
+-- neue Einstellungen kommen immer ANS ENDE dieser Liste, nie dazwischen. Die Kanal- und Schalterfelder (KANAL unten)
+-- bleiben hier stehen (ältere Formate), im Widget-Speicher des aktuellen Formats belegen sie keinen Platz.
 M.folge = {
   "cht1", "cht2", "rpm", "druck", "ecuV", "gas", "motorSw", "swAus", "swChoke",
   "laeuftAb", "chtKalt", "chtWarn", "chtAlarm", "chtDiff", "rpmWarn", "rpmAlarm", "druckVon", "druckBis", "druckAlarm",
@@ -287,9 +288,10 @@ end
 
 -- Speicher, gemessen im Simulator 26.1.2: der Widget-Speicher von Ethos fasst nur rund 256 Byte
 -- (51 Zahlen oder 51 Quellen, danach «Max size reached»). Darum:
--- * Widget-Speicher: nur die Quellen (Sensoren, Kanäle, Schalter), in der Reihenfolge von M.folge, mit Rahmen.
--- * Datei daten/<Modell>.txt im Skriptordner: alle Zahlen, Ja/Nein, Auswahlen und die dauerhaften Werte
---   (Verbrauch seit «Vollgetankt»), als «name=wert», also nach Namen und nicht nach Reihenfolge.
+-- * Widget-Speicher: nur die Telemetrie-Sensoren, in der Reihenfolge von M.folge, mit Rahmen (ab FORMAT 9).
+-- * Datei daten/<Modell>.txt im Skriptordner: alle Zahlen, Ja/Nein, Auswahlen, die Wahl «Studio-Layout», Kanäle und
+--   Schalter und die dauerhaften Werte (Verbrauch seit «Vollgetankt»), als «name=wert», also nach Namen und nicht nach
+--   Reihenfolge. Nachteil: Ein in Ethos kopiertes Modell nimmt nur die Sensoren mit (die Datei gehört zum Original).
 -- Ethos liest den Widget-Speicher nach Reihenfolge der Aufrufe, nicht nach Namen. Kommen Quellen dazu, braucht es
 -- ein neues FORMAT, sonst landet die alte Endmarke in einem neuen Feld und alles gilt als unlesbar.
 -- FORMAT 3 (bis 1.1.x): Quellen bis «stumm». FORMAT 4 (1.2.0–1.4.0): dazu cht3, cht4, rxBatt.
@@ -297,11 +299,21 @@ end
 -- FORMAT 6 (ab 1.9.0): Quellen unverändert; neu sind die Ja/Nein-Werte «Alarm auch bei Motor aus» (Datei, nach Namen).
 -- FORMAT 7 (Studio-Layout sicher finden): Quellen unverändert; nach «ende» steht die Wahl «Studio-Layout»
 -- («<Ort>:<Name>» oder leer = automatisch). FORMAT 6 hat dieselben Quellen ohne diesen Wert.
-M.FORMAT = 8
-local STUDIO_AB = 7   -- ab diesem FORMAT steht nach «ende» die Wahl «Studio-Layout»
-local ENDE = { [3] = "stumm", [4] = "rxBatt", [5] = "rbChState", [6] = "rbChState", [7] = "rbChState" }
+-- FORMAT 8 (ab ECU 1.14.0): dazu cht5, nach «ende» die Wahl «Studio-Layout» (bis ECU 1.17.0: 47 Werte).
+-- FORMAT 9 (ab ECU 1.18.0, Speicher-Aufbau wie alle Luas): im Widget-Speicher nur noch fmt + die Telemetrie-Sensoren
+-- + ende. Kanäle und Schalter (KANAL) und die Wahl «Studio-Layout» stehen in der Datei des Modells: Zeile
+-- «q_<feld>=<category>,<member>,<options>» (leer = nicht gewählt; ein Telemetrie-Sensor als «q_<feld>=n:<Name>») und
+-- «studio=<Ort>:<Name>». Ältere Formate werden weiter gelesen; ihre Kanäle, Schalter und Studio-Wahl gelten dann aus dem
+-- Widget-Speicher und landen beim nächsten Schreiben in der Datei.
+M.FORMAT = 9
+local STUDIO_AB = 7   -- FORMAT 7 und 8: nach «ende» steht die Wahl «Studio-Layout»
+local ENDE = { [3] = "stumm", [4] = "rxBatt", [5] = "rbChState", [6] = "rbChState", [7] = "rbChState", [8] = "cht5" }
+-- Kanal- und Schalterfelder: ab FORMAT 9 in der Datei des Modells statt im Widget-Speicher
+local KANAL = { gas = true, motorSw = true, stumm = true, winde = true, bremse = true }
+M.KANAL = KANAL
 
--- Quellen in Speicher-Reihenfolge; mit bis = Name nur die Quellen bis und mit diesem Feld (ältere Formate).
+-- Quellen in Speicher-Reihenfolge; mit bis = Name alle Quellen bis und mit diesem Feld (ältere Formate, mit Kanälen
+-- und Schaltern), ohne bis die Quellen des aktuellen Formats (nur Telemetrie-Sensoren, ohne KANAL).
 local QUELLEN = {}   -- Quellenlisten je Format einmal gebaut (spart beim Lesen ~1 000 Befehle)
 local function quellen(bis)
   local k = bis or true
@@ -310,10 +322,48 @@ local function quellen(bis)
   QUELLEN[k] = r
   for _, name in ipairs(M.folge) do
     local f = M.feld(name)
-    if f and f[2] == "q" then r[#r + 1] = name end
+    if f and f[2] == "q" and (bis or not KANAL[name]) then r[#r + 1] = name end
     if bis and name == bis then break end
   end
   return r
+end
+
+-- Kanal/Schalter als Text für die Datei: «category,member,options», ein Telemetrie-Sensor als «n:<Name>», sonst leer.
+local function quelleText(v)
+  if not istQuelle(v) then return "" end
+  local okc, k = pcall(v.category, v)
+  if not okc then return "" end
+  if CATEGORY_NONE and k == CATEGORY_NONE then return "" end
+  if CATEGORY_TELEMETRY_SENSOR and k == CATEGORY_TELEMETRY_SENSOR then
+    local okn, n = pcall(v.name, v)
+    if okn and type(n) == "string" and n ~= "" and n ~= "---" and not n:find("[\r\n]") then return "n:" .. n end
+    return ""
+  end
+  local okm, m = pcall(v.member, v)
+  local oko, o = pcall(v.options, v)
+  k = math.tointeger(k)
+  m = okm and math.tointeger(m) or nil
+  o = oko and math.tointeger(o) or 0
+  if k == nil or m == nil then return "" end
+  return string.format("%d,%d,%d", k, m, o)
+end
+
+-- Kanal/Schalter aus dem Text der Datei suchen; nicht gefunden (nil, Name «---» oder leer) = nicht gewählt.
+local function quelleAus(s)
+  if type(s) ~= "string" or s == "" then return nil end
+  local ok, q
+  local n = s:match("^n:(.+)$")
+  if n then
+    ok, q = pcall(system.getSource, n)
+  else
+    local k, m, o = s:match("^(%-?%d+),(%-?%d+),(%-?%d+)$")
+    if not k then return nil end
+    ok, q = pcall(system.getSource, { category = tonumber(k), member = tonumber(m), options = tonumber(o) })
+  end
+  if not ok or not istQuelle(q) then return nil end
+  local okn, name = pcall(q.name, q)
+  if not okn or type(name) ~= "string" or name == "" or name == "---" then return nil end
+  return q
 end
 
 -- Dateiname zum aktuellen Modell (Ordner und Name, nur Buchstaben, Ziffern, _ und -).
@@ -352,6 +402,7 @@ function M.lies(w, nurDatei)
   local c
   if nurDatei and type(w.cfg) == "table" then c = w.cfg else c = M.standard(); w.cfg = c end
   local gefunden = false
+  local altFormat = false   -- älteres FORMAT gelesen: Kanäle, Schalter und Studio-Wahl gelten aus dem Widget-Speicher
   -- Quellen aus dem Widget-Speicher
   if storage and storage.read and not nurDatei then
     local function hol(name)
@@ -361,16 +412,22 @@ function M.lies(w, nurDatei)
     end
     local fmt = hol("fmt")
     local q = ENDE[fmt] and quellen(ENDE[fmt]) or quellen()
-    if fmt == M.FORMAT or fmt == M.FORMAT - 1 or ENDE[fmt] then
+    if fmt == M.FORMAT or ENDE[fmt] then
       local werte = {}
       for i = 1, #q do werte[i] = hol("q" .. i) end
       if hol("ende") == fmt then
         gefunden = true
         for i, name in ipairs(q) do c[name] = istQuelle(werte[i]) and werte[i] or nil end
         w.wahl = nil
-        if fmt >= STUDIO_AB then
-          local s = hol("studio")
-          if type(s) == "string" and s ~= "" and #s <= 48 then w.wahl = s end
+        if fmt ~= M.FORMAT then
+          altFormat = true
+          if fmt >= STUDIO_AB then
+            local s = hol("studio")
+            if type(s) == "string" and s ~= "" and #s <= 48 then w.wahl = s end
+          end
+          -- Update: Kanäle, Schalter und Studio-Wahl gleich in die Datei schreiben (der Widget-Speicher im neuen
+          -- FORMAT hat keinen Platz mehr dafür)
+          w.dateiOffen, w.dateiJetzt = true, true
         end
       else
         print("Gas Engine ECU: gespeicherte Sensoren unlesbar, bitte neu zuweisen")
@@ -386,6 +443,7 @@ function M.lies(w, nurDatei)
   if text then
     gefunden = true
     w.ue, w.schlepps, w.sl, w.nSchlepp, w.listeRoh = {}, {}, nil, 0, {}   -- ein zweites Lesen hängt nichts doppelt an
+    local qd, st = {}, nil   -- Kanäle/Schalter («q_<feld>=») und Studio-Wahl («studio=») aus der Datei
     for zeile in text:gmatch("[^\r\n]+") do
       local k, v = zeile:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
       if k == "verbr" then
@@ -423,7 +481,23 @@ function M.lies(w, nurDatei)
           c[k] = pruefe(f, tonumber(v))
         elseif f and f[2] == "t" then
           c[k] = pruefe(f, v)
+        elseif f == nil then   -- erst hier prüfen: kostet die vielen übrigen Zeilen nichts (Befehlsgrenze)
+          if k == "studio" then
+            st = zeile:match("^%s*studio%s*=(.*)$")
+          elseif k:sub(1, 2) == "q_" and KANAL[k:sub(3)] then
+            qd[k:sub(3)] = v
+          end
         end
+      end
+    end
+    -- Kanäle, Schalter und Studio-Wahl aus der Datei (nicht nach einem älteren FORMAT: dann gilt der Widget-Speicher,
+    -- die Zeilen könnten von vor einem Rückweg auf eine Vorversion stammen). Nicht gefunden = nicht gewählt.
+    if not altFormat then
+      for name in pairs(KANAL) do
+        if qd[name] ~= nil then c[name] = quelleAus(qd[name]) end
+      end
+      if st ~= nil then
+        w.wahl = (st ~= "" and #st <= 48) and st or nil
       end
     end
   end
@@ -458,7 +532,8 @@ function M.flugHappen(w, n)
   return false
 end
 
--- Quellen in den Widget-Speicher (Ethos ruft das beim Speichern des Modells auf).
+-- Telemetrie-Sensoren in den Widget-Speicher (Ethos ruft das beim Speichern des Modells auf). Kanäle, Schalter und die
+-- Studio-Wahl schreibt M.schreibeDatei in die Datei des Modells.
 function M.schreibe(w)
   if not (storage and storage.write) then return end
   local c = w.cfg
@@ -469,7 +544,6 @@ function M.schreibe(w)
     pcall(storage.write, "q" .. i, istQuelle(v) and v or 0)
   end
   pcall(storage.write, "ende", M.FORMAT)
-  pcall(storage.write, "studio", type(w.wahl) == "string" and w.wahl or "")
 end
 
 -- Zahlen und dauerhafte Werte in die Datei. Gibt true zurück, wenn geschrieben.
@@ -484,10 +558,13 @@ function M.schreibeDatei(w)
     elseif f[2] == "t" then
       local t = M.text(v)
       if t then z[#z + 1] = name .. "=" .. t end
-    elseif f[2] ~= "q" and type(v) == "number" then
+    elseif f[2] == "q" then
+      if KANAL[name] then z[#z + 1] = "q_" .. name .. "=" .. quelleText(v) end   -- Kanal/Schalter (ab FORMAT 9)
+    elseif type(v) == "number" then
       z[#z + 1] = name .. "=" .. string.format("%d", math.floor(v))
     end
   end
+  z[#z + 1] = "studio=" .. ((type(w.wahl) == "string" and #w.wahl <= 48 and not w.wahl:find("[\r\n]")) and w.wahl or "")
   z[#z + 1] = "verbr=" .. string.format("%.1f", w.tk.verbr or 0)
   -- Übersicht und Flüge
   local function zahl(x) return x and string.format("%.2f", x) or "" end

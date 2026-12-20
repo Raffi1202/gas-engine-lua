@@ -21,7 +21,7 @@ The steps are the same for both widgets; replace the file and folder name (`Gas-
 > The X18RS with Ethos 26.2 loads scripts from the **SD card only**. If the folder is in the internal memory (RADIO), the widget does not appear in the list.
 
 ## Update and remove
-- **Update:** install the new ZIP the same way. Settings, tank, flights and assignments stay, across several versions.
+- **Update:** install the new ZIP the same way. Settings, tank, flights and assignments stay, across several versions. Going back to an older version (before ECU 1.18.0 / Carb 0.18.0): it does not read the new widget storage. Numbers, tank and flights stay, the search after reading assigns the sensors again (check sensors chosen by hand), set channels, switches and the Studio layout again.
 - **Remove:** delete it in FrSky Suite under Lua library, or delete the folder `SD:/scripts/gas_ecu/` (or `gas_carb/`); the saved data in its `daten/` subfolder goes with it.
 
 ## Upgrading from Motoren ECU / Vergaser
