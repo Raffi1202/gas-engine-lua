@@ -53,8 +53,9 @@ local SATZ = {
   ["Dauer"] = "Duration", ["Ø Durchfluss"] = "Ø flow", ["Max. Zylinder"] = "Max. cylinder", ["Max. Drehzahl"] = "Max. RPM",
   ["Max. Durchfluss"] = "Max. flow", ["Max. Höhe"] = "Max. altitude", ["Max. Steigen"] = "Max. climb",
   ["Max. Sinken"] = "Max. sink", ["Min. Zelle"] = "Min. cell", ["Min. ECU-Akku"] = "Min. ECU battery",
-  ["Ø Fluss"] = "Ø flow", ["Max. Zyl."] = "Max. cyl.", ["Max. Fluss"] = "Max. flow", ["Max. Steig."] = "Max. climb",
-  ["Max. Sink."] = "Max. sink", ["Min. ECU"] = "Min. ECU", ["Nr"] = "No.", ["FLUG LÖSCHEN"] = "DELETE FLIGHT",
+  ["Ø Fluss"] = "Ø flow", ["Max. Zyl."] = "Max. cyl.", ["Max. Fluss"] = "Max. flow",
+  ["Sinken"] = "Sink", ["Min. ECU"] = "Min. ECU", ["Ø Fl."] = "Ø fl.", ["Zyl."] = "Cyl.", ["Drehz."] = "RPM",
+  ["Fluss"] = "Flow", ["Steig."] = "Climb", ["Sink."] = "Sink", ["Zelle"] = "Cell", ["Nr"] = "No.", ["FLUG LÖSCHEN"] = "DELETE FLIGHT",
   ["Felder und Skalen"] = "Fields and scales", ["Schalter"] = "Switches",
   -- Rückfragen
   ["Wirklich vollgetankt?"] = "Really refuelled?", ["JA, VOLLGETANKT"] = "YES, REFUELLED",
@@ -67,9 +68,9 @@ local SATZ = {
   ["ABBRECHEN"] = "CANCEL", ["SCHLIESSEN"] = "CLOSE", ["NEIN"] = "NO",
   -- Menü: Kopf, Gruppen, Auswahlen
   ["Sensoren automatisch suchen"] = "Find sensors automatically", ["Suchen"] = "Search",
-  ["Motor: Grenzwerte (0 = aus)"] = "Engine: limits (0 = off)", ["Motor: Skalen der Anzeige"] = "Engine: display scales",
+  ["Motor: Grenzwerte (0 = aus)"] = "Engine: limits (0 = off)",
   ["Flug und Empfang"] = "Flight and reception", ["Akkus (Zellen- oder Spannungssensor)"] = "Batteries (cell or voltage sensor)",
-  ["Stromweiche (RB, falls vorhanden)"] = "Power switch (RB, if present)", ["Schalter in der Statusleiste"] = "Switches in the status bar",
+  ["Stromweiche (RB, falls vorhanden)"] = "Power switch (RB, if present)",
   ["Anzeige"] = "Display", ["Sprache / Language"] = "Sprache / Language", ["wie Sender"] = "as radio",
   ["Design"] = "Theme", ["Wie Funke"] = "Like radio", ["Hell"] = "Light", ["Dunkel"] = "Dark",
   ["oben"] = "up", ["Mitte"] = "middle", ["unten"] = "down", ["keine"] = "none", ["automatisch"] = "automatic",

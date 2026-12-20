@@ -321,12 +321,13 @@ local function empfangHalb(w, L, Z, e, x, y, b, h)
   for k = 1, nr do
     local q = e.rx[k]
     local ym = r0 + rh * (k - 0.5)
-    Z.text(L, lx, ym, q.name, komp and 14 or 20, C.weiss, LEFT, nb, true)
+    local tw = Z.text(L, lx, ym, q.name, komp and 14 or 20, C.weiss, LEFT, nb, true) or 0
+    local nn = max(nb, tw + 6 * s)                           -- «RX1» breiter als der Platz (472 × 210): Zeilen rücken nach rechts
     local z = q.z
     local n = #z
-    local fb = (b - 24 * s - nb) / max(1, n)
+    local fb = (b - 24 * s - nn) / max(1, n)
     for i, r in ipairs(z) do
-      local fx = lx + nb + (i - 1) * fb
+      local fx = lx + nn + (i - 1) * fb
       local fw = fb - 8 * s
       local vw = Z.wert(L, fx + fw, ym - (komp and 7 or 9) * s, r[2], komp and 12 or 15, Z.stufenSchrift(r[6], C.weiss), RIGHT, fw * 0.6, true) or 0
       Z.text(L, fx, ym - (komp and 7 or 9) * s, r[1], komp and 10 or 12, C.titel, LEFT, fw - vw - 4 * s)

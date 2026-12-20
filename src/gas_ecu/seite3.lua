@@ -7,10 +7,15 @@
 local S = {}
 local floor, max, min, abs = math.floor, math.max, math.min, math.abs
 
--- Kurztexte für kleine Fenster (Beschriftung und Wert auf einer Zeile)
+-- Feste, eindeutige Kurztexte für kleine Fenster (Beschriftung und Wert auf einer Zeile); passen sie nicht, wird die
+-- Schrift kleiner, gekürzt wird nicht weiter (sonst zweimal «Max.»)
 local KURZ = { ["Verbrauch"] = "Verbr.", ["Ø Durchfluss"] = "Ø Fluss", ["Max. Zylinder"] = "Max. Zyl.",
-  ["Max. Durchfluss"] = "Max. Fluss", ["Max. Steigen"] = "Max. Steig.", ["Max. Sinken"] = "Max. Sink.",
-  ["Min. ECU-Akku"] = "Min. ECU" }
+  ["Max. Drehzahl"] = "Drehzahl", ["Max. Durchfluss"] = "Max. Fluss", ["Max. Höhe"] = "Höhe", ["Max. Steigen"] = "Steigen",
+  ["Max. Sinken"] = "Sinken", ["Min. ECU-Akku"] = "Min. ECU" }
+-- Kürzeste Form, wenn auch der Kurztext in der kleinsten Schrift nicht neben den Wert passt (je Wert eindeutig)
+local KURZ2 = { ["Ø Durchfluss"] = "Ø Fl.", ["Max. Zylinder"] = "Zyl.", ["Max. Drehzahl"] = "Drehz.",
+  ["Max. Durchfluss"] = "Fluss", ["Max. Steigen"] = "Steig.", ["Max. Sinken"] = "Sink.", ["Min. Zelle"] = "Zelle",
+  ["Min. ECU-Akku"] = "ECU" }
 
 local function vz(Z, x, d)                                -- mit Vorzeichen
   local t = Z.zahl(abs(x), d)
@@ -87,6 +92,7 @@ function S.vorbereiten(w, Z)
   end
   for _, d in ipairs(D) do
     d[5] = KURZ[d[1]] and Z.ue(KURZ[d[1]])           -- Kurztext für kleine Fenster (übersetzt)
+    d[6] = KURZ2[d[1]] and Z.ue(KURZ2[d[1]])
     d[1] = Z.ue(d[1])
     if d[2] then d[2] = Z.ue(d[2]); d[3], d[4] = teile(d[2]) end
   end
@@ -120,11 +126,6 @@ end
 
 -- Beschriftung so weit kürzen (mit Punkt), bis sie in die Breite m passt (nur kleine Fenster, einzeilige Werte).
 -- t ist schon übersetzt: messen ohne Übersetzung.
-local function kuerzen(Z, L, t, gr, m)
-  while #t > 4 and Z.breiteR(L, t, gr) > m do t = Z.kurz((t:gsub("%.$", "")), #t - 2) end
-  return t
-end
-
 function S.zeichne(w, L, Z)
   local C, W, H, g, s = Z.C, L.W, L.H, L.gp, L.s
   local komp = L.kompakt
@@ -175,16 +176,19 @@ function S.zeichne(w, L, Z)
       for i, d in ipairs(D) do
         local cx = (i % 2 == 1) and x1 or x2
         local ym = y0 + oben + ((i - 1) // 2) * zh + zh / 2
-        local vb = Z.wertR(L, cx + sb, ym, d[2], bg, C.weiss, RIGHT, sb * 0.6, true) or 0
+        local lm = k[d[1]]                               -- kürzeste Beschriftung in der kleinsten Schrift
+        if lm == nil then lm = Z.breiteR(L, d[6] or d[5] or d[1], 1); k[d[1]] = lm end
+        local frei, v = sb - lm - 6 * s, d[2]
+        if d[3] and Z.breiteR(L, v, 1) > frei then v = d[3] end -- passt auch die kleinste Schrift nicht: ohne Einheit
+        local vm = min(sb * 0.6, frei)
+        local vb = Z.wertR(L, cx + sb, ym, v, bg, C.weiss, RIGHT, vm, true) or 0
         local m = floor(sb - vb - 6 * s)
         local kk = d[1] .. "|" .. m
         local t = k[kk]
         if t == nil then
           t = d[1]
-          if Z.breiteR(L, t, bg) > m then
-            t = d[5] or t
-            if Z.breiteR(L, t, bg) > m then t = kuerzen(Z, L, t, bg, m) end
-          end
+          if Z.breiteR(L, t, bg) > m then t = d[5] or t end
+          if Z.breiteR(L, t, 1) > m then t = d[6] or t end      -- 1 = kleinste Schrift
           k[kk] = t
         end
         Z.textR(L, cx, ym, t, bg, C.titel, LEFT, m)
@@ -239,6 +243,12 @@ function S.zeichne(w, L, Z)
   end
   local zg = komp and 14 or 17
   local zhh = Z.hoehe(L, zg)
+  local lk = rawget(L, "lauf3")                         -- passt «n LÄUFT»/«n PAUSE» nicht vor die Dauer: nur die Nummer
+  if lk == nil or lk.tr ~= Z.tr then
+    local frei = sp[2] - sp[1] - Z.breiteR(L, "00:00", zg) - 8 * s
+    lk = { tr = Z.tr, kurz = max(Z.breite(L, "00 LÄUFT", zg), Z.breite(L, "00 PAUSE", zg)) > frei }
+    L.lauf3 = lk
+  end
   local rx, rb = xl + 6 * s, br - 12 * s
   local ziel = not w.dialog
   for k = 1, sicht do
@@ -262,12 +272,14 @@ function S.zeichne(w, L, Z)
     local r = e.z[k]
     if r == nil then break end
     local y = floor(ys + (k - 1) * rh + rh / 2 - zhh / 2)
-    text(sp[1], y, r[1], LEFT)
+    local t1 = r[1]
+    if r[6] and lk.kurz then t1 = string.format("%.0f", r[5]) end   -- der Akzentrand zeigt «läuft»
+    text(sp[1], y, t1, LEFT)
     for i = 2, 4 do
       if r[i] then text(sp[i], y, r[i], RIGHT) end
     end
     if r[5] == w.flugWahl then                         -- gewählt: fett
-      text(sp[1] + 1, y, r[1], LEFT)
+      text(sp[1] + 1, y, t1, LEFT)
       for i = 2, 4 do if r[i] then text(sp[i] + 1, y, r[i], RIGHT) end end
     end
   end
@@ -282,8 +294,8 @@ function S.zeichne(w, L, Z)
   local da = e.k > 0 and w.flugWahl ~= nil
   Z.knopf(w, L, (ziel and da) and "loeschen" or nil, 2 * g + kb, ky, kb, kh, da and e.loeschen or "FLUG LÖSCHEN",
     da and C.orange or C.rand, false, kg, da and C.weiss or C.grau)
-  local zt = "ÜBERSICHT ZURÜCKSETZEN"                  -- passt der Text auch in der kleinsten Schrift nicht (480 × 320), kurz
-  if Z.breite(L, zt, 1) > kb - 10 * s then zt = "ZURÜCKSETZEN" end
+  local zt = "ÜBERSICHT ZURÜCKSETZEN"                  -- passt der Text in der Knopfschrift nicht, kurz
+  if Z.breite(L, zt, kg) > kb - 10 * s then zt = "ZURÜCKSETZEN" end   -- in der Knopfschrift gemessen
   Z.knopf(w, L, ziel and "zuruecksetzen" or nil, 3 * g + 2 * kb, ky, kb, kh, zt, C.orange, false, kg, C.weiss)
 end
 

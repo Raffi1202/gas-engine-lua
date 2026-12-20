@@ -20,7 +20,7 @@ Three pages: 1 engine, 2 electrics, 3 flights. Next: swipe left, turn the rotary
 Up to three batteries side by side at the top: with a cell sensor one bar per cell with its value (from 7 cells in two rows), total voltage, Δ = difference and MIN; with a plain voltage sensor one bar of the average cell («Ø … V per cell»). At the bottom the reception per receiver (VFR, 2.4 GHz, 900 MHz, each only with a sensor, plus MIN) and, as boxes of their own, power switch (only if sensors are assigned: status, battery voltages and currents, channel currents), RXBATT and ignition battery. Also in the compact view.
 
 ## Page 3 Flights
-![Page 3 flights (English, simulator)](../../docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2012%20Englisch%20Seite%203%20Flug-Details.png)
+![Page 3 flights (English, simulator)](../../docs/bilder-simulator/Gas%20Engine%20Carb%20-%20Sim%20800x480%2012%20Englisch%20Seite%203%20Flug%20gewaehlt.png)
 
 Values on the left, flights on the right (newest at the top, a running or paused flight first with an accent frame, «FLIGHT n - RUNNING» or «FLIGHT n - PAUSED»), below them «Ø … ml per flight». With nothing selected the left side shows **TOTAL** (highest and average values since the last reset). A tapped flight (or one selected with the rotary encoder) shows its values on the left: duration (engine run time), fuel used, Ø flow, max. cylinder, max. RPM, max. flow, max. altitude, max. climb, max. sink, min. cell, min. ECU battery (ECU); values without a sensor are left out. There is no detail window any more. After a flight ends, that flight is selected.
 
