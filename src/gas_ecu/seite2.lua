@@ -282,7 +282,7 @@ local function empfangBreit(w, L, Z, e, x, y, b, h)
   local lg, vg, kg = komp and 10 or 13, komp and 13 or 16, komp and 10 or 12
   local bh = max(6, floor((komp and 10 or 14) * s))
   local sb = (b - 24 * s - (nr - 1) * 16 * s) / nr
-  local r0 = y + (komp and 34 or 46) * s
+  local r0 = y + (komp and 40 or 56) * s                    -- RX-Namen unter dem Kastentitel, nicht daran
   for k = 1, nr do
     local q = e.rx[k]
     local sx = x + 12 * s + (k - 1) * (sb + 16 * s)
@@ -292,7 +292,9 @@ local function empfangBreit(w, L, Z, e, x, y, b, h)
     if k > 1 then Z.rechteck(sx - 8 * s, y + 10 * s, 1, h - 20 * s, C.rand) end
     local z = q.z
     local rs = min((komp and 24 or 32) * s, (y + h - 12 * s - r0) / max(1, #z))
-    local nb = (komp and 46 or 62) * s                        -- Spalte der Namen
+    local bn = L.bandB                                        -- Breite «2,4 GHz», einmal je Fenster gemessen
+    if bn == nil then bn = Z.breite(L, "2,4 GHz", lg); L.bandB = bn end
+    local nb = max((komp and 46 or 62) * s, bn + 8 * s)       -- Spalte der Namen (Bandname passt)
     local mb = (z[1] and Z.breite(L, "MIN 100", kg) or 0)      -- Spalte MIN
     local vb = Z.breite(L, "100 dB", vg) + 4
     local bx = sx + nb
@@ -380,8 +382,9 @@ local function kanaele(w, L, Z, e, x0, y0, b, h)
   local l = lcd
   l.color(C.titel)
   local ky = floor(by + bh + (komp and 10 or 14) * s - kh / 2)
+  local nurZahl = l.getTextSize("K8") > sp - 3        -- schmale Kanäle (480 × 272): nur die Nummer, sonst stossen sie an
   for k = 1, 8 do
-    if c[RBK[k]] then l.drawText(floor(x0 + 10 * s + sp * (k - 0.5)), ky, "K" .. k, CENTERED) end
+    if c[RBK[k]] then l.drawText(floor(x0 + 10 * s + sp * (k - 0.5)), ky, nurZahl and tostring(k) or "K" .. k, CENTERED) end
   end
 end
 
