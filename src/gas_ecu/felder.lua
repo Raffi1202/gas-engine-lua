@@ -426,8 +426,9 @@ function M.lies(w, nurDatei)
             if type(s) == "string" and s ~= "" and #s <= 48 then w.wahl = s end
           end
           -- Update: Kanäle, Schalter und Studio-Wahl gleich in die Datei schreiben (der Widget-Speicher im neuen
-          -- FORMAT hat keinen Platz mehr dafür)
-          w.dateiOffen, w.dateiJetzt = true, true
+          -- FORMAT hat keinen Platz mehr dafür). Bis das gelungen ist, schreibt M.schreibe das vorige FORMAT, sonst
+          -- gingen sie verloren, wenn Ethos vorher speichert oder die Datei nicht geschrieben werden kann.
+          w.dateiOffen, w.dateiJetzt, w.speicherAlt = true, true, true
         end
       else
         print("Gas Engine ECU: gespeicherte Sensoren unlesbar, bitte neu zuweisen")
@@ -537,13 +538,17 @@ end
 function M.schreibe(w)
   if not (storage and storage.write) then return end
   local c = w.cfg
-  local q = quellen()
-  pcall(storage.write, "fmt", M.FORMAT)
+  -- Nach dem Update, solange Kanäle, Schalter und Studio-Wahl noch nicht in der Datei stehen: voriges FORMAT 8
+  -- (alle Quellen und die Studio-Wahl, 47 Werte), damit nichts verloren geht
+  local fmt = w.speicherAlt and 8 or M.FORMAT
+  local q = w.speicherAlt and quellen(ENDE[8]) or quellen()
+  pcall(storage.write, "fmt", fmt)
   for i, name in ipairs(q) do
     local v = c[name]
     pcall(storage.write, "q" .. i, istQuelle(v) and v or 0)
   end
-  pcall(storage.write, "ende", M.FORMAT)
+  pcall(storage.write, "ende", fmt)
+  if w.speicherAlt then pcall(storage.write, "studio", type(w.wahl) == "string" and w.wahl or "") end
 end
 
 -- Zahlen und dauerhafte Werte in die Datei. Gibt true zurück, wenn geschrieben.
@@ -587,7 +592,9 @@ function M.schreibeDatei(w)
     z[#z + 1] = "sl=" .. zahl(w.sl.ml or 0) .. "," .. zahl(w.sl.h) .. "," .. zahl(w.sl.steig) .. "," .. (w.sl.pause and "1" or "0") .. zusatz(w.sl)
   end
   if os and os.mkdir then pcall(os.mkdir, "daten") end
-  return M.schreibeText(M.datei(), table.concat(z, "\n") .. "\n")
+  local ok = M.schreibeText(M.datei(), table.concat(z, "\n") .. "\n")
+  if ok then w.speicherAlt = nil end   -- Kanäle, Schalter und Studio-Wahl stehen jetzt in der Datei
+  return ok
 end
 
 -- Sicheres Speichern: erst <datei>.neu schreiben, dann Ziel löschen und umbenennen (am X18RS überschreibt rename

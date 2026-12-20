@@ -129,6 +129,33 @@ pruefe("Update: Tankstand bleibt", w1.tk.verbr == 77.5)
 pruefe("Update: Datei wird gleich neu geschrieben (Kanäle, Schalter, Studio-Wahl)", w1.dateiOffen == true)
 for k, q in pairs(KANAL_Q) do pruefe("Update: " .. k .. " = " .. q:name(), w1.cfg[k] == q) end
 
+-- 1b. Ethos speichert das Modell, bevor die Datei geschrieben ist, und das Schreiben der Datei schlägt fehl: der
+--     Widget-Speicher bleibt im vorigen FORMAT (alle Quellen, Studio-Wahl), nichts geht verloren
+local function nochmal(name)
+  pos = 0
+  local wx = leer()
+  MN.lies(wx)
+  local fx = vergleiche(wx, erwartet)
+  pruefe(name .. ": alle Werte und Quellen gleich (" .. table.concat(fx, ",") .. ")", #fx == 0)
+  pruefe(name .. ": Studio-Wahl", wx.wahl == WAHL)
+  return wx
+end
+local echtOpen = io.open
+neuerSpeicher()
+MN.schreibe(w1)
+local nVorher = #band
+print(string.format("Speichern vor der Datei: %d Werte (voriges FORMAT %s)", nVorher, tostring(band[1])))
+pruefe("Speichern vor der Datei: voriges FORMAT, nicht zu voll", band[1] ~= MN.FORMAT and not zuViel)
+nochmal("Speichern vor der Datei")
+io.open = function(p, m) if m == "w" then return nil end return echtOpen(p, m) end
+pruefe("Datei schreiben schlägt fehl", not MN.schreibeDatei(w1))
+io.open = echtOpen
+neuerSpeicher()
+MN.schreibe(w1)
+pruefe("Datei fehlgeschlagen: Widget-Speicher bleibt im vorigen FORMAT", band[1] ~= MN.FORMAT)
+local w1b = nochmal("Datei fehlgeschlagen")
+w1.dateiOffen = w1b.dateiOffen
+
 -- 2. Erstes Speichern im neuen Format (wie der Kern: Datei im wakeup, Widget-Speicher beim Speichern des Modells)
 pruefe("Neu schreibt Datei", MN.schreibeDatei(w1))
 neuerSpeicher()
@@ -144,6 +171,7 @@ print(string.format("Rundlauf aktuell: %d anders%s; Studio-Wahl %s", #falsch,
 pruefe("Rundlauf: alle Werte und Quellen gleich", #falsch == 0)
 pruefe("Rundlauf: Studio-Wahl", w2.wahl == WAHL)
 pruefe("Rundlauf: keine Datei-Neuschreibung nötig", not w2.dateiOffen)
+pruefe("Rundlauf: Widget-Speicher im neuen FORMAT", nNeu > 0 and band[1] == MN.FORMAT)
 pruefe("Widget-Speicher nicht zu voll", not zuViel)
 local zeilen = {}
 for z in (DATEI["daten/MOTOR_test.txt"] or ""):gmatch("[^\n]+") do if z:find("^q_") or z:find("^studio=") then zeilen[#zeilen + 1] = z end end

@@ -65,7 +65,7 @@ lua test/update_test.lua /tmp/felder_alt.lua src/gas_ecu/felder.lua
 ```
 
 Erwartet: «0 anders» und «ERGEBNIS: kein Fehler». Der Test belegt alle Quellen (Kanal, Schalter, Schalterstellung SF↑ = member 15,
-logischer Schalter) und jede Zahl ungleich Werk, liest mit der aktuellen Fassung, schreibt im neuen Format und liest wieder; dazu
+logischer Schalter) und jede Zahl ungleich Werk, liest mit der aktuellen Fassung (speichert Ethos vor der Datei oder schlägt die Datei fehl, bleibt der Widget-Speicher im vorigen Format), schreibt im neuen Format und liest wieder; dazu
 Sensor im Kanalfeld (`n:<Name>`), Fehlgriffe («---», leerer Name, kaputte Zeile = nicht gewählt), Widget ohne Widget-Speicher und
 den Rückweg (Vorversion liest den neuen Stand: kein Absturz, Zahlen bleiben, Sensoren fehlen). Ein neuer Telemetrie-Sensor kommt
 ans Ende von `M.folge` und erhöht `M.FORMAT` (altes Format im Lesen weiter unterstützen, `ENDE` nennt je Format die letzte Quelle);
