@@ -22,7 +22,7 @@ Oben bis zu drei Akkus nebeneinander: mit Zellensensor je Zelle ein Balken mit W
 ## Seite 3 Flüge
 ![Seite 3 Flüge (Simulator)](../../docs/bilder-simulator/Gas%20Engine%20ECU%20-%20Sim%20800x480%2008%20Seite%203%20Flugliste.png)
 
-Links die Werte, rechts die Flüge (neuester oben, ein laufender oder pausierter Flug zuerst mit Akzentrand, «FLUG n · LÄUFT» bzw. «FLUG n · PAUSE»), darunter «Ø … ml pro Flug». Ohne Wahl steht links **GESAMT** (Höchst- und Mittelwerte seit dem letzten Zurücksetzen). Ein angetippter Flug (oder mit dem Drehrad gewählt) zeigt links seine Werte: Dauer (Motorlaufzeit), Verbrauch, Ø Durchfluss, Max. Zylinder, Max. Drehzahl, Max. Durchfluss, Max. Höhe, Max. Steigen, Max. Sinken, Min. Zelle, Min. ECU-Akku (ECU); Werte ohne Sensor entfallen. Ein Detailfenster gibt es nicht mehr. Nach dem Flug ist der beendete Flug gewählt.
+Links die Werte, rechts die Flüge (neuester oben, ein laufender oder pausierter Flug zuerst mit Akzentrand, «FLUG n - LÄUFT» bzw. «FLUG n - PAUSE»), darunter «Ø … ml pro Flug». Ohne Wahl steht links **GESAMT** (Höchst- und Mittelwerte seit dem letzten Zurücksetzen). Ein angetippter Flug (oder mit dem Drehrad gewählt) zeigt links seine Werte: Dauer (Motorlaufzeit), Verbrauch, Ø Durchfluss, Max. Zylinder, Max. Drehzahl, Max. Durchfluss, Max. Höhe, Max. Steigen, Max. Sinken, Min. Zelle, Min. ECU-Akku (ECU); Werte ohne Sensor entfallen. Ein Detailfenster gibt es nicht mehr. Nach dem Flug ist der beendete Flug gewählt.
 
 Knöpfe unten: **GESAMT** zeigt wieder die Gesamtwerte, **FLUG n LÖSCHEN** löscht den gewählten Flug nach Rückfrage (die Nummern rücken nach), **ÜBERSICHT ZURÜCKSETZEN** löscht nach Rückfrage die Höchstwerte und die Flugliste; der Tank bleibt. Auch im Kompaktfenster.
 

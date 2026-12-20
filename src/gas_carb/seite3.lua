@@ -76,7 +76,7 @@ function S.vorbereiten(w, Z)
   if k > 0 then
     local nr, d, laeuft = eintrag(w, k)
     titel = "FLUG " .. string.format("%.0f", nr)
-    if laeuft then titel = titel .. (w.sl.pause and " · PAUSE" or " · LÄUFT") end
+    if laeuft then titel = titel .. (w.sl.pause and " - PAUSE" or " - LÄUFT") end
     D = S.werte(Z, c, d, true)
     e.nr = nr
   else
